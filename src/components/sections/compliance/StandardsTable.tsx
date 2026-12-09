@@ -2,6 +2,7 @@ import { Section } from '@/components/design/Frame'
 import { Eyebrow } from '@/components/ui/Bits'
 import { content } from '@/lib/page-content'
 import { outboundRel } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Standards we're held to — Figma 6389:1527, and on a phone 6674:5298 in
@@ -49,11 +50,11 @@ export async function StandardsTable({ top, height }: { top: number; height: num
       {/* Heading block — 6389:1531, 6674:5299..5302 on a phone (left-aligned,
           26/32 over 16/24, on a flat 24px rhythm). */}
       <div className="flex w-full flex-col items-center gap-[24px] text-center lg:w-[820px] lg:items-center lg:gap-[10px] lg:text-center">
-        <Eyebrow>{STANDARDS.eyebrow}</Eyebrow>
+        <Eyebrow>{inline(STANDARDS.eyebrow)}</Eyebrow>
         <h2 className="w-[820px] font-sans text-[40px] font-semibold leading-[1.3] text-black max-lg:w-full max-lg:text-[26px] max-lg:leading-[32px]">
-          {STANDARDS.heading}
+          {inline(STANDARDS.heading)}
         </h2>
-        <p className="w-[820px] font-roboto text-[17px] leading-[1.175] text-muted max-lg:w-full max-lg:text-[16px] max-lg:leading-[24px]">{STANDARDS.lead}</p>
+        <p className="w-[820px] font-roboto text-[17px] leading-[1.175] text-muted max-lg:w-full max-lg:text-[16px] max-lg:leading-[24px]">{inline(STANDARDS.lead)}</p>
       </div>
 
       {/* Table — 6389:1536 */}
@@ -74,18 +75,18 @@ export async function StandardsTable({ top, height }: { top: number; height: num
                 className={`text-left align-middle font-sans font-medium text-heading max-lg:col-start-1 max-lg:row-start-1 max-lg:text-[18px] max-lg:leading-[24px] lg:w-[316px] lg:pl-[32px] lg:pr-[24px] lg:text-[17px] lg:leading-[1.3] ${rule}`}>
                 {r.href ? (
                   <a href={r.href} target="_blank" rel={outboundRel(r.href)}
-                    aria-label={`${r.name}: see Recycle Technologies in the R2 certified facility directory (opens in a new tab)`}
+                    aria-label={plain(`${r.name}: see Recycle Technologies in the R2 certified facility directory (opens in a new tab)`)}
                     className="underline decoration-brand/40 underline-offset-4 transition-colors hover:text-brand">
-                    {r.name}
+                    {plain(r.name)}
                   </a>
                 ) : r.name}
               </th>
               <td className={`align-middle max-lg:col-span-2 max-lg:col-start-1 max-lg:row-start-2 lg:pr-[24px] ${rule}`}>
-                <p className="w-[760px] font-roboto text-[14.5px] leading-[1.45] text-muted max-lg:w-full max-lg:text-[14px] max-lg:leading-[21px]">{r.detail}</p>
+                <p className="w-[760px] font-roboto text-[14.5px] leading-[1.45] text-muted max-lg:w-full max-lg:text-[14px] max-lg:leading-[21px]">{inline(r.detail)}</p>
               </td>
               <td className={`text-right align-middle max-lg:col-start-2 max-lg:row-start-1 lg:w-[175px] lg:pr-[32px] ${rule}`}>
                 <span className={`inline-flex h-[26px] items-center whitespace-nowrap rounded-full px-[12px] font-roboto text-[10.5px] font-bold uppercase tracking-[0.4px] ${TONE[r.tone]}`}>
-                  {r.status}
+                  {inline(r.status)}
                 </span>
               </td>
             </tr>

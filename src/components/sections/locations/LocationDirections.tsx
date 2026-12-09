@@ -3,6 +3,7 @@ import { Section } from '@/components/design/Frame'
 import { mapEmbed, type Facility } from '@/data/facilities'
 import { content } from '@/lib/page-content'
 import { outboundRel } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Map & Directions — Figma 6744:8795 (Minnesota) / 6746:8520 (Wisconsin).
@@ -71,7 +72,7 @@ export function DirectionsPanel({ heading, intro, introShort, rows, note, primar
         <div className="relative h-[200px] w-full shrink-0 overflow-hidden rounded-[16px] bg-[#eaf4f5] lg:h-[380px] lg:w-[700px]">
           <iframe
             src={mapEmbed(address)}
-            title={`Map of ${name}, ${address}`}
+            title={plain(`Map of ${name}, ${address}`)}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             className="absolute inset-0 size-full border-0"
@@ -80,30 +81,30 @@ export function DirectionsPanel({ heading, intro, introShort, rows, note, primar
 
         {/* Getting here — 6746:2537 */}
         <div className="flex w-full flex-col gap-[16px] lg:w-[550px] lg:gap-[20px]">
-          <h2 className="font-sans text-[24px] font-semibold leading-[29px] text-heading max-lg:text-center lg:text-[28px] lg:leading-normal">{heading}</h2>
-          <p className="font-roboto text-[15px] leading-[22px] text-muted max-lg:text-center lg:hidden">{introShort}</p>
-          <p className="font-roboto text-[15.5px] leading-[1.65] text-muted max-lg:hidden">{intro}</p>
+          <h2 className="font-sans text-[24px] font-semibold leading-[29px] text-heading max-lg:text-center lg:text-[28px] lg:leading-normal">{inline(heading)}</h2>
+          <p className="font-roboto text-[15px] leading-[22px] text-muted max-lg:text-center lg:hidden">{inline(introShort)}</p>
+          <p className="font-roboto text-[15.5px] leading-[1.65] text-muted max-lg:hidden">{inline(intro)}</p>
 
-          {note && <p className="font-roboto text-[15px] leading-[22px] text-heading max-lg:text-center lg:text-[15.5px] lg:leading-[1.65]">{note}</p>}
+          {note && <p className="font-roboto text-[15px] leading-[22px] text-heading max-lg:text-center lg:text-[15.5px] lg:leading-[1.65]">{inline(note)}</p>}
 
           {rows.length > 0 && <dl className="flex flex-col gap-[12px] rounded-[12px] bg-[#eaf4f5] p-[24px] text-[14px] max-lg:hidden">
             {rows.map((r) => (
               /* min-height, not a fixed 20px (3 Nov 2026): a long value (Phoenix's
                  parking and drop-off lines) wraps and pushed over the next row. */
               <div key={r.label} className="flex min-h-[20px] items-start justify-between gap-[16px]">
-                <dt className="shrink-0 font-roboto text-muted">{r.label}</dt>
-                <dd className="min-w-0 text-right font-sans font-medium leading-[20px] text-heading">{r.value}</dd>
+                <dt className="shrink-0 font-roboto text-muted">{inline(r.label)}</dt>
+                <dd className="min-w-0 text-right font-sans font-medium leading-[20px] text-heading">{inline(r.value)}</dd>
               </div>
             ))}
           </dl>}
 
           <div className="flex flex-col gap-[10px] lg:flex-row lg:gap-[14px] lg:pt-[6px]">
             <a href={mapsHref} target="_blank" rel={outboundRel(mapsHref)} className={`${BTN} border border-brand bg-brand text-white hover:bg-brand/90`}>
-              <span className="whitespace-nowrap">{primary}</span>
+              <span className="whitespace-nowrap">{plain(primary)}</span>
               <Image src="/images/icons/arrow-white.svg" alt="" width={18} height={14} className="h-[14.252px] w-[18.213px] shrink-0" />
             </a>
             <a href={tel} className={`${BTN} border border-brand bg-transparent text-brand hover:bg-brand-soft`}>
-              <span className="whitespace-nowrap">{secondary}</span>
+              <span className="whitespace-nowrap">{plain(secondary)}</span>
               <Image src="/images/icons/arrow-teal.svg" alt="" width={18} height={14} className="h-[14.252px] w-[18.213px] shrink-0" />
             </a>
           </div>

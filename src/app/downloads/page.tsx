@@ -8,6 +8,7 @@ import { DownloadGrid } from '@/components/sections/downloads/DownloadGrid'
 import { SEO } from '@/data/downloads'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Downloads — a 1:1 build of Figma frame 6382:7043, and of 6638:10182
@@ -64,6 +65,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function DownloadsPage() {
+  setPagePath('/downloads/')
   const { CERTIFICATES, CHECKLISTS, HERO, SHIPPING, DOWNLOAD_CARD } = await content('downloads')
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>

@@ -11,6 +11,8 @@ import { breadcrumbNode, faqNode, graph } from '@/lib/schema'
 import { FAQ_SEO, allFaqs } from '@/data/faqs'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * /faqs/ — Figma 6382:6819.
@@ -42,6 +44,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function FaqsPage() {
+  setPagePath('/faqs/')
   const { FAQ_HERO, FAQ_GROUPS } = await content('faqs')
   const crumbs = FAQ_HERO.crumbs
   return (
@@ -85,16 +88,16 @@ export default async function FaqsPage() {
             <nav aria-label="Breadcrumb" className="max-lg:hidden">
               <ol className="flex items-center gap-[13px] font-roboto text-[11.011px] font-bold uppercase leading-[16.517px] tracking-[0.8909px]">
                 {/* FAQ_HERO.crumbs: Home (a link) / FAQs (this page). */}
-                <li><Link href={href('/')} className="text-white/50 hover:text-white">{crumbs[0]?.label}</Link></li>
+                <li><Link href={href('/')} className="text-white/50 hover:text-white">{plain(crumbs[0]?.label)}</Link></li>
                 <li aria-hidden="true" className="text-white/50">/</li>
-                <li className="text-white">{crumbs[1]?.label}</li>
+                <li className="text-white">{inline(crumbs[1]?.label)}</li>
               </ol>
             </nav>
             <h1 className="w-full text-center font-sans text-[32px] font-semibold leading-[1.2] text-white lg:mt-[20px] lg:w-auto lg:text-left lg:text-[60px] lg:leading-[70px] lg:tracking-[-1.5px]">
-              {FAQ_HERO.h1}
+              {inline(FAQ_HERO.h1)}
             </h1>
             <p className="mt-[16px] w-full text-center font-roboto text-[15px] leading-[1.5] text-white/70 lg:mt-[20px] lg:text-left lg:text-[18px] lg:leading-[27px] lg:text-balance">
-              {FAQ_HERO.lead}
+              {inline(FAQ_HERO.lead)}
             </p>
           </Box>
         </div>
@@ -119,12 +122,12 @@ export default async function FaqsPage() {
                     edge of a 390px screen. Same treatment as the shared
                     Eyebrow in ui/Bits.tsx. */}
                 <span className="inline-flex min-h-[34px] items-center justify-center rounded-full bg-accent-soft px-[20px] py-[7px] text-center font-roboto text-[11px] font-bold uppercase leading-[16.5px] tracking-[0.89px] text-accent lg:h-[34px] lg:py-0 lg:whitespace-nowrap">
-                  {g.eyebrow}
+                  {inline(g.eyebrow)}
                 </span>
                 <h2 className="w-full text-center font-sans text-[26px] font-semibold leading-[1.3] text-black lg:w-[780px] lg:text-[36px] lg:leading-[1.2]">
-                  {g.heading}
+                  {inline(g.heading)}
                 </h2>
-                <p className="w-full text-center font-roboto text-[15px] leading-[1.2] text-muted lg:w-[780px] lg:text-[16px] lg:leading-[1.5]">{g.lead}</p>
+                <p className="w-full text-center font-roboto text-[15px] leading-[1.2] text-muted lg:w-[780px] lg:text-[16px] lg:leading-[1.5]">{inline(g.lead)}</p>
               </div>
 
               <Accordion items={g.items} gap={15} variant="ring" idPrefix={g.id} />

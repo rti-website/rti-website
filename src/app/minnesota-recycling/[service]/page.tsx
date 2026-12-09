@@ -7,6 +7,7 @@ import { content } from '@/lib/page-content'
 import { pageMetadata } from '@/lib/page-meta'
 import { CountyPage } from '@/components/sections/locations/CountyPage'
 import { countyDocKey, countyPage, countySlugs } from '@/data/county-pages'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * /minnesota-recycling/<service>/ — the Minnesota service pages from the SEO brief
@@ -54,6 +55,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function MinnesotaServicePage({ params }: Props) {
   const { service } = await params
+  setPagePath(`/minnesota-recycling/${service}/`)
   if (DELETED_MINNESOTA_SERVICES.has(service)) notFound()
   const county = countyPage(SITE, service)
   if (county) return <CountyPage page={await content(countyDocKey(county))} />

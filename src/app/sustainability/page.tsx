@@ -12,6 +12,7 @@ import { SustainabilityGoals } from '@/components/sections/sustainability/Sustai
 import { SEO } from '@/data/sustainability'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Sustainability & Environmental Impact — a 1:1 build of Figma frame 6374:5211.
@@ -73,6 +74,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function SustainabilityPage() {
+  setPagePath('/sustainability/')
   const { CTA, HERO } = await content('sustainability')
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>

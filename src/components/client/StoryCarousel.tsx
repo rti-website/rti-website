@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import type { Story } from '@/data/home'
+import { plain } from '@/components/ui/Inline'
 
 /**
  * Client's Stories carousel — Figma 6557:12824 (the track) and 6557:12876
@@ -167,17 +168,17 @@ export function StoryCarousel({ stories, start, readLabel }: {
               <>
                 <span className="absolute bottom-[48px] left-[38.5px] flex w-[744px] flex-col items-start gap-[12px]">
                   <span className="rounded-[5.323px] border-[1.331px] border-white bg-white px-[11.884px] py-[6.602px] font-sans text-[16.103px] capitalize leading-[20.495px] tracking-[1.2776px] text-black">
-                    {story.tag}
+                    {plain(story.tag)}
                   </span>
                   <span className="whitespace-nowrap font-sans text-[20px] leading-[26.205px] text-white">
-                    {story.title}
+                    {plain(story.title)}
                   </span>
                   <span className="w-[540px] font-roboto text-[15px] leading-[22px] text-white/80">
-                    {story.blurb}
+                    {plain(story.blurb)}
                   </span>
                 </span>
                 <span className="absolute bottom-[48px] right-[44px] flex items-center gap-[10px] font-sans text-[16px] leading-[22px] tracking-[0.126px] text-white">
-                  {readLabel}
+                  {plain(readLabel)}
                   <Image src="/images/icons/arrow-white.svg" alt="" width={18} height={14} className="h-[14px] w-[18px]" />
                 </span>
               </>
@@ -186,13 +187,13 @@ export function StoryCarousel({ stories, start, readLabel }: {
                  (671 - 2 x 25 = 621). */
               <span className="absolute bottom-[40px] left-[25px] flex w-[621px] flex-col items-start gap-[10px]">
                 <span className="rounded-[4.031px] border-[1.008px] border-white bg-white px-[9px] py-[5px] font-sans text-[12.195px] capitalize leading-[15.521px] tracking-[0.9676px] text-black">
-                  {story.tag}
+                  {plain(story.tag)}
                 </span>
                 <span className="whitespace-nowrap font-sans text-[18.746px] leading-[26.205px] text-white">
-                  {story.title}
+                  {plain(story.title)}
                 </span>
                 <span className="flex items-center gap-[8px] font-sans text-[12px] leading-[19.351px] tracking-[0.126px] text-white">
-                  {readLabel}
+                  {plain(readLabel)}
                   <Image src="/images/icons/arrow-white.svg" alt="" width={14} height={11} className="h-[11px] w-[14px]" />
                 </span>
               </span>

@@ -1,3 +1,4 @@
+import { inline } from '@/components/ui/Inline'
 /**
  * The small marks that sit on a teal disc next to a line of detail —
  * Figma draws them at 16px white inside a 32px circle, on /contact-us/
@@ -46,7 +47,7 @@ export function InfoRow({
           is a 271px unbreakable word, and a flex item's min-width defaults to
           auto, so without them it pushes the whole row past a 390px screen
           instead of wrapping. 22 Sep 2026. */}
-      <span className="min-w-px font-poppins text-[14.5px] leading-[22px] text-muted [word-break:break-word]">{text}</span>
+      <span className="min-w-px font-poppins text-[14.5px] leading-[22px] text-muted [word-break:break-word]">{inline(text)}</span>
     </>
   )
   return href

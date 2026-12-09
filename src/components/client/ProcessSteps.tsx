@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState, type ReactNode } from 'react'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * The steps of a service page's "How Do We Recycle …" section, Figma
@@ -89,12 +90,12 @@ export function ProcessSteps({ steps, nextLabel, image, idPrefix = 'process' }: 
             style={{ gridColumn: '1', gridRow: `${i + 1}` }}
           >
             <span className={`shrink-0 font-roboto text-[15px] leading-[20px] lg:hidden ${openHere ? 'font-bold text-brand' : 'font-medium text-muted'}`}>
-              {String(i + 1).padStart(2, '0')}
+              {plain(String(i + 1).padStart(2, '0'))}
             </span>
             <span className={`min-w-px flex-1 font-sans text-[17px] font-semibold leading-[1.22] lg:text-[19px] ${
               openHere ? 'text-brand' : 'text-heading'
             } ${on ? 'lg:text-brand' : 'lg:text-heading'}`}>
-              {s.title}
+              {plain(s.title)}
             </span>
             {/* chevron-down / -up on a phone, chevron-right on an idle desktop tab */}
             <Chevron dir={openHere ? 'up' : 'down'} className="lg:hidden" />
@@ -108,8 +109,8 @@ export function ProcessSteps({ steps, nextLabel, image, idPrefix = 'process' }: 
             } ${on ? '' : 'lg:invisible'}`}
             style={{ gridColumn: '2', gridRow: '1 / -1' }}
           >
-            <h3 className="font-sans text-[22px] font-semibold leading-[1.2] text-heading lg:text-[36px]">{s.title}</h3>
-            <p className="font-roboto text-[15px] leading-[24px] text-muted lg:text-[17px] lg:leading-[28px]">{s.text}</p>
+            <h3 className="font-sans text-[22px] font-semibold leading-[1.2] text-heading lg:text-[36px]">{inline(s.title)}</h3>
+            <p className="font-roboto text-[15px] leading-[24px] text-muted lg:text-[17px] lg:leading-[28px]">{inline(s.text)}</p>
             {i < n - 1 && (
               <button
                 type="button"
@@ -118,7 +119,7 @@ export function ProcessSteps({ steps, nextLabel, image, idPrefix = 'process' }: 
                 className="cursor-pointer self-start text-left font-sans text-[16px] font-semibold leading-[1.22] text-brand hover:text-heading lg:mt-[12px] lg:text-[18px]"
               >
                 {/* Inline, so a long step name wraps left aligned with the arrow after its last word. */}
-                <NextText label={nextLabel} title={steps[i + 1]!.title} />
+                <NextText label={nextLabel} title={plain(steps[i + 1]!.title)} />
               </button>
             )}
           </div>,
@@ -143,7 +144,7 @@ function NextText({ label, title }: { label: string; title: string }) {
   const cut = title.lastIndexOf(' ')
   const head = cut > 0 ? `${title.slice(0, cut)} ` : ''
   const last = cut > 0 ? title.slice(cut + 1) : title
-  return <>{label} {head}<span className="whitespace-nowrap">{last}<Arrow /></span></>
+  return <>{inline(label)} {inline(head)}<span className="whitespace-nowrap">{inline(last)}<Arrow /></span></>
 }
 
 /** The "Next:" link's arrow, 18 on a phone and 20 at lg. */

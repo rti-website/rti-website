@@ -2,6 +2,7 @@ import { Section } from '@/components/design/Frame'
 import { Eyebrow } from '@/components/ui/Bits'
 import { InfoRow } from '@/components/ui/Glyph'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Facilities — Figma 6372:845. Heading block on a 780px column, then three
@@ -27,9 +28,9 @@ export async function AboutFacilities({ top, height }: { top: number; height: nu
           group carries the section's own 24 and takes the board's 10 back at
           lg. Same trick as AboutImpact. */}
       <div className="flex w-full flex-col items-center gap-[24px] text-center lg:w-[780px] lg:gap-[10px]">
-        <Eyebrow>{FACILITIES.eyebrow}</Eyebrow>
-        <h2 className="font-sans text-[28px] font-semibold leading-[34px] text-black lg:text-[40px] lg:leading-[1.3]">{FACILITIES.heading}</h2>
-        <p className="font-roboto text-[15px] leading-[22px] text-muted lg:text-[17px] lg:leading-[1.175]">{FACILITIES.lead}</p>
+        <Eyebrow>{inline(FACILITIES.eyebrow)}</Eyebrow>
+        <h2 className="font-sans text-[28px] font-semibold leading-[34px] text-black lg:text-[40px] lg:leading-[1.3]">{inline(FACILITIES.heading)}</h2>
+        <p className="font-roboto text-[15px] leading-[22px] text-muted lg:text-[17px] lg:leading-[1.175]">{inline(FACILITIES.lead)}</p>
       </div>
 
       <div className="flex w-full flex-col items-stretch gap-[16px] lg:w-auto lg:flex-row lg:items-start lg:gap-[24px]">
@@ -39,7 +40,7 @@ export async function AboutFacilities({ top, height }: { top: number; height: nu
              without them a long unbroken token in an address would print
              through the card at 390. A no-op on the 429px board card. */
           <article key={c.name} className="grad-card flex w-full shrink-0 flex-col items-start gap-[18px] rounded-[12px] bg-brand-soft p-[32px] lg:w-[429px] [&_span:last-child]:min-w-px [&_span:last-child]:break-words">
-            <h3 className="font-sans text-[20px] font-medium leading-[1.3] text-heading">{c.name}</h3>
+            <h3 className="font-sans text-[20px] font-medium leading-[1.3] text-heading">{inline(c.name)}</h3>
             <InfoRow glyph="pin" text={c.address} />
             {c.phone && (
               <InfoRow glyph="phone" text={c.phone} href={`tel:${c.phone.replace(/[^+\d]/g, '')}`} />

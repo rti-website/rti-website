@@ -9,6 +9,7 @@ import { QUOTE_HREF, href, outboundRel } from '@/lib/urls'
 import { breadcrumbNode, faqNode, graph, serviceNode } from '@/lib/schema'
 import { LocalServicePageV2Body } from '@/components/sections/locations/LocalServicePageV2'
 import { ICON_SRC, type LocalBand, type LocalBlock, type LocalCard, type LocalPage, type Link as L } from '@/data/local-pages/types'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * One service in one place — the location service pages of 30 Sep 2026
@@ -74,15 +75,15 @@ export function LocalServicePage({ page }: { page: LocalPage }) {
 const INLINE = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*/g
 
 export function Rich({ text, light = false }: { text: string; light?: boolean }) {
-  if (!text.includes('](') && !text.includes('**')) return <>{text}</>
+  if (!text.includes('](') && !text.includes('**')) return <>{inline(text)}</>
   const out: React.ReactNode[] = []
   let last = 0
   for (const m of text.matchAll(INLINE)) {
     if (m.index! > last) out.push(text.slice(last, m.index))
     const cls = light ? 'underline underline-offset-2 hover:text-white' : 'font-medium text-brand underline underline-offset-2 hover:text-[#132119]'
-    if (m[3] !== undefined) out.push(<strong key={m.index} className={light ? 'font-semibold' : 'font-semibold text-[#132119]'}>{m[3]}</strong>)
-    else if (m[2]!.startsWith('/')) out.push(<Link key={m.index} href={m[2]!} className={cls}>{m[1]}</Link>)
-    else out.push(<a key={m.index} href={m[2]} target="_blank" rel={outboundRel(m[2]!)} className={cls}>{m[1]}</a>)
+    if (m[3] !== undefined) out.push(<strong key={m.index} className={light ? 'font-semibold' : 'font-semibold text-[#132119]'}>{inline(m[3])}</strong>)
+    else if (m[2]!.startsWith('/')) out.push(<Link key={m.index} href={m[2]!} className={cls}>{plain(m[1])}</Link>)
+    else out.push(<a key={m.index} href={m[2]} target="_blank" rel={outboundRel(m[2]!)} className={cls}>{plain(m[1])}</a>)
     last = m.index! + m[0].length
   }
   if (last < text.length) out.push(text.slice(last))
@@ -107,10 +108,10 @@ function Hero({ page }: { page: LocalPage }) {
           <ol className="flex flex-wrap items-center justify-center gap-x-[8px] font-roboto text-[11px] font-bold leading-[19px] text-white/80 lg:text-[13px]">
             <li><Link href={href('/')} className="hover:text-white hover:underline">Home</Link></li>
             <li aria-hidden="true">›</li>
-            <li aria-current="page">{h.crumb}</li>
+            <li aria-current="page">{inline(h.crumb)}</li>
           </ol>
         </nav>
-        <h1 className="text-balance font-sans text-[28px] font-semibold leading-[1.2] text-white lg:text-[60px]">{h.h1}</h1>
+        <h1 className="text-balance font-sans text-[28px] font-semibold leading-[1.2] text-white lg:text-[60px]">{inline(h.h1)}</h1>
         <div className="flex w-full flex-col gap-[12px] font-roboto text-[13.5px] leading-[1.4] text-white/90 lg:text-[17px]">
           {h.body.map((t) => <p key={t}><Rich text={t} light /></p>)}
         </div>
@@ -127,7 +128,7 @@ export function HeroBtn({ link, filled = false }: { link: L; filled?: boolean })
   return (
     <Link href={link.href}
       className={`btn-pop flex items-center justify-center rounded-[8px] px-[28px] py-[14.5px] font-sans text-[16px] font-medium leading-[normal] text-white lg:text-[15px] ${filled ? 'bg-brand' : 'border border-white'}`}>
-      {link.label}
+      {plain(link.label)}
     </Link>
   )
 }
@@ -139,7 +140,7 @@ export function Band({ band }: { band: LocalBand }) {
   return (
     <section data-figma={band.figma} className={`px-[20px] py-[40px] lg:px-0 ${banner ? 'lg:py-[60px]' : 'lg:py-[70px]'} ${band.mint ? 'bg-[#f4f9f6]' : band.grey ? 'bg-[#fcfcfc]' : 'bg-white'}`}>
       <div className="mx-auto flex w-full flex-col items-center gap-[20px] lg:w-[1282px] lg:gap-[40px]">
-        {band.heading && <h2 className="text-center font-sans text-[21px] font-semibold leading-[1.3] text-[#132119] lg:text-[32px]">{band.heading}</h2>}
+        {band.heading && <h2 className="text-center font-sans text-[21px] font-semibold leading-[1.3] text-[#132119] lg:text-[32px]">{inline(band.heading)}</h2>}
         <div className="flex w-full flex-col gap-[20px] lg:gap-[28px]">
           {band.blocks.map((b, i) => <Block key={i} block={b} />)}
         </div>
@@ -157,7 +158,7 @@ function Block({ block: b }: { block: LocalBlock }) {
         </div>
       )
     case 'h3':
-      return <h3 className="text-center font-sans text-[19px] font-medium leading-[1.3] text-[#132119] lg:text-[24px] lg:leading-[31px]">{b.text}</h3>
+      return <h3 className="text-center font-sans text-[19px] font-medium leading-[1.3] text-[#132119] lg:text-[24px] lg:leading-[31px]">{inline(b.text)}</h3>
     case 'card':
       return <Card card={b} />
     case 'cards': {
@@ -181,7 +182,7 @@ function Block({ block: b }: { block: LocalBlock }) {
         <dl className="w-full overflow-hidden rounded-[14px] border border-[#e6e6e6] bg-white p-[16px] lg:rounded-[16px] lg:p-[8px]">
           {b.rows.map((r, i) => (
             <div key={r.label} className={`flex flex-col gap-[4px] py-[14px] lg:flex-row lg:gap-[24px] lg:px-[20px] ${i ? 'border-t border-[#cfe3e3]' : ''}`}>
-              <dt className="font-roboto text-[15px] font-bold leading-[23px] text-brand lg:w-[220px] lg:shrink-0">{r.label}</dt>
+              <dt className="font-roboto text-[15px] font-bold leading-[23px] text-brand lg:w-[220px] lg:shrink-0">{inline(r.label)}</dt>
               <dd className="min-w-px font-roboto text-[15px] leading-[23px] text-[#132119] lg:flex-1 lg:text-[16px] lg:leading-[25px]"><Rich text={r.value} /></dd>
             </div>
           ))}
@@ -208,7 +209,7 @@ function Block({ block: b }: { block: LocalBlock }) {
           {b.links.map((l) => (
             <li key={l.label}>
               <Link href={l.href} className="btn-pop block rounded-full bg-[#eaf4f5] px-[16px] py-[9px] font-sans text-[13.5px] font-medium leading-[22px] text-[#132119] hover:bg-brand hover:text-white">
-                {l.label}
+                {plain(l.label)}
               </Link>
             </li>
           ))}
@@ -217,19 +218,19 @@ function Block({ block: b }: { block: LocalBlock }) {
     case 'buttons':
       return (
         <div className="flex w-full flex-col items-center justify-center gap-[12px] lg:flex-row lg:gap-[16px]">
-          <Link href={b.primary.href} className="btn-pop flex w-full items-center justify-center rounded-[8px] bg-brand px-[28px] py-[14.5px] font-sans text-[16px] font-medium leading-[normal] text-white lg:w-auto lg:text-[15px]">{b.primary.label}</Link>
-          <Link href={b.secondary.href} className="btn-pop flex w-full items-center justify-center rounded-[8px] border border-brand px-[28px] py-[14.5px] font-sans text-[16px] font-medium leading-[normal] text-brand lg:w-auto lg:text-[15px]">{b.secondary.label}</Link>
+          <Link href={b.primary.href} className="btn-pop flex w-full items-center justify-center rounded-[8px] bg-brand px-[28px] py-[14.5px] font-sans text-[16px] font-medium leading-[normal] text-white lg:w-auto lg:text-[15px]">{plain(b.primary.label)}</Link>
+          <Link href={b.secondary.href} className="btn-pop flex w-full items-center justify-center rounded-[8px] border border-brand px-[28px] py-[14.5px] font-sans text-[16px] font-medium leading-[normal] text-brand lg:w-auto lg:text-[15px]">{plain(b.secondary.label)}</Link>
         </div>
       )
     case 'banner':
       return (
         <div className="flex w-full flex-col items-center gap-[20px] rounded-[12px] border border-[#d6e6de] bg-[#eaf4f5] px-[24px] py-[28px] text-center lg:flex-row lg:gap-[48px] lg:px-[48px] lg:py-[40px] lg:text-left">
           <div className="flex w-full flex-col gap-[10px] lg:min-w-px lg:flex-1">
-            <h2 className="font-sans text-[21px] font-semibold leading-[normal] text-[#132119] lg:text-[26px]">{b.heading}</h2>
-            {b.body.map((t) => <p key={t} className="font-sans text-[14px] leading-[normal] text-[#474747] lg:text-[16px]">{t}</p>)}
+            <h2 className="font-sans text-[21px] font-semibold leading-[normal] text-[#132119] lg:text-[26px]">{inline(b.heading)}</h2>
+            {b.body.map((t) => <p key={t} className="font-sans text-[14px] leading-[normal] text-[#474747] lg:text-[16px]">{inline(t)}</p>)}
           </div>
           <div className="flex w-full shrink-0 flex-col gap-[12px] lg:w-auto lg:flex-row lg:gap-[16px]">
-            <Link href={b.link.href} className="btn-pop flex w-full shrink-0 items-center justify-center rounded-[8px] bg-brand px-[28px] py-[14.5px] font-sans text-[16px] font-medium leading-[normal] text-white lg:w-auto lg:text-[15px]">{b.link.label}</Link>
+            <Link href={b.link.href} className="btn-pop flex w-full shrink-0 items-center justify-center rounded-[8px] bg-brand px-[28px] py-[14.5px] font-sans text-[16px] font-medium leading-[normal] text-white lg:w-auto lg:text-[15px]">{plain(b.link.label)}</Link>
             {/* A pickup banner also offers the quote (21 Oct 2026). */}
             {isPickup(b.link) && <Link href={QUOTE_HREF} className="btn-pop flex w-full shrink-0 items-center justify-center rounded-[8px] border border-brand bg-white px-[28px] py-[14.5px] font-sans text-[16px] font-medium leading-[normal] text-brand lg:w-auto lg:text-[15px]">Get a Quote</Link>}
           </div>
@@ -240,7 +241,7 @@ function Block({ block: b }: { block: LocalBlock }) {
         <div className="flex w-full justify-center">
           <a href={b.link.href} {...(b.link.external ? { target: '_blank', rel: outboundRel(b.link.href) } : {})}
             className="btn-pop flex h-[48px] w-full items-center justify-center rounded-[8px] border border-brand bg-white px-[28px] font-roboto text-[15px] font-medium leading-[25px] text-brand lg:w-auto">
-            {b.link.label}
+            {plain(b.link.label)}
           </a>
         </div>
       )
@@ -260,7 +261,7 @@ function Card({ card, className = '', style }: { card: LocalCard; className?: st
       {card.n !== undefined && (
         <span aria-hidden="true" className="grid size-[48px] shrink-0 place-items-center rounded-full bg-brand font-sans text-[20px] font-medium leading-none text-white">{card.n}</span>
       )}
-      {card.title && <h3 className="w-full font-sans text-[18px] font-medium leading-[1.3] text-[#132119] lg:text-[19px]">{card.title}</h3>}
+      {card.title && <h3 className="w-full font-sans text-[18px] font-medium leading-[1.3] text-[#132119] lg:text-[19px]">{inline(card.title)}</h3>}
       {card.body.map((t) => <p key={t} className="w-full font-roboto text-[14px] leading-[1.58] text-[#7e7e7e] lg:text-[15px]"><Rich text={t} /></p>)}
     </div>
   )
@@ -273,8 +274,8 @@ export function Faq({ faq, id }: { faq: LocalPage['faq']; id: string }) {
     <section className="bg-[#f4f9f6] px-[20px] py-[56px] lg:px-0 lg:py-[100px]">
       <div className="mx-auto flex w-full flex-col items-center gap-[30px] lg:w-[780px] lg:gap-[50px]">
         <div className="flex flex-col items-center gap-[10px]">
-          <span className="rounded-[17px] bg-[#e8f5ec] px-[20px] py-[9px] font-roboto text-[11px] font-bold leading-[normal] text-[#1b7a3d]">{faq.eyebrow}</span>
-          <h2 className="text-center font-sans text-[26px] font-semibold leading-[1.3] text-black lg:text-[40px]">{faq.heading}</h2>
+          <span className="rounded-[17px] bg-[#e8f5ec] px-[20px] py-[9px] font-roboto text-[11px] font-bold leading-[normal] text-[#1b7a3d]">{inline(faq.eyebrow)}</span>
+          <h2 className="text-center font-sans text-[26px] font-semibold leading-[1.3] text-black lg:text-[40px]">{inline(faq.heading)}</h2>
         </div>
         <Accordion items={faq.items} gap={15} variant="ring" idPrefix={`faq-${id.replace(/\W+/g, '-')}`} />
       </div>
@@ -288,12 +289,12 @@ export function Cta({ cta: c }: { cta: LocalPage['cta'] }) {
   return (
     <section className="bg-gradient-to-r from-[#0b1f3a] to-[#1b7a3d] px-[20px] py-[56px] lg:px-0 lg:py-[80px]">
       <div className="mx-auto flex w-full flex-col items-center gap-[20px] text-center text-white lg:w-[1282px]">
-        <h2 className="font-sans text-[23px] font-semibold leading-[1.3] lg:text-[34px]">{c.heading}</h2>
+        <h2 className="font-sans text-[23px] font-semibold leading-[1.3] lg:text-[34px]">{inline(c.heading)}</h2>
         <div className="flex w-full flex-col items-center gap-[20px] lg:gap-[28px]">
           <div className="flex w-full flex-col gap-[14px] font-roboto text-[14.5px] leading-[1.4] lg:w-[800px] lg:text-[17px]">
             {c.body.map((t) => <p key={t}><Rich text={t} light /></p>)}
           </div>
-          {c.line && <p className="font-sans text-[18px] font-medium leading-[26px]">{c.line}</p>}
+          {c.line && <p className="font-sans text-[18px] font-medium leading-[26px]">{inline(c.line)}</p>}
           <div className="flex w-full flex-col items-center gap-[12px] lg:w-auto lg:flex-row lg:gap-[16px]">
             <CtaBtn link={c.primary} filled />
             {/* Schedule a Pickup always comes with Get a Quote (Aaqib, 21 Oct
@@ -302,7 +303,7 @@ export function Cta({ cta: c }: { cta: LocalPage['cta'] }) {
             {isPickup(c.primary) && !isQuote(c.secondary) && <CtaBtn link={{ label: 'Get a Quote', href: QUOTE_HREF }} />}
             <CtaBtn link={c.secondary} />
           </div>
-          {c.footnote && <p className="font-roboto text-[13px] leading-[normal] text-white/90">{c.footnote}</p>}
+          {c.footnote && <p className="font-roboto text-[13px] leading-[normal] text-white/90">{inline(c.footnote)}</p>}
         </div>
       </div>
     </section>
@@ -316,7 +317,7 @@ function CtaBtn({ link, filled = false }: { link: L; filled?: boolean }) {
   const cls = `btn-pop flex h-[48px] w-full items-center justify-center gap-[10px] rounded-[8px] px-[20px] font-roboto text-[16px] font-medium leading-[normal] lg:w-auto lg:px-[28px] lg:text-[15px] ${filled ? 'bg-white text-brand' : 'border border-white text-white'}`
   const inner = (
     <>
-      {link.label}
+      {inline(link.label)}
       <Image src={filled ? '/images/icons/arrow-teal.svg' : '/images/icons/arrow-white.svg'} alt="" width={15} height={12} className="h-[12px] w-[15px]" />
     </>
   )

@@ -2,6 +2,7 @@ import { ServiceDetailPage } from '@/components/sections/service/ServiceDetailPa
 import { pageMetadata } from '@/lib/page-meta'
 import { content } from '@/lib/page-content'
 import { CONTENT } from '@/data/off-site-shredding'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * On-Site & Off-Site Shredding — Figma 6142:2048 "Service Details".
@@ -24,6 +25,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function Page() {
+  setPagePath('/off-site-shredding/')
   // The copy with the admin's edits (Admin -> Pages); metadata above stays on the static import.
   const { CONTENT: copy } = await content('off-site-shredding')
   return <ServiceDetailPage content={copy} layout={{ intro: 797, process: 987, accept: 560 }} />

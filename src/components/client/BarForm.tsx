@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * The inline bar form: white, 1px #e2e2e2, r10, 56 tall, pl 20 / pr 8, with a
@@ -89,9 +90,9 @@ export function BarForm({
         <svg viewBox="0 0 20 20" className="shrink-0 fill-muted" style={{ width: iconSize, height: iconSize }} aria-hidden="true">
           <path d={GLYPHS[glyph]} />
         </svg>
-        <label htmlFor={name} className="sr-only">{label}</label>
+        <label htmlFor={name} className="sr-only">{inline(label)}</label>
         <input
-          id={name} name={name} type={type} placeholder={placeholder}
+          id={name} name={name} type={type} placeholder={plain(placeholder)}
           className="w-full bg-transparent font-poppins text-ink outline-none placeholder:text-muted"
           style={{ fontSize: textSize }}
         />
@@ -101,7 +102,7 @@ export function BarForm({
         disabled={busy}
         className={`btn-pop inline-flex h-[48.05px] shrink-0 items-center gap-[8.008px] rounded-[8px] border border-brand bg-brand px-[28.029px] font-roboto text-[15.016px] font-medium leading-[22.523px] tracking-[-0.0801px] text-white disabled:opacity-70 ${stacked ? 'w-full justify-center lg:w-auto' : ''}`}
       >
-        <span className="whitespace-nowrap">{button}</span>
+        <span className="whitespace-nowrap">{plain(button)}</span>
         <Image src="/images/icons/arrow-white.svg" alt="" width={18} height={14} className="h-[14.252px] w-[18.213px] shrink-0" />
       </button>
     </form>

@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { Section } from '@/components/design/Frame'
 import type { ImageCrop } from '@/data/service-page'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * The two-column prose blocks on a service detail page, both on #f8faf9:
@@ -76,7 +77,7 @@ export function ServiceSplit({
           heading-to-prose spacing on a one-line heading is exactly what it
           was (8.5 + the column's 11 gap). */}
       <h2 className="w-full font-sans text-[24px] font-semibold leading-[1.2] text-black max-lg:text-center lg:mb-[8.5px] lg:w-full lg:text-[40px] lg:leading-[1.15]">
-        {heading}
+        {inline(heading)}
       </h2>
       {children}
       {footer}
@@ -106,7 +107,7 @@ export function ServiceSplit({
   /* The photo, object-cover in its own box: the whole art box by default, or
      the frame's larger, offset box when there is an `imageCrop`. */
   const pic = (sizes: string) => {
-    const img = <Image src={image} alt={imageAlt} fill sizes={sizes} className={`object-cover ${imageFlip ? '-scale-x-100' : ''}`} />
+    const img = <Image src={image} alt={plain(imageAlt)} fill sizes={sizes} className={`object-cover ${imageFlip ? '-scale-x-100' : ''}`} />
     if (!imageCrop) return img
     const c = imageCrop
     return (

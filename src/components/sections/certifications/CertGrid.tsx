@@ -4,6 +4,7 @@ import { Eyebrow } from '@/components/ui/Bits'
 import { type CertLogo } from '@/data/certifications-page'
 import { content } from '@/lib/page-content'
 import { outboundRel } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Certifications grid — Figma 6380:1097. py 100, gap 50: heading block on an
@@ -44,9 +45,9 @@ export async function CertGrid({ top, height }: { top: number; height: number })
     <Section top={top} height={height} label="6380:1097"
       className="flex flex-col items-center gap-[24px] bg-white px-[20px] py-[40px] lg:gap-[50px] lg:px-0 lg:py-[100px]">
       <div className="flex w-full flex-col items-center gap-[10px] text-center lg:w-[820px]">
-        <Eyebrow>{INTRO.eyebrow}</Eyebrow>
-        <h2 className="font-sans text-[26px] font-semibold leading-normal text-black lg:text-[40px] lg:leading-[1.3]">{INTRO.heading}</h2>
-        <p className="font-roboto text-[15px] leading-normal text-muted lg:text-[17px] lg:leading-[1.175]">{INTRO.lead}</p>
+        <Eyebrow>{inline(INTRO.eyebrow)}</Eyebrow>
+        <h2 className="font-sans text-[26px] font-semibold leading-normal text-black lg:text-[40px] lg:leading-[1.3]">{inline(INTRO.heading)}</h2>
+        <p className="font-roboto text-[15px] leading-normal text-muted lg:text-[17px] lg:leading-[1.175]">{inline(INTRO.lead)}</p>
       </div>
 
       <ul className="grid w-full grid-cols-1 items-stretch gap-[20px] lg:w-[1278px] lg:grid-cols-3 lg:gap-[24px]">
@@ -62,20 +63,20 @@ export async function CertGrid({ top, height }: { top: number; height: number })
                 </a>
               ) : (
                 <span className="flex h-full w-[102px] items-center lg:w-[120px]">
-                  <Logo logo={c.logo} alt={c.name} />
+                  <Logo logo={c.logo} alt={plain(c.name)} />
                 </span>
               )}
             </div>
             <h3 className="w-full font-sans text-[16px] font-medium leading-[1.3] text-heading lg:text-[19px]">
               {c.href ? (
                 <a href={c.href} target="_blank" rel={outboundRel(c.href)}
-                  aria-label={`${c.title}: see Recycle Technologies in the R2 certified facility directory (opens in a new tab)`}
+                  aria-label={plain(`${c.title}: see Recycle Technologies in the R2 certified facility directory (opens in a new tab)`)}
                   className="transition-colors hover:text-brand">
-                  {c.title}
+                  {plain(c.title)}
                 </a>
               ) : c.title}
             </h3>
-            <p className="w-full font-roboto text-[14px] leading-[1.6] text-muted lg:text-[14.5px]">{c.body}</p>
+            <p className="w-full font-roboto text-[14px] leading-[1.6] text-muted lg:text-[14.5px]">{inline(c.body)}</p>
           </li>
         ))}
       </ul>
@@ -95,10 +96,10 @@ function Logo({ logo: l, alt }: { logo: CertLogo; alt: string }) {
     <span className="relative block h-[calc(var(--lh)*0.854)] w-[calc(var(--lw)*0.854)] shrink-0 overflow-hidden lg:h-[var(--lh)] lg:w-[var(--lw)]" style={box}>
       {l.crop ? (
         <span className="absolute block" style={{ left: `${l.crop.left}%`, top: `${l.crop.top}%`, width: `${l.crop.w}%`, height: `${l.crop.h}%` }}>
-          <Image src={l.src} alt={alt} fill unoptimized sizes="120px" className="object-fill" />
+          <Image src={l.src} alt={plain(alt)} fill unoptimized sizes="120px" className="object-fill" />
         </span>
       ) : (
-        <Image src={l.src} alt={alt} fill unoptimized sizes="120px" className={fit} />
+        <Image src={l.src} alt={plain(alt)} fill unoptimized sizes="120px" className={fit} />
       )}
     </span>
   )

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Related articles — Figma 6494:1750, 1920x471.
@@ -38,7 +39,7 @@ export async function RelatedArticles({ current }: { current: string }) {
       {/* Centred on the phone too since 24 Sep 2026 (Asim: centre every section
           heading on mobile). The section has left padding only, for the rail,
           so the heading carries its own right padding to centre on the screen. */}
-      <h2 className="pr-[20px] text-center font-sans text-[24px] font-semibold text-black lg:pr-0 lg:text-[34px]">{RELATED_ARTICLES.heading}</h2>
+      <h2 className="pr-[20px] text-center font-sans text-[24px] font-semibold text-black lg:pr-0 lg:text-[34px]">{inline(RELATED_ARTICLES.heading)}</h2>
       {/* No `items-start`: flex stretches the four cards to the tallest of them,
           so a one-line title and a three-line title give the same box. Asim
           asked for that on 17 Sep 2026 — "the size of article must be same" —
@@ -67,16 +68,16 @@ export async function RelatedArticles({ current }: { current: string }) {
               </svg>
             </span>
             <span className="post-card__cat mt-[14px] font-roboto text-[11px] font-bold uppercase tracking-[0.7px] text-brand transition-colors">
-              {c.category}
+              {plain(c.category)}
             </span>
             <span className="post-card__title mt-[14px] font-sans text-[16.5px] font-medium leading-[1.3] text-[#132119] transition-colors lg:text-[16px]">
-              {c.title}
+              {plain(c.title)}
             </span>
             {/* mt-auto pins the date row to the bottom edge of the stretched
                 card instead of leaving it under a short title. */}
             <span className="mt-auto flex items-center justify-between pt-[14px]">
-              <span className="post-card__date font-roboto text-[12.5px] text-[#a6a6a6] transition-colors lg:text-[12px]">{c.date}</span>
-              <span className="post-card__read font-roboto text-[13.5px] font-medium text-brand transition-colors lg:text-[13px]">{RELATED_ARTICLES.read} &rarr;</span>
+              <span className="post-card__date font-roboto text-[12.5px] text-[#a6a6a6] transition-colors lg:text-[12px]">{plain(c.date)}</span>
+              <span className="post-card__read font-roboto text-[13.5px] font-medium text-brand transition-colors lg:text-[13px]">{plain(RELATED_ARTICLES.read)} &rarr;</span>
             </span>
           </Link>
         ))}

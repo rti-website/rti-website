@@ -6,6 +6,7 @@ import { Eyebrow, Lead } from '@/components/ui/Bits'
 import { GLYPHS } from '@/components/ui/Glyph'
 import type { NationwideFacility } from '@/data/facilities'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * "Additional Facilities Nationwide" — Figma 6831:2663 on /all-locations/
@@ -58,11 +59,11 @@ export async function NationwideFacilities({ top, height, links = {}, block = 'N
       className={`flex flex-col items-center gap-[24px] bg-white px-[20px] py-[44px] lg:gap-[44px] lg:px-0 lg:pt-[90px] ${block === 'EXTENDED' ? 'max-lg:pb-0 lg:pb-0' : 'lg:pb-[100px]'}`}
     >
       <div className="flex w-full flex-col items-center gap-[24px] text-center lg:w-[820px] lg:gap-[10px]">
-        <Eyebrow>{NATIONWIDE.eyebrow}</Eyebrow>
-        <h2 className="font-sans text-[26px] font-semibold leading-[30px] text-black lg:text-[38px] lg:leading-[1.3]">{NATIONWIDE.heading}</h2>
+        <Eyebrow>{inline(NATIONWIDE.eyebrow)}</Eyebrow>
+        <h2 className="font-sans text-[26px] font-semibold leading-[30px] text-black lg:text-[38px] lg:leading-[1.3]">{inline(NATIONWIDE.heading)}</h2>
         <Lead>
-          <span className="max-lg:hidden">{NATIONWIDE.lead}</span>
-          <span className="lg:hidden">{NATIONWIDE.leadMobile}</span>
+          <span className="max-lg:hidden">{inline(NATIONWIDE.lead)}</span>
+          <span className="lg:hidden">{inline(NATIONWIDE.leadMobile)}</span>
         </Lead>
       </div>
 
@@ -100,20 +101,20 @@ function Card({ f, hub, logo }: { f: NationwideFacility; hub?: string; logo?: { 
           </span>
           <h3 className="min-w-px font-sans text-[18px] font-semibold leading-normal text-white lg:text-[21px]">
             {whole
-              ? <Link href={whole} className="underline-offset-4 after:absolute after:inset-0 after:content-[''] hover:underline">{f.name}</Link>
+              ? <Link href={whole} className="underline-offset-4 after:absolute after:inset-0 after:content-[''] hover:underline">{plain(f.name)}</Link>
               : hub
-                ? <Link href={href(hub)} className="underline-offset-4 hover:underline">{f.name} <span aria-hidden="true">&rarr;</span></Link>
+                ? <Link href={href(hub)} className="underline-offset-4 hover:underline">{plain(f.name)} <span aria-hidden="true">&rarr;</span></Link>
                 : f.name}
           </h3>
         </div>
         {/* "Drop-off Location" — 6902:15978 (13.5) / 6902:15980 (10). */}
-        {f.badge && <span className="shrink-0 whitespace-nowrap font-sans text-[10px] font-medium leading-normal text-white lg:text-[13.5px]">{f.badge}</span>}
+        {f.badge && <span className="shrink-0 whitespace-nowrap font-sans text-[10px] font-medium leading-normal text-white lg:text-[13.5px]">{inline(f.badge)}</span>}
         {/* The RTI logo — 7174:8085: a white 96 x 36 box, r5, the logo 84 x 20
             in its centre. The phone (no frame) takes it at 75%, 72 x 27,
             in proportion to the 72px header. */}
         {logo?.src && (
           <span className="grid h-[27px] w-[72px] shrink-0 place-items-center rounded-[4px] bg-white lg:h-[36px] lg:w-[96px] lg:rounded-[5px]">
-            <Image src={logo.src} alt={logo.alt} width={84} height={20} className="h-[15px] w-[63px] object-cover lg:h-[20px] lg:w-[84px]" />
+            <Image src={logo.src} alt={plain(logo.alt)} width={84} height={20} className="h-[15px] w-[63px] object-cover lg:h-[20px] lg:w-[84px]" />
           </span>
         )}
       </div>
@@ -123,7 +124,7 @@ function Card({ f, hub, logo }: { f: NationwideFacility; hub?: string; logo?: { 
         {rows.map((r) => (
           <div key={r.glyph} className="flex items-center gap-[10px] lg:gap-[12px]">
             <svg viewBox="0 0 16 16" className="size-[16px] shrink-0 fill-brand lg:size-[18px]" aria-hidden="true"><path d={GLYPHS[r.glyph]} /></svg>
-            <span className="min-w-px font-poppins text-[12.5px] leading-normal text-[#4d4d4d] lg:text-[14px]">{r.text}</span>
+            <span className="min-w-px font-poppins text-[12.5px] leading-normal text-[#4d4d4d] lg:text-[14px]">{inline(r.text)}</span>
           </div>
         ))}
       </div>

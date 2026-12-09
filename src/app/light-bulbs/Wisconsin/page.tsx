@@ -4,6 +4,7 @@ import { LandingServicePage } from '@/components/sections/locations/LandingServi
 import { landingDocKey } from '@/data/landing-pages'
 import type { LandingPage } from '@/data/local-pages/types'
 import { LANDING_WISCONSIN_LIGHT_BULBS as PAGE } from '@/data/landing-pages/wisconsin-light-bulbs'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * light-bulbs/Wisconsin: "Light Bulb Recycling in Wisconsin", a landing page for Google Ads only (Asim, 30 Sep 2026). Replaces the ad page of 24 Sep 2026 at this URL (its SEO title and description kept).
@@ -19,5 +20,6 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function Page() {
+  setPagePath('/light-bulbs/Wisconsin/')
   return <LandingServicePage page={(await content(landingDocKey(PAGE))) as LandingPage} />
 }

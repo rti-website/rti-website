@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { CaseStudyCardView } from '@/components/ui/CaseStudyCard'
 import type { CaseStudyCard, GRID } from '@/data/case-studies'
+import { plain } from '@/components/ui/Inline'
 
 /**
  * The industry filter and the card grid — Figma 6391:1534 + 6391:1547.
@@ -69,12 +70,12 @@ export function CaseStudyFilter({ cards, grid }: { cards: CaseStudyCard[]; grid:
       <div className="flex items-start gap-[12px]" role="group" aria-label="Filter case studies by industry">
         <button type="button" onClick={() => setActive(null)} aria-pressed={active === null}
           className={`${pill} ${active === null ? on : off}`}>
-          {grid.allLabel}
+          {plain(grid.allLabel)}
         </button>
         {grid.filters.map((f) => (
           <button key={f.id} type="button" onClick={() => setActive(f.id)} aria-pressed={active === f.id}
             className={`${pill} ${active === f.id ? on : off}`}>
-            {f.label}
+            {plain(f.label)}
           </button>
         ))}
       </div>

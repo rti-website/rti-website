@@ -4,6 +4,7 @@ import { Footer } from '@/components/sections/Footer'
 import { FlowCanvas } from '@/components/design/Frame'
 import { InteriorHeroArt } from '@/components/ui/InteriorHeroArt'
 import { FOOTER_H } from '@/lib/layout'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Page template — plain content pages from content/pages/*.mdx: /thank-you/,
@@ -41,7 +42,7 @@ export function PageTemplate({
           <InteriorHeroArt />
           <div className="relative flex h-full flex-col justify-center px-[20px] lg:px-[319px]">
             <h1 className="font-sans text-[32px] font-semibold leading-[40px] text-white lg:text-[60px] lg:leading-[74.7px]">
-              {entry.h1}
+              {inline(entry.h1)}
             </h1>
           </div>
         </div>

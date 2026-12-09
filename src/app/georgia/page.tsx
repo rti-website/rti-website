@@ -2,6 +2,7 @@ import { pageMetadata } from '@/lib/page-meta'
 import { StateHubPage } from '@/components/sections/locations/StateHubPage'
 import { GEORGIA_HUB } from '@/data/state-hubs'
 import { content } from '@/lib/page-content'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * /georgia/ (until 5 Nov 2026 /georgia-recycling/; that URL is deleted, no redirect) — the Georgia state hub (14 Oct 2026), the Minnesota and
@@ -15,6 +16,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function GeorgiaHubPage() {
+  setPagePath('/georgia/')
   const f = await content('hub/georgia')
   return <StateHubPage f={f} layout={LAYOUT} />
 }

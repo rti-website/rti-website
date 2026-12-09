@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useState } from 'react'
 import { milesBetween, type LatLng } from '@/lib/geo'
 import { path, outboundRel } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Find a Drop-off Location — /dropoff/, Figma 7206:3216 (phone 7210:6498).
@@ -123,19 +124,19 @@ export function DropoffFinder({ copy: C, sites }: { copy: FinderCopy; sites: Fin
         <form onSubmit={search} role="search" className="flex w-full flex-col gap-[12px] lg:h-[56px] lg:w-[680px] lg:flex-row lg:items-center lg:justify-between lg:rounded-[10px] lg:border lg:border-field lg:bg-white lg:pl-[20px] lg:pr-[8px]">
           <label className="flex h-[48px] items-center gap-[12px] rounded-[10px] border border-field bg-white px-[16px] lg:h-auto lg:flex-1 lg:border-0 lg:px-0">
             <Image src="/images/dropoff/search-pin.svg" alt="" width={20} height={20} className="size-[20px] shrink-0" unoptimized />
-            <span className="sr-only">{C.placeholder}</span>
-            <input name="q" type="text" maxLength={80} autoComplete="postal-code" placeholder={C.placeholder}
+            <span className="sr-only">{inline(C.placeholder)}</span>
+            <input name="q" type="text" maxLength={80} autoComplete="postal-code" placeholder={plain(C.placeholder)}
               className="w-full min-w-0 bg-transparent font-poppins text-[15px] text-ink outline-none placeholder:text-muted" />
           </label>
           <button type="submit" disabled={state.kind === 'busy'}
             className="btn-pop inline-flex h-[48.05px] shrink-0 items-center justify-center gap-[8px] rounded-[8px] border border-brand bg-brand px-[28px] font-roboto text-[15.016px] font-medium tracking-[-0.0801px] text-white disabled:opacity-60">
-            {C.find}
+            {plain(C.find)}
             <Image src="/images/icons/arrow-white.svg" alt="" width={18} height={14} className="h-[14.252px] w-[18.213px]" />
           </button>
         </form>
         <button type="button" onClick={useMine} disabled={state.kind === 'busy'}
           className="btn-pop inline-flex h-[48.05px] shrink-0 items-center justify-center gap-[8px] rounded-[8px] border border-brand bg-white px-[28px] font-roboto text-[15.016px] font-medium tracking-[-0.0801px] text-brand disabled:opacity-60">
-          {C.useMine}
+          {plain(C.useMine)}
           <Image src="/images/icons/arrow-teal.svg" alt="" width={18} height={14} className="h-[14.252px] w-[18.213px]" />
         </button>
       </div>
@@ -144,19 +145,19 @@ export function DropoffFinder({ copy: C, sites }: { copy: FinderCopy; sites: Fin
       <div className="relative h-[220px] w-full overflow-hidden rounded-[16px] lg:h-[380px] lg:w-[1282px]"
         style={{ backgroundImage: 'linear-gradient(145.33deg, rgb(234,244,245) 10%, rgb(216,238,240) 90%)' }}>
         <span className="absolute left-[12px] top-[12px] rounded-[8px] bg-white/85 px-[10px] py-[6px] font-roboto text-[11px] text-muted lg:left-[24px] lg:top-[24px] lg:px-[14px] lg:text-[12.5px]">
-          {C.mapNote}
+          {inline(C.mapNote)}
         </span>
         {sites.map((s) => {
           const hit = nearest?.s === s
           const showLabel = s.primary || hit
           return (
-            <span key={s.name} title={s.name} className={`absolute flex -translate-x-1/2 -translate-y-[18px] flex-col items-center gap-[6px] lg:-translate-y-[36px] lg:gap-[8px] ${hit ? 'z-20' : s.primary ? 'z-10' : ''}`}
+            <span key={s.name} title={plain(s.name)} className={`absolute flex -translate-x-1/2 -translate-y-[18px] flex-col items-center gap-[6px] lg:-translate-y-[36px] lg:gap-[8px] ${hit ? 'z-20' : s.primary ? 'z-10' : ''}`}
               style={place(s)}>
               <Image src="/images/dropoff/map-pin.svg" alt="" width={36} height={36} unoptimized
                 className={`size-[22px] lg:size-[36px] ${hit ? 'scale-125' : s.primary ? '' : 'opacity-70'}`} />
               {showLabel && (
                 <span className={`whitespace-nowrap rounded-full px-[10px] py-[4px] font-sans text-[11px] font-medium shadow-[0_2px_6px_rgba(0,0,0,0.12)] lg:px-[14px] lg:py-[6px] lg:text-[13px] ${hit ? 'bg-brand text-white' : 'bg-white text-heading'}`}>
-                  {s.short}
+                  {inline(s.short)}
                 </span>
               )}
             </span>
@@ -170,29 +171,29 @@ export function DropoffFinder({ copy: C, sites }: { copy: FinderCopy; sites: Fin
 
       {/* Results — under the map, after a search. */}
       <div aria-live="polite" className="w-full lg:w-[1282px]">
-        {state.kind === 'busy' && state.message && <p className="font-roboto text-[15px] text-muted">{state.message}</p>}
-        {state.kind === 'message' && <p className="font-roboto text-[15px] text-[#b3261e]">{state.message}</p>}
+        {state.kind === 'busy' && state.message && <p className="font-roboto text-[15px] text-muted">{inline(state.message)}</p>}
+        {state.kind === 'message' && <p className="font-roboto text-[15px] text-[#b3261e]">{inline(state.message)}</p>}
         {state.kind === 'found' && !near && (
           <p className="rounded-[12px] border border-brand/30 bg-white px-[20px] py-[16px] font-roboto text-[15px] leading-[24px] text-ink lg:px-[32px]">
-            {C.noneNear}{' '}
-            <a href={C.noneNearLink.href} target="_blank" rel={outboundRel(C.noneNearLink.href)} className="font-bold text-brand underline">{C.noneNearLink.label}</a>
+            {inline(C.noneNear)}{' '}
+            <a href={C.noneNearLink.href} target="_blank" rel={outboundRel(C.noneNearLink.href)} className="font-bold text-brand underline">{plain(C.noneNearLink.label)}</a>
           </p>
         )}
         {state.kind === 'found' && near && (
           <div className="flex flex-col gap-[16px]">
-            <h3 className="font-sans text-[20px] font-semibold text-heading lg:text-[24px]">{C.resultsHeading.replace('{place}', state.place)}</h3>
+            <h3 className="font-sans text-[20px] font-semibold text-heading lg:text-[24px]">{inline(C.resultsHeading.replace('{place}', state.place))}</h3>
             <ul className="grid grid-cols-1 gap-[16px] lg:grid-cols-3 lg:gap-[24px]">
               {ranked.filter((r) => r.miles <= C.nearMiles * 2).slice(0, 3).map(({ s, miles }) => (
                 <li key={s.name} className="flex flex-col gap-[10px] rounded-[12px] border border-line bg-white p-[20px] font-poppins text-[14px] leading-[22px] text-[#4d4d4d] lg:p-[24px]">
-                  <p className="font-sans text-[18px] font-semibold text-heading">{s.name}</p>
-                  <p><span className="font-medium text-heading">{C.labels.distance}:</span> {miles} miles</p>
-                  <p><span className="font-medium text-heading">{C.labels.address}:</span> {s.address}</p>
-                  <p><span className="font-medium text-heading">{C.labels.hours}:</span> {s.hours}</p>
-                  <p><span className="font-medium text-heading">{C.labels.phone}:</span> <a href={tel(s.phone)} className="text-brand">{s.phone}</a></p>
-                  <p><span className="font-medium text-heading">{C.labels.accepts}:</span> {s.accepts}</p>
+                  <p className="font-sans text-[18px] font-semibold text-heading">{inline(s.name)}</p>
+                  <p><span className="font-medium text-heading">{inline(C.labels.distance)}:</span> {miles} miles</p>
+                  <p><span className="font-medium text-heading">{inline(C.labels.address)}:</span> {inline(s.address)}</p>
+                  <p><span className="font-medium text-heading">{inline(C.labels.hours)}:</span> {inline(s.hours)}</p>
+                  <p><span className="font-medium text-heading">{inline(C.labels.phone)}:</span> <a href={tel(s.phone)} className="text-brand">{plain(s.phone)}</a></p>
+                  <p><span className="font-medium text-heading">{inline(C.labels.accepts)}:</span> {inline(s.accepts)}</p>
                   <div className="mt-[6px] flex flex-wrap gap-[16px] font-roboto text-[15px] font-bold">
-                    <a href={s.directions} target="_blank" rel={outboundRel(s.directions)} className="text-brand underline">{C.labels.directions} →</a>
-                    <a href={s.view} {...(s.view.startsWith('http') ? { target: '_blank', rel: outboundRel(s.view) } : {})} className="text-brand underline">{C.labels.view} →</a>
+                    <a href={s.directions} target="_blank" rel={outboundRel(s.directions)} className="text-brand underline">{plain(C.labels.directions)} →</a>
+                    <a href={s.view} {...(s.view.startsWith('http') ? { target: '_blank', rel: outboundRel(s.view) } : {})} className="text-brand underline">{plain(C.labels.view)} →</a>
                   </div>
                 </li>
               ))}
@@ -214,10 +215,10 @@ export function DropoffFinder({ copy: C, sites }: { copy: FinderCopy; sites: Fin
 function StatusPanel({ text, link, external = false }: { text: string; link: { label: string; href: string }; external?: boolean }) {
   return (
     <div className="flex flex-1 flex-col items-start gap-[12px] rounded-[12px] bg-[#eaf4f5] px-[20px] py-[20px] lg:flex-row lg:items-center lg:gap-[20px] lg:px-[32px] lg:py-[24px]">
-      <p className="flex-1 font-roboto text-[15px] leading-[24px] text-[#333] lg:text-[16px] lg:leading-[26px]">{text}</p>
+      <p className="flex-1 font-roboto text-[15px] leading-[24px] text-[#333] lg:text-[16px] lg:leading-[26px]">{inline(text)}</p>
       <a href={link.href} {...(external ? { target: '_blank', rel: outboundRel(link.href) } : {})}
         className="shrink-0 font-roboto text-[15px] font-bold text-brand underline">
-        {link.label}&nbsp;&nbsp;→
+        {plain(link.label)}&nbsp;&nbsp;→
       </a>
     </div>
   )

@@ -618,5 +618,60 @@
     "source": "/tag/where-to-recycle-ink-cartridges/",
     "destination": "/where-to-recycle-ink-cartridges-a-comprehensive-guide/",
     "statusCode": 301
+  },
+  {
+    "source": "/shredding-minnesota/rochester/",
+    "destination": "/paper-shredding-services/",
+    "statusCode": 301
+  },
+  {
+    "source": "/minnesota-recycling/battery-recycling-duluth/",
+    "destination": "/minnesota-recycling/electronic-recycling-duluth/",
+    "statusCode": 301
+  },
+  {
+    "source": "/minnesota-recycling/electronic-recycling-minneapolis/",
+    "destination": "/minnesota-recycling/minneapolis/",
+    "statusCode": 301
+  },
+  {
+    "source": "/minnesota-recycling/olmsted-county/rochester-recycling/",
+    "destination": "/minnesota-recycling/olmsted-county/",
+    "statusCode": 301
+  },
+  {
+    "source": "/electronics-recycling-in-minneapolis/electronic-recycling-in-rochester/",
+    "destination": "/minnesota-recycling/olmsted-county/",
+    "statusCode": 301
+  },
+  {
+    "source": "/minnesota-recycling/duluth/",
+    "destination": "/minnesota-recycling/electronic-recycling-duluth/",
+    "statusCode": 301
+  },
+  {
+    "source": "/electronics-recycling-in-minneapolis/",
+    "destination": "/minnesota-recycling/minneapolis/",
+    "statusCode": 301
+  },
+  {
+    "source": "/minnesota-recycling/electronic-recycling-st-paul/",
+    "destination": "/minnesota-recycling/",
+    "statusCode": 301
+  },
+  {
+    "source": "/wisconsin-recycling/washington-county-recycling-center/wood-bury-recycling/",
+    "destination": "/minnesota-recycling/electronic-recycling-in-woodbury/",
+    "statusCode": 301
+  },
+  {
+    "source": "/minnesota-recycling/ramsey/electronic-recycling/",
+    "destination": "/minnesota-recycling/ramsey/",
+    "statusCode": 301
+  },
+  {
+    "source": "/shredding-minnesota/minneapolis/",
+    "destination": "/minnesota/blaine/paper-shredding/",
+    "statusCode": 301
   }
 ]

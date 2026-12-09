@@ -14,6 +14,7 @@ import { caseStudyHref, href, path, outboundRel } from '@/lib/urls'
 import { content } from '@/lib/page-content'
 import { breadcrumbNode, faqNode, graph, serviceNode } from '@/lib/schema'
 import type { IndustryKey, LandingCard, LandingPage, Link as L } from '@/data/local-pages/types'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * The Google Ads landing pages, redesign of 27 Oct 2026 — Figma
@@ -79,11 +80,11 @@ export function LandingServicePage({ page }: { page: LandingPage }) {
 
         <Band heading={page.items.heading} mint>
           <CardRows cards={page.items.cards} />
-          {page.items.note && <p className="text-center font-sans text-[14px] leading-[1.5] text-[#474747] lg:text-[16px]">{page.items.note}</p>}
+          {page.items.note && <p className="text-center font-sans text-[14px] leading-[1.5] text-[#474747] lg:text-[16px]">{inline(page.items.note)}</p>}
         </Band>
 
         <Band heading={page.steps.heading}>
-          {page.steps.intro && <p className="text-center font-sans text-[14px] leading-[1.4] text-[#474747] lg:text-[16px]">{page.steps.intro}</p>}
+          {page.steps.intro && <p className="text-center font-sans text-[14px] leading-[1.4] text-[#474747] lg:text-[16px]">{inline(page.steps.intro)}</p>}
           <CardRows cards={page.steps.cards} numbered />
         </Band>
 
@@ -123,21 +124,21 @@ function Hero({ page }: { page: LandingPage }) {
               <ol className="flex flex-wrap items-center justify-center gap-x-[8px] font-sans text-[13px] font-bold leading-[1.5] text-white/85">
                 <li><Link href={href('/')} className="hover:text-white hover:underline">Home</Link></li>
                 <li aria-hidden="true">›</li>
-                <li aria-current="page">{h.crumb}</li>
+                <li aria-current="page">{inline(h.crumb)}</li>
               </ol>
             </nav>
           )}
-          <h1 className="font-sans text-[30px] font-semibold leading-[1.12] text-white lg:text-[46px]">{h.h1}</h1>
-          <p className="font-sans text-[15px] leading-[1.6] text-white/[0.92] lg:text-[18px]">{h.body}</p>
+          <h1 className="font-sans text-[30px] font-semibold leading-[1.12] text-white lg:text-[46px]">{inline(h.h1)}</h1>
+          <p className="font-sans text-[15px] leading-[1.6] text-white/[0.92] lg:text-[18px]">{inline(h.body)}</p>
           {/* Phone: stacked, the white button as wide as the outline one. */}
           <div className="flex flex-col items-stretch gap-[20px] lg:flex-row lg:items-center">
             <Link href={h.button.href} className="btn-pop flex items-center justify-center gap-[10px] rounded-[8px] bg-white px-[26px] py-[14px] font-sans text-[15px] font-semibold leading-[normal] text-brand">
-              {h.button.label}
+              {plain(h.button.label)}
               <Image src="/images/landing/arrow-right-teal.svg" alt="" width={16} height={16} className="size-[16px]" />
             </Link>
             {h.secondary && (
               <Link href={h.secondary.href} className="btn-pop flex items-center justify-center gap-[10px] rounded-[8px] border border-white px-[28px] py-[14.5px] font-sans text-[15px] font-medium leading-[normal] text-white">
-                {h.secondary.label}
+                {plain(h.secondary.label)}
                 <Image src="/images/landing/arrow-white-13.svg" alt="" width={15} height={12} className="h-[11.75px] w-[14.75px]" />
               </Link>
             )}
@@ -146,10 +147,10 @@ function Hero({ page }: { page: LandingPage }) {
             /* The facility line (Williamston, 12 Nov 2026): its page, address and phone. */
             <div className="flex flex-col items-center gap-[8px] border-t border-white/20 pt-[16px] font-sans text-[14px] leading-[1.4] text-white/90 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-[22px] lg:pt-[20px] lg:text-[15px]">
               <Link href={h.facility.href} className="inline-flex items-center gap-[8px] font-semibold text-white hover:underline">
-                <LineIcon name="building" className="size-[17px] text-[#8fd9b0]" />{h.facility.label}
+                <LineIcon name="building" className="size-[17px] text-[#8fd9b0]" />{plain(h.facility.label)}
               </Link>
-              <span className="inline-flex items-center gap-[8px]"><LineIcon name="pin" className="size-[17px] text-[#8fd9b0]" />{h.facility.address}</span>
-              <a href={h.facility.phone.href} className="inline-flex items-center gap-[8px] hover:underline"><LineIcon name="phone" className="size-[16px] text-[#8fd9b0]" />{h.facility.phone.label}</a>
+              <span className="inline-flex items-center gap-[8px]"><LineIcon name="pin" className="size-[17px] text-[#8fd9b0]" />{inline(h.facility.address)}</span>
+              <a href={h.facility.phone.href} className="inline-flex items-center gap-[8px] hover:underline"><LineIcon name="phone" className="size-[16px] text-[#8fd9b0]" />{plain(h.facility.phone.label)}</a>
             </div>
           )}
         </div>
@@ -172,7 +173,7 @@ function Highlights({ items }: { items: string[] }) {
             <span className="grid size-[28px] shrink-0 place-items-center rounded-full bg-brand">
               <Image src="/images/landing/check-white.svg" alt="" width={15} height={15} className="size-[15px]" />
             </span>
-            <span className="font-sans text-[14px] font-semibold leading-[normal] text-[#132119] lg:whitespace-nowrap lg:text-[17px]">{t}</span>
+            <span className="font-sans text-[14px] font-semibold leading-[normal] text-[#132119] lg:whitespace-nowrap lg:text-[17px]">{inline(t)}</span>
           </li>
         ))}
       </ul>
@@ -187,8 +188,8 @@ function About({ about }: { about: LandingPage['about'] }) {
     <section className="bg-white px-[20px] py-[40px] lg:px-0 lg:py-[70px]">
       <div className="mx-auto flex w-full flex-col items-center gap-[20px] lg:w-[1282px] lg:flex-row lg:gap-[64px]">
         <div className="flex w-full flex-col items-center gap-[14px] text-center lg:min-w-px lg:flex-1 lg:items-start lg:gap-[18px] lg:text-left">
-          <h2 className="font-sans text-[21px] font-semibold leading-[normal] text-[#132119] lg:text-[32px]">{about.heading}</h2>
-          {about.body.map((t) => <p key={t} className="font-sans text-[14px] leading-[normal] text-[#474747] lg:text-[16px]">{t}</p>)}
+          <h2 className="font-sans text-[21px] font-semibold leading-[normal] text-[#132119] lg:text-[32px]">{inline(about.heading)}</h2>
+          {about.body.map((t) => <p key={t} className="font-sans text-[14px] leading-[normal] text-[#474747] lg:text-[16px]">{inline(t)}</p>)}
         </div>
         <div className="relative h-[230px] w-full max-w-[350px] shrink-0 overflow-hidden rounded-[12px] bg-[#eaf4f5] lg:h-[420px] lg:w-[560px] lg:max-w-none">
           <Image src={about.image} alt="" fill sizes="(min-width: 1024px) 560px, 350px" className="object-cover" />
@@ -205,7 +206,7 @@ function Band({ heading, mint = false, children }: { heading: string; mint?: boo
   return (
     <section className={`px-[20px] py-[40px] lg:px-0 lg:py-[70px] ${mint ? 'bg-[#f4f9f6]' : 'bg-white'}`}>
       <div className="mx-auto flex w-full flex-col items-center gap-[20px] lg:w-[1282px] lg:gap-[40px]">
-        <h2 className="text-center font-sans text-[21px] font-semibold leading-[normal] text-[#132119] lg:text-[32px]">{heading}</h2>
+        <h2 className="text-center font-sans text-[21px] font-semibold leading-[normal] text-[#132119] lg:text-[32px]">{inline(heading)}</h2>
         <div className="flex w-full flex-col items-center gap-[20px] lg:gap-[28px]">{children}</div>
       </div>
     </section>
@@ -234,9 +235,9 @@ function CardRows({ cards, numbered = false }: { cards: LandingCard[]; numbered?
                   <span aria-hidden="true" className="grid size-[48px] shrink-0 place-items-center rounded-full bg-brand font-sans text-[20px] font-medium leading-none text-white">{n}</span>
                 )}
                 <h3 className="w-full font-sans text-[18px] font-medium leading-[normal] text-[#132119] lg:text-[19px]">
-                  {numbered && <span className="sr-only">Step {n}: </span>}{c.title}
+                  {numbered && <span className="sr-only">Step {n}: </span>}{inline(c.title)}
                 </h3>
-                <p className="w-full whitespace-pre-line font-sans text-[14px] leading-[normal] text-[#7e7e7e] lg:text-[15px]">{c.body}</p>
+                <p className="w-full whitespace-pre-line font-sans text-[14px] leading-[normal] text-[#7e7e7e] lg:text-[15px]">{inline(c.body)}</p>
               </div>
             )
           })}
@@ -255,8 +256,8 @@ function OneRow({ cards }: { cards: LandingCard[] }) {
     <div className="flex w-full flex-col gap-[14px] lg:flex-row lg:items-stretch lg:justify-center lg:gap-[24px]">
       {cards.map((c) => (
         <div key={c.title} className={`flex w-full flex-col items-center gap-[14px] rounded-[12px] border border-[#e6e6e6] bg-white px-[24px] py-[26px] text-center lg:gap-[16px] lg:px-[30px] lg:py-[32px] ${one ? 'lg:w-[629px] lg:shrink-0' : 'lg:min-w-px lg:flex-1'}`}>
-          <h3 className="w-full font-sans text-[18px] font-medium leading-[normal] text-[#132119] lg:text-[19px]">{c.title}</h3>
-          <p className="w-full whitespace-pre-line font-sans text-[14px] leading-[normal] text-[#7e7e7e] lg:text-[15px]">{c.body}</p>
+          <h3 className="w-full font-sans text-[18px] font-medium leading-[normal] text-[#132119] lg:text-[19px]">{inline(c.title)}</h3>
+          <p className="w-full whitespace-pre-line font-sans text-[14px] leading-[normal] text-[#7e7e7e] lg:text-[15px]">{inline(c.body)}</p>
         </div>
       ))}
     </div>
@@ -267,7 +268,7 @@ function Btn({ link, filled = false }: { link: L; filled?: boolean }) {
   const cls = `btn-pop flex w-full items-center justify-center gap-[10px] rounded-[8px] px-[26px] py-[14px] font-sans text-[15px] font-semibold leading-[1.3] lg:w-auto ${filled ? 'bg-brand text-white' : 'border border-brand text-brand'}`
   const inner = (
     <>
-      {link.label}
+      {inline(link.label)}
       <Image src={filled ? '/images/landing/arrow-right-white.svg' : '/images/landing/arrow-right-teal.svg'} alt="" width={16} height={16} className="size-[16px]" />
     </>
   )
@@ -282,15 +283,15 @@ function Why({ why }: { why: LandingPage['why'] }) {
   return (
     <section className="bg-white px-[20px] py-[44px] lg:px-0 lg:py-[84px]">
       <div className="mx-auto flex w-full flex-col gap-[22px] lg:w-[1282px] lg:gap-[34px]">
-        <h2 className="text-center font-sans text-[24px] font-semibold leading-[1.25] text-[#132119] lg:text-[34px]">{why.heading}</h2>
+        <h2 className="text-center font-sans text-[24px] font-semibold leading-[1.25] text-[#132119] lg:text-[34px]">{inline(why.heading)}</h2>
         <ul className="flex w-full flex-col gap-[14px] lg:flex-row lg:items-stretch lg:gap-[24px]">
           {why.cards.map((c) => (
             <li key={c.title} className="flex flex-col items-center gap-[12px] rounded-[12px] bg-[#eaf4f5] px-[22px] py-[24px] text-center lg:min-w-px lg:flex-1 lg:px-[26px] lg:py-[28px]">
               <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-brand">
                 <Image src="/images/landing/check-white-20.svg" alt="" width={20} height={20} className="size-[20px]" />
               </span>
-              <h3 className="font-sans text-[18px] font-medium leading-[1.25] text-[#132119]">{c.title}</h3>
-              <p className="font-sans text-[15px] leading-[1.6] text-[#474747]">{c.body}</p>
+              <h3 className="font-sans text-[18px] font-medium leading-[1.25] text-[#132119]">{inline(c.title)}</h3>
+              <p className="font-sans text-[15px] leading-[1.6] text-[#474747]">{inline(c.body)}</p>
             </li>
           ))}
         </ul>
@@ -325,7 +326,7 @@ function Industries({ industries }: { industries: NonNullable<LandingPage['indus
       <div className="mx-auto flex w-full flex-col items-center gap-[20px] lg:w-[1282px] lg:gap-0">
         <Eyebrow>Who we serve</Eyebrow>
         <Title className="text-center lg:mt-[19px]">Industries We Serve</Title>
-        <Lead className="text-center lg:mt-[19px] lg:w-[857px]">{industries.lead}</Lead>
+        <Lead className="text-center lg:mt-[19px] lg:w-[857px]">{inline(industries.lead)}</Lead>
         <div className="grid w-full grid-cols-2 gap-[12px] lg:mt-[58px] lg:flex lg:flex-wrap lg:justify-center lg:gap-x-[14px] lg:gap-y-[12px]">
           {industries.cards.map((c) => {
             const ind = INDUSTRY[c.key]
@@ -399,7 +400,7 @@ function Areas({ lead, place }: { lead: string; place?: LandingPage['areas']['pl
       <div className="relative mx-auto flex w-full flex-col items-center gap-[24px] lg:h-[1210px] lg:w-[1920px] lg:gap-0">
         <div className="lg:absolute lg:left-1/2 lg:top-[60px] lg:-translate-x-1/2"><Eyebrow>Where we serve</Eyebrow></div>
         <Title className="text-center lg:absolute lg:left-1/2 lg:top-[125px] lg:-translate-x-1/2 lg:whitespace-nowrap">Areas We Serve</Title>
-        <Lead className="text-center lg:absolute lg:left-1/2 lg:top-[190px] lg:w-[819px] lg:-translate-x-1/2">{lead}</Lead>
+        <Lead className="text-center lg:absolute lg:left-1/2 lg:top-[190px] lg:w-[819px] lg:-translate-x-1/2">{inline(lead)}</Lead>
         <div className="relative w-full overflow-hidden rounded-[16px] lg:absolute lg:left-1/2 lg:top-[361px] lg:h-[804px] lg:w-[707px] lg:-translate-x-1/2 lg:rounded-none">
           <Image src="/images/home/map.png" alt="Recycle Technologies service coverage across the United States" width={707} height={804} className="h-auto w-full lg:size-full" />
         </div>
@@ -409,7 +410,7 @@ function Areas({ lead, place }: { lead: string; place?: LandingPage['areas']['pl
             style={{ ...abs(l.x, l.y, l.w, l.h), backgroundImage: `repeating-linear-gradient(${l.w > l.h ? 90 : 180}deg, rgba(0,0,0,0.6) 0 4px, transparent 4px 8px)` }} />
         ))}
         {pins.map((p, i) => p.href
-          ? <Link key={i} href={p.href} aria-label={`${p.label}: open this location`} className="absolute z-[1] hidden size-[25px] transition-transform hover:scale-125 focus-visible:scale-125 lg:block" style={abs(p.x, p.y)}>{pinImg}</Link>
+          ? <Link key={i} href={p.href} aria-label={plain(`${p.label}: open this location`)} className="absolute z-[1] hidden size-[25px] transition-transform hover:scale-125 focus-visible:scale-125 lg:block" style={abs(p.x, p.y)}>{pinImg}</Link>
           : <span key={i} aria-hidden="true" className="absolute hidden size-[25px] lg:block" style={abs(p.x, p.y)}>{pinImg}</span>)}
         {/* Minnesota's marker (the home page draws it as a dot), linked like the pins. */}
         <Link href={MN_HREF} aria-label="Minnesota: open this location" className="absolute z-[1] hidden size-[25px] transition-transform hover:scale-125 focus-visible:scale-125 lg:block" style={abs(816, 676)}>
@@ -422,11 +423,11 @@ function Areas({ lead, place }: { lead: string; place?: LandingPage['areas']['pl
               style={{ '--x': `${c.x}px`, '--y': `${c.y}px`, '--h': `${c.h ?? 125}px` } as React.CSSProperties}>
               <Image src="/images/icons/pin-card.png" alt="" width={22} height={34} className="h-[34px] w-[22px] shrink-0 object-contain lg:absolute lg:left-[18px] lg:top-[24px]" />
               <div className="flex min-w-0 flex-1 flex-col gap-[6px] lg:contents">
-                <p className="font-sans text-[17px] font-semibold leading-[1.25] text-brand group-hover:underline lg:absolute lg:left-[55px] lg:top-[24px] lg:w-[200px] lg:text-[18px]">{c.t}</p>
-                <p className="font-roboto text-[14px] leading-[20px] text-muted lg:absolute lg:left-[55px] lg:top-[58px] lg:w-[209px] lg:leading-[22px]">{c.l1}<br />{c.l2}</p>
+                <p className="font-sans text-[17px] font-semibold leading-[1.25] text-brand group-hover:underline lg:absolute lg:left-[55px] lg:top-[24px] lg:w-[200px] lg:text-[18px]">{inline(c.t)}</p>
+                <p className="font-roboto text-[14px] leading-[20px] text-muted lg:absolute lg:left-[55px] lg:top-[58px] lg:w-[209px] lg:leading-[22px]">{inline(c.l1)}<br />{inline(c.l2)}</p>
               </div>
               {/* The whole card is the link to that location's page. */}
-              {c.href && <Link href={c.href} aria-label={`${c.t}: ${c.l1}, ${c.l2}`} className="absolute inset-0 z-[1] rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand" />}
+              {c.href && <Link href={c.href} aria-label={plain(`${c.t}: ${c.l1}, ${c.l2}`)} className="absolute inset-0 z-[1] rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand" />}
             </li>
           ))}
         </ul>
@@ -485,20 +486,20 @@ function Cta({ cta: c }: { cta: LandingPage['cta'] }) {
   return (
     <section className="bg-gradient-to-r from-[#0b1f3a] to-[#1b7a3d] px-[20px] py-[56px] lg:px-0 lg:py-[80px]">
       <div className="mx-auto flex w-full flex-col items-center gap-[20px] text-center text-white lg:w-[1282px]">
-        <h2 className="font-sans text-[23px] font-semibold leading-[normal] lg:text-[34px]">{c.heading}</h2>
+        <h2 className="font-sans text-[23px] font-semibold leading-[normal] lg:text-[34px]">{inline(c.heading)}</h2>
         <div className="flex w-full flex-col items-center gap-[20px] lg:gap-[28px]">
-          {c.body && <p className="font-sans text-[14.5px] leading-[normal] lg:w-[800px] lg:text-[17px]">{c.body}</p>}
+          {c.body && <p className="font-sans text-[14.5px] leading-[normal] lg:w-[800px] lg:text-[17px]">{inline(c.body)}</p>}
           <div className="flex w-full flex-col items-center gap-[12px] lg:w-auto lg:flex-row lg:gap-[16px]">
-            <Link href={c.primary.href} className={btn(true)}>{c.primary.label}{arrow(true)}</Link>
+            <Link href={c.primary.href} className={btn(true)}>{plain(c.primary.label)}{arrow(true)}</Link>
             {c.secondary && (c.secondary.href.startsWith('tel:')
-              ? <a href={c.secondary.href} className={btn(false)}>{c.secondary.label}{arrow(false)}</a>
-              : <Link href={c.secondary.href} className={btn(false)}>{c.secondary.label}{arrow(false)}</Link>)}
+              ? <a href={c.secondary.href} className={btn(false)}>{plain(c.secondary.label)}{arrow(false)}</a>
+              : <Link href={c.secondary.href} className={btn(false)}>{plain(c.secondary.label)}{arrow(false)}</Link>)}
           </div>
           {(c.email || c.address || c.hours) && (
             <div className="flex flex-col items-center gap-[6px] lg:gap-[8px]">
-              {c.email && <a href={`mailto:${c.email}`} className="font-sans text-[15px] font-medium leading-[normal] hover:underline lg:text-[18px]">{c.email}</a>}
-              {c.address && <p className="font-sans text-[14.5px] leading-[normal] text-white/90 lg:text-[16px]">{c.address}</p>}
-              {c.hours && <p className="font-sans text-[14.5px] leading-[normal] text-white/90 lg:text-[16px]">{c.hours}</p>}
+              {c.email && <a href={`mailto:${c.email}`} className="font-sans text-[15px] font-medium leading-[normal] hover:underline lg:text-[18px]">{plain(c.email)}</a>}
+              {c.address && <p className="font-sans text-[14.5px] leading-[normal] text-white/90 lg:text-[16px]">{inline(c.address)}</p>}
+              {c.hours && <p className="font-sans text-[14.5px] leading-[normal] text-white/90 lg:text-[16px]">{inline(c.hours)}</p>}
             </div>
           )}
         </div>

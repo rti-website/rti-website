@@ -7,6 +7,7 @@ import { content } from '@/lib/page-content'
 import { InfoRow } from '@/components/ui/Glyph'
 import Image from 'next/image'
 import { QuoteChangeButton } from '@/components/client/QuotePicker'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Contact form + facility cards — Figma 6369:757. 1920x871.
@@ -70,9 +71,9 @@ export async function ContactSection({ top, height, variant = 'contact' }: { top
       <Box x={319} y={100} w={1282} className="flex flex-col items-start gap-0 lg:flex-row lg:gap-[80px]">
         <div className={COLUMN} data-figma="6638:8418">
           <div className={HEAD_BLOCK}>
-            <Eyebrow>{head.eyebrow}</Eyebrow>
-            <h2 className={HEADING}>{head.heading}</h2>
-            <p className={LEAD}>{head.lead}</p>
+            <Eyebrow>{inline(head.eyebrow)}</Eyebrow>
+            <h2 className={HEADING}>{inline(head.heading)}</h2>
+            <p className={LEAD}>{inline(head.lead)}</p>
             {/* Who the quote is for (Figma 7465:9284, phone 7465:9964): the
                 choice made in the "Who is this for?" picker, and a link to
                 make it again. Business only, so the chip never changes. */}
@@ -91,9 +92,9 @@ export async function ContactSection({ top, height, variant = 'contact' }: { top
 
         <div className={`${COLUMN} bg-[#f9fafb] lg:bg-transparent`} data-figma="6638:8870">
           <div className={HEAD_BLOCK}>
-            <Eyebrow>{FACILITIES.eyebrow}</Eyebrow>
-            <h2 className={HEADING}>{FACILITIES.heading}</h2>
-            <p className={LEAD}>{FACILITIES.lead}</p>
+            <Eyebrow>{inline(FACILITIES.eyebrow)}</Eyebrow>
+            <h2 className={HEADING}>{inline(FACILITIES.heading)}</h2>
+            <p className={LEAD}>{inline(FACILITIES.lead)}</p>
           </div>
 
           {/* Cards are 16 apart on the phone (6638:8876), 20 on the board. The
@@ -109,7 +110,7 @@ export async function ContactSection({ top, height, variant = 'contact' }: { top
                  No-ops at lg, where the slot is 499px — kept unprefixed so the
                  selector is stated once. */
               <article key={c.name} className="flex w-full flex-col gap-[16px] rounded-[12px] bg-[#eaf4f5] p-[28px] [&_span:last-child]:min-w-px [&_span:last-child]:break-words">
-                <h3 className="font-sans text-[19px] font-medium leading-none text-heading">{c.name}</h3>
+                <h3 className="font-sans text-[19px] font-medium leading-none text-heading">{inline(c.name)}</h3>
                 <InfoRow glyph="pin" text={c.address} />
                 <InfoRow glyph="phone" text={c.phone} href={`tel:${c.phone.replace(/[^+\d]/g, '')}`} />
                 <InfoRow glyph="mail" text={c.email} href={`mailto:${c.email}`} />

@@ -2,6 +2,7 @@ import { Section } from '@/components/design/Frame'
 import { ServicePhotoCard } from '@/components/ui/ServicePhotoCard'
 import { SERVICE_GROUPS, type ServiceGroup } from '@/data/services'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * The full catalogue — Figma 6142:1559 (file BVtf2AOuUOcYbiMIlcKmbC, redrawn
@@ -132,7 +133,7 @@ function GroupHeading({ group }: { group: ServiceGroup }) {
     >
       <span aria-hidden="true" className="hidden h-px flex-1 bg-line lg:block" />
       <h2 className="block w-full text-center font-inter text-[20px] font-bold leading-normal text-black lg:flex lg:h-[var(--gh-h)] lg:w-[var(--gh-w)] lg:shrink-0 lg:items-center lg:justify-center lg:text-center lg:font-sans lg:text-[35px] lg:font-normal lg:leading-none lg:text-accent">
-        {group.heading}
+        {inline(group.heading)}
       </h2>
       <span aria-hidden="true" className="hidden h-px flex-1 bg-line lg:block" />
     </div>

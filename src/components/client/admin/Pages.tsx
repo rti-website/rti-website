@@ -6,6 +6,7 @@ import { MediaLibrary } from './MediaLibrary'
 import { SplitGrip, useSplit } from './Split'
 import { getJSON, sendJSON } from './api'
 import { ICON_CHOICES, fieldKind, getAt, humanize, isHiddenKey, shapeOf, type FieldKind } from '@/lib/content-patch'
+import { linkMark, linksIn, target } from '@/lib/inline-marks'
 
 /**
  * Admin -> Pages (Asim, 27 Sep 2026: "make pages here from where we can access
@@ -49,6 +50,8 @@ type DocSummary = {
   draftUpdatedAt: string | null; draftBy: string | null; publishedAt: string | null; publishedBy: string | null
   /** Only on 'elsewhere' rows: which screen, the post id, live or not. */
   manage?: Manage; id?: number | null; live?: boolean; updatedAt?: string | null
+  /** Pages with changes of their own to this document (9 Dec 2026). */
+  pageOnly?: string[]
 }
 /** The screens that edit the pages Pages lists but does not edit itself. */
 export type Manage = 'posts' | 'cats' | 'locations' | 'code'
@@ -72,6 +75,10 @@ type DocState = {
   draftUpdatedAt: string | null; draftBy: string | null; publishedAt: string | null; publishedBy: string | null
   rendered: string[] | null
   revisions: Revision[]
+  /** The page these edits are for; null is the shared copy every page shows (9 Dec 2026). */
+  scope: string | null
+  /** Pages with changes of their own to this document. */
+  pageEdits: { page: string; draft: boolean; edits: number }[]
 }
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json }
 
@@ -94,7 +101,7 @@ export function Pages({ onToast, onFocusChange, onManage, readOnly = false }: {
     onFocusChange?.(open !== null)
     return () => onFocusChange?.(false)
   }, [open, onFocusChange])
-  if (open) return <main className="a-sheet a-pgsheet"><PageEditor key={`${open.key}${open.url ?? ''}`} docKey={open.key} initialUrl={open.url} onClose={() => setOpen(null)} onOpenDoc={(k) => setOpen(k)} onToast={onToast} readOnly={readOnly} /></main>
+  if (open) return <main className="a-sheet a-pgsheet"><PageEditor key={`${open.key}${open.url ?? ''}`} docKey={open.key} initialUrl={open.url} onClose={() => setOpen(null)} onOpenDoc={(k, u) => setOpen(k, u)} onToast={onToast} readOnly={readOnly} /></main>
   return <main className="a-sheet"><PageList onOpen={setOpen} onManage={onManage} readOnly={readOnly} /></main>
 }
 
@@ -197,6 +204,11 @@ function PageList({ onOpen, onManage, readOnly = false }: { onOpen: (key: string
                   <span className="a-ttl">{d.title}</span>
                   <span className="a-slug">{d.urls[0] ?? 'email'}</span>
                   {d.note && <span className="a-hint" style={{ display: 'block', marginTop: 3 }}>{d.note}</span>}
+                  {!!d.pageOnly?.length && (
+                    <span className="a-hint a-pgonlytag" title={d.pageOnly.join('\n')}>
+                      Own changes on {d.pageOnly.length === 1 ? d.pageOnly[0] : `${d.pageOnly.length} pages`}
+                    </span>
+                  )}
                 </td>
                 {showGroup && <td className="a-hint" style={{ whiteSpace: 'nowrap' }}>{d.group}</td>}
                 <td style={{ whiteSpace: 'nowrap' }}><StatusPill d={d} /></td>
@@ -305,8 +317,8 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
   docKey: string; onClose: () => void; onToast: (m: string) => void; readOnly?: boolean
   /** Which of the document's pages the preview starts on (a page row's own URL). */
   initialUrl?: string
-  /** Opens another document (a shared block the preview click landed in). */
-  onOpenDoc: (key: string) => void
+  /** Opens another document (a shared block the preview click landed in), on the page being previewed. */
+  onOpenDoc: (key: string, url?: string) => void
 }) {
   const [doc, setDoc] = useState<DocState | null>(null)
   const [data, setData] = useState<Json | null>(null)
@@ -315,7 +327,19 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
   const [busy, setBusy] = useState<'' | 'save' | 'publish' | 'other'>('')
   const [ask, setAsk] = useState<'' | 'publish' | 'discard' | 'original' | 'history' | 'leave'>('')
   const [picking, setPicking] = useState<string | null>(null)
-  const [url, setUrl] = useState('')
+  const [url, setUrl] = useState(initialUrl && PAGE_PATH.test(initialUrl) ? initialUrl : '')
+  /*
+   * ONE PAGE OR EVERY PAGE (9 Dec 2026, management: "if the content writer
+   * changes something on one page, like the home page certifications, it
+   * changes only in that place, not on the other pages"). A document that
+   * shows on more than one page (a shared block, or a page section reused
+   * elsewhere) opens on "This page only", the page in the preview. "Every
+   * page" edits the shared copy, as before. See src/lib/page-content.ts.
+   */
+  const [scope, setScope] = useState<'page' | 'all'>('page')
+  /** Does this document show on more than one page? Known after the first load. */
+  const [multi, setMulti] = useState<boolean | null>(null)
+  const [choosePage, setChoosePage] = useState(false)
   const [frameKey, setFrameKey] = useState(0)
   const [device, setDevice] = useState<'desktop' | 'phone'>('desktop')
   const [filter, setFilter] = useState('')
@@ -333,17 +357,29 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
   const adopt = useCallback((s: DocState, reloadFrame = true) => {
     docRef.current = s
     setDoc(s); setData(s.current); setSaved(JSON.stringify(s.current))
-    setUrl((u) => u || (initialUrl && s.urls.includes(initialUrl) ? initialUrl : s.urls[0]) || '')
+    setUrl((u) => u || s.urls[0] || '')
+    setMulti((m) => m ?? (s.urls.length > 0 && (s.group === 'Shared blocks' || s.urls.length > 1)))
     if (reloadFrame) setFrameKey((k) => k + 1)
-  }, [initialUrl])
+  }, [])
+
+  /** The page whose own edits are open, or '' for the shared copy. */
+  const scopePage = multi && scope === 'page' && url ? url : ''
+  const params = useCallback(() => {
+    const q = new URLSearchParams({ key: docKey })
+    if (scopePage) q.set('page', scopePage)
+    return q
+  }, [docKey, scopePage])
 
   useEffect(() => {
+    let gone = false
     void (async () => {
-      const r = await getJSON<DocState>('/pages/doc', new URLSearchParams({ key: docKey }))
+      const r = await getJSON<DocState>('/pages/doc', params())
+      if (gone) return
       if (!r.ok) { setError(r.error); return }
       adopt(r.data)
     })()
-  }, [docKey, adopt])
+    return () => { gone = true }
+  }, [params, adopt])
 
   /* The page's own title and description, read off the page itself, so an
      empty META field can show what it leaves in place. Fetched once, before
@@ -422,23 +458,31 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
   const save = useCallback(async (): Promise<boolean> => {
     if (!data) return false
     setBusy('save')
-    const r = await sendJSON<DocState>('/pages/doc', 'PUT', { data }, new URLSearchParams({ key: docKey }))
+    const r = await sendJSON<DocState>('/pages/doc', 'PUT', { data }, params())
     setBusy('')
     if (!r.ok) { onToast(r.error); return false }
     adopt(r.data)
     onToast('Draft saved. The preview shows it; visitors do not see it yet.')
     return true
-  }, [data, docKey, adopt, onToast])
+  }, [data, params, adopt, onToast])
 
   const act = useCallback(async (action: string, extra: Record<string, unknown> = {}, msg = '') => {
     setBusy(action === 'publish' ? 'publish' : 'other')
-    const r = await sendJSON<DocState>('/pages/doc', 'POST', { action, ...extra }, new URLSearchParams({ key: docKey }))
+    const r = await sendJSON<DocState>('/pages/doc', 'POST', { action, ...extra }, params())
     setBusy('')
     setAsk('')
     if (!r.ok) { onToast(r.error); return }
     adopt(r.data)
     if (msg) onToast(msg)
-  }, [docKey, adopt, onToast])
+  }, [params, adopt, onToast])
+
+  /** Switch between this page and every page, or to another page: never with unsaved work. */
+  const moveTo = useCallback((next: { scope?: 'page' | 'all'; url?: string }) => {
+    if (dirty) { onToast('Save or undo your changes first, then switch.'); return false }
+    if (next.scope) setScope(next.scope)
+    if (next.url !== undefined) { setUrl(next.url); setFrameKey((k) => k + 1) }
+    return true
+  }, [dirty, onToast])
 
   async function publish() {
     if (dirty && !(await save())) return
@@ -457,11 +501,17 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
   if (!doc || data === null) return <p className="a-hint">Loading…</p>
 
   const rendered = doc.rendered ? new Set(doc.rendered) : null
+  const onePage = doc.scope !== null
   const sections = Object.entries(data as Record<string, Json>).filter(([k, v]) => !isHiddenKey(k, v, k) && visible(v, k, rendered))
+    // A page's title and description are its own already; they stay on the shared document.
+    .filter(([k]) => !(onePage && k === 'META'))
     .sort(([a], [b]) => rank(a) - rank(b))
+  const hasMeta = isRecord(data) && 'META' in data
   const isObjDoc = typeof data === 'object' && !Array.isArray(data)
   const previewable = doc.urls.length > 0
-  const status = dirty ? 'Unsaved changes' : doc.hasDraft ? 'Draft saved, not published' : doc.editsLive ? 'Live (edited)' : 'Live (original copy)'
+  const status = dirty ? 'Unsaved changes' : doc.hasDraft ? 'Draft saved, not published'
+    : doc.editsLive ? (onePage ? 'Live, own changes' : 'Live (edited)') : (onePage ? 'Live, shared copy' : 'Live (original copy)')
+  const otherPages = doc.pageEdits.filter((p) => p.page !== doc.scope)
   const f = filter.trim().toLowerCase()
 
   return (
@@ -471,6 +521,7 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
         <div style={{ minWidth: 0 }}>
           <strong className="a-pgtitle">{doc.title}</strong>
           <span className={`a-pill ${dirty || doc.hasDraft ? 'draft' : 'live'}`} style={{ marginLeft: 8 }}>{status}</span>
+          {onePage && <span className="a-pill a-pgonlypill" style={{ marginLeft: 6 }}>This page only: {doc.scope}</span>}
           <div className="a-hint">
             {doc.hasDraft && doc.draftUpdatedAt && <>Draft saved {when(doc.draftUpdatedAt)}{doc.draftBy ? ` by ${doc.draftBy}` : ''}. </>}
             {doc.publishedAt && <>Last published {when(doc.publishedAt)}{doc.publishedBy ? ` by ${doc.publishedBy}` : ''}.</>}
@@ -487,12 +538,48 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
 
       <div ref={splitRef} className={`a-pggrid${splitDragging ? ' dragging' : ''}`} style={splitStyle}>
         <div className="a-pgform" ref={formRef}>
+          {multi && (
+            <div className="a-pgscope">
+              <div className="a-pgscopeseg" role="radiogroup" aria-label="Where your changes show">
+                <button type="button" role="radio" aria-checked={scope === 'page'} className={scope === 'page' ? 'on' : ''} onClick={() => moveTo({ scope: 'page' })}>
+                  <b>This page only</b><span className="a-mono">{url || 'choose a page'}</span>
+                </button>
+                <button type="button" role="radio" aria-checked={scope === 'all'} className={scope === 'all' ? 'on' : ''} onClick={() => moveTo({ scope: 'all' })}>
+                  <b>Every page</b><span>{doc.group === 'Shared blocks' ? 'that shows this block' : `${doc.urls.length} pages show this`}</span>
+                </button>
+              </div>
+              {scope === 'page' ? (
+                <p className="a-hint">
+                  Your changes show on <b className="a-mono">{url}</b> only. Every other page keeps the shared copy.
+                  A field you leave alone here keeps following the shared copy.{' '}
+                  {!readOnly && <button type="button" className="a-linkbtn" onClick={() => setChoosePage(true)}>Edit it for another page</button>}
+                  {hasMeta && <><br />The page title and description are under <b>Every page</b> (each page has its own already).</>}
+                </p>
+              ) : (
+                <p className="a-hint">
+                  Changes here show on every page with this {doc.group === 'Shared blocks' ? 'block' : 'section'}
+                  {otherPages.length ? ', except for the words a page changed for itself.' : '.'}
+                </p>
+              )}
+              {otherPages.length > 0 && (
+                <p className="a-hint a-pgowns">
+                  {scope === 'page' ? 'Also changed for itself: ' : 'Pages with their own changes: '}
+                  {otherPages.map((p, i) => (
+                    <span key={p.page}>{i > 0 && ', '}
+                      <button type="button" className="a-linkbtn a-mono" onClick={() => moveTo({ scope: 'page', url: p.page })}>{p.page}</button>
+                      {p.draft && ' (draft)'}
+                    </span>
+                  ))}
+                </p>
+              )}
+            </div>
+          )}
           {doc.note && <div className="a-note"><span>{doc.note}</span></div>}
           {elsewhere && (
             <div className="a-note a-pgelse">
               <span>&ldquo;{elsewhere.text}{elsewhere.text.length >= 80 ? '…' : ''}&rdquo; is edited in <b>{elsewhere.title}</b>, a block shared by many pages.</span>
               <span style={{ display: 'flex', gap: 6 }}>
-                <button className="a-btn sm p" onClick={() => (dirty ? onToast('Save or undo your changes here first.') : onOpenDoc(elsewhere.key))}>Open it</button>
+                <button className="a-btn sm p" onClick={() => (dirty ? onToast('Save or undo your changes here first.') : onOpenDoc(elsewhere.key, url))}>Open it</button>
                 <button className="a-btn sm" onClick={() => setElsewhere(null)}>Close</button>
               </span>
             </div>
@@ -518,7 +605,7 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
           </fieldset>
           {!readOnly && (
             <div style={{ display: 'flex', gap: 8, marginTop: 18, flexWrap: 'wrap' }}>
-              <button className="a-btn sm" disabled={!!busy} onClick={() => setAsk('original')}>Back to the original copy…</button>
+              <button className="a-btn sm" disabled={!!busy} onClick={() => setAsk('original')}>{onePage ? 'Remove this page\u2019s own changes…' : 'Back to the original copy…'}</button>
             </div>
           )}
         </div>
@@ -529,9 +616,11 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
           <div className="a-pgprevbar">
             {previewable ? (
               <>
-                {doc.urls.length > 1
-                  ? <select className="a-inp" style={{ height: 30, width: 'auto', maxWidth: 220 }} value={url} onChange={(e) => { setUrl(e.target.value); setFrameKey((k) => k + 1) }} aria-label="Page to preview">
-                      {doc.urls.map((u) => <option key={u} value={u}>{u}</option>)}
+                {doc.urls.length > 1 || multi
+                  ? <select className="a-inp" style={{ height: 30, width: 'auto', maxWidth: 220 }} value={url} aria-label="Page to preview"
+                      onChange={(e) => { if (e.target.value === '*') setChoosePage(true); else moveTo({ url: e.target.value }) }}>
+                      {[...new Set([...doc.urls, url, ...doc.pageEdits.map((p) => p.page)])].filter(Boolean).map((u) => <option key={u} value={u}>{u}</option>)}
+                      {multi && <option value="*">Another page…</option>}
                     </select>
                   : <span className="a-mono" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{url}</span>}
                 <span className="a-spacer" />
@@ -573,8 +662,13 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
       {ask === 'publish' && (
         <ConfirmDialog title="Publish to the live site?" confirmLabel="Publish" busyLabel="Publishing…"
           onCancel={() => setAsk('')} onConfirm={publish}>
-          {dirty ? 'Your unsaved changes will be saved and ' : 'The saved draft will be '}published on {doc.urls.length ? doc.urls.join(', ') : 'the auto-reply email'}
-          {doc.group === 'Shared blocks' ? ' and every other page that shows this block' : ''}. The current version is kept in History.
+          {dirty ? 'Your unsaved changes will be saved and ' : 'The saved draft will be '}published
+          {onePage
+            ? <> on <b>{doc.scope}</b> only. Other pages that show it do not change.</>
+            : <> on {doc.urls.length ? doc.urls.join(', ') : 'the auto-reply email'}
+              {doc.group === 'Shared blocks' ? ' and every other page that shows this block' : ''}
+              {otherPages.length ? ` (on ${otherPages.map((p) => p.page).join(', ')}, the words that page changed for itself stay)` : ''}.</>}
+          {' '}The current version is kept in History.
         </ConfirmDialog>
       )}
       {ask === 'discard' && (
@@ -584,10 +678,25 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
         </ConfirmDialog>
       )}
       {ask === 'original' && (
+        onePage ? (
+          <ConfirmDialog title="Remove this page&rsquo;s own changes?" confirmLabel="Make draft" busyLabel="Working…"
+            onCancel={() => setAsk('')} onConfirm={() => act('original', {}, 'A draft without this page\u2019s own changes is ready. Check it, then Publish to apply it.')}>
+            This makes a draft where {doc.scope} shows the shared copy again, like every other page. Nothing changes on the live site until you publish it.
+          </ConfirmDialog>
+        ) : (
         <ConfirmDialog title="Go back to the original copy?" confirmLabel="Make draft" busyLabel="Working…"
           onCancel={() => setAsk('')} onConfirm={() => act('original', {}, 'A draft with the original copy is ready. Check it, then Publish to apply it.')}>
           This makes a draft with the page&rsquo;s original words and pictures, as built. Nothing changes on the live site until you publish it.
         </ConfirmDialog>
+        )
+      )}
+      {choosePage && (
+        <Dialog title="Edit it for another page" wide onClose={() => setChoosePage(false)}
+          intro={<>Pick the page to change. Your changes will show on that page only. Choose a page that shows this {doc.group === 'Shared blocks' ? 'block' : 'section'}.</>}
+          footer={<button className="a-btn" onClick={() => setChoosePage(false)}>Cancel</button>}>
+          <PagePicker suggested={[...new Set([...doc.urls, ...doc.pageEdits.map((p) => p.page)])]}
+            onPick={(u) => { if (moveTo({ scope: 'page', url: u })) setChoosePage(false) }} />
+        </Dialog>
       )}
       {ask === 'leave' && (
         <ConfirmDialog title="Leave without saving?" confirmLabel="Leave" busyLabel="Leaving…"
@@ -597,7 +706,9 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
       )}
       {ask === 'history' && (
         <Dialog title="History" onClose={() => setAsk('')} footer={<button className="a-btn" onClick={() => setAsk('')}>Close</button>}
-          intro={<>Every publish of this page. Restoring one makes it a draft, so you can check it before publishing.</>}>
+          intro={onePage
+            ? <>Every publish of {doc.scope}&rsquo;s own changes. Restoring one makes it a draft, so you can check it before publishing.</>
+            : <>Every publish of this page. Restoring one makes it a draft, so you can check it before publishing.</>}>
           {doc.revisions.length === 0 ? <p className="a-hint">Nothing has been published from here yet.</p> : (
             <ul className="a-pghist">
               {doc.revisions.map((r, i) => (
@@ -720,21 +831,64 @@ function Node(p: NodeProps) {
 function StringField({ value, def, path, name, filter, set, onPick }: NodeProps & { value: string }) {
   const kind: FieldKind = fieldKind(name, typeof def === 'string' ? def : value)
   const label = fieldLabel(path)
+  const box = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
+  /** The link being added or edited: where it goes in the text, its words and address. */
+  const [linking, setLinking] = useState<{ start: number; end: number; words: string; to: string; existing: boolean } | null>(null)
   if (filter && !(label.toLowerCase().includes(filter) || value.toLowerCase().includes(filter))) return null
   const changed = typeof def === 'string' && def !== value
   const h1 = /^h1/i.test(name)
+  /* INTERNAL LINKS (9 Dec 2026, management: "when the content writer wants to
+     add internal linking on text, add an option for it"). Select words, Link,
+     pick a page: the field gets [words](/page/), which the site shows as a
+     link (src/components/ui/Inline.tsx). Not on the H1, and not on fields
+     that are a button, a label or alt text, where a link cannot go. */
+  const linkable = (kind === 'text' || kind === 'long') && !h1 && !NO_LINK.test(name)
+  const links = linkable ? linksIn(value) : []
+  const selection = () => {
+    const el = box.current
+    const a = el?.selectionStart ?? value.length
+    const b = el?.selectionEnd ?? a
+    return [Math.min(a, b), Math.max(a, b)] as const
+  }
+  const openLink = () => {
+    const [a, b] = selection()
+    const hit = links.find((l) => (a < l.end && b > l.start) || (a === b && a > l.start && a < l.end))
+    if (hit) { setLinking({ start: hit.start, end: hit.end, words: hit.text, to: hit.raw, existing: true }); return }
+    // Leave the spaces round a selection outside the link.
+    const text: string = value
+    let from = a, to = b
+    while (from < to && /\s/.test(text.charAt(from))) from++
+    while (to > from && /\s/.test(text.charAt(to - 1))) to--
+    setLinking({ start: from, end: to, words: text.slice(from, to), to: '', existing: false })
+  }
+  const bold = () => {
+    const [a, b] = selection()
+    if (a === b) return
+    set(path, `${value.slice(0, a)}**${value.slice(a, b)}**${value.slice(b)}`)
+  }
+  const unlink = (l: { start: number; end: number; text: string }) => set(path, value.slice(0, l.start) + l.text + value.slice(l.end))
   return (
     <div className="a-field a-pgfield" data-path={path}>
       <label>
         {label}
         {changed && <button type="button" className="a-pgreset" title={`Original: ${def}`} onClick={() => set(path, def as string)}>changed · undo</button>}
+        {linkable && (
+          <span className="a-pgtools">
+            <button type="button" className="a-pgtool" onMouseDown={(e) => e.preventDefault()} onClick={openLink}
+              title="Select words in the box, then click to link them to a page">
+              <LinkIcon /> Link
+            </button>
+            <button type="button" className="a-pgtool" onMouseDown={(e) => e.preventDefault()} onClick={bold}
+              title="Select words in the box, then click to make them bold"><b>B</b></button>
+          </span>
+        )}
       </label>
       {kind === 'choice' ? (
         <select className="a-inp" value={value} onChange={(e) => set(path, e.target.value)}>
           {[...new Set([value, ...ICON_CHOICES])].map((o) => <option key={o} value={o}>{humanize(o)}</option>)}
         </select>
       ) : kind === 'long' ? (
-        <textarea className="a-inp" rows={Math.min(10, Math.max(2, Math.ceil(value.length / 70)))} value={value} onChange={(e) => set(path, e.target.value)} />
+        <textarea ref={box} className="a-inp" rows={Math.min(10, Math.max(2, Math.ceil(value.length / 70)))} value={value} onChange={(e) => set(path, e.target.value)} />
       ) : kind === 'image' ? (
         <div className="a-pgimg">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -745,10 +899,31 @@ function StringField({ value, def, path, name, filter, set, onPick }: NodeProps 
           </div>
         </div>
       ) : (
-        <input className={`a-inp${kind === 'link' ? ' a-mono' : ''}`} value={value} onChange={(e) => set(path, e.target.value)} />
+        <input ref={box} className={`a-inp${kind === 'link' ? ' a-mono' : ''}`} value={value} onChange={(e) => set(path, e.target.value)} />
+      )}
+      {links.length > 0 && (
+        <div className="a-pglinks">
+          {links.map((l) => (
+            <span key={l.start} className={`a-pglink${l.to.kind === 'bad' ? ' bad' : ''}`}>
+              <LinkIcon />
+              <span className="a-pglinkw">{l.text}</span>
+              <span className="a-mono a-pglinku">{l.to.kind === 'bad' ? `${l.raw} (not a link)` : l.raw}</span>
+              <button type="button" className="a-linkbtn" onClick={() => setLinking({ start: l.start, end: l.end, words: l.text, to: l.raw, existing: true })}>Edit</button>
+              <button type="button" className="a-linkbtn" onClick={() => unlink(l)}>Unlink</button>
+            </span>
+          ))}
+        </div>
       )}
       {h1 && <span className="a-hint">This is the page&rsquo;s H1 heading, which Google reads. Agree changes with the SEO team.</span>}
       {kind === 'link' && <span className="a-hint">A page on this site starts with / and ends with / (e.g. /contact-us/). Other sites start with https://.</span>}
+      {linking && (
+        <LinkDialog start={linking} onClose={() => setLinking(null)}
+          onApply={(words, to) => {
+            set(path, value.slice(0, linking.start) + linkMark(words, to) + value.slice(linking.end))
+            setLinking(null)
+          }}
+          onRemove={linking.existing ? () => { unlink({ start: linking.start, end: linking.end, text: linking.words }); setLinking(null) } : undefined} />
+      )}
     </div>
   )
 }
@@ -1030,4 +1205,132 @@ function findField(data: Json, hit: PreviewHit, rendered: Set<string> | null): {
   }
   walk(data, '', '')
   return best
+}
+
+/* ------------------------------------------------ links and pages (9 Dec 2026) -- */
+
+/** A page URL as the site writes it: /a/b/. */
+const PAGE_PATH = /^\/(?:[A-Za-z0-9._~-]+\/)*$/
+/** Fields a link cannot sit in: buttons, labels, alt text, addresses. */
+const NO_LINK = /(alt|aria|label|button|btn|cta|placeholder|phone|email|href|url|slug|icon|story|more)$/i
+
+function LinkIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
+    </svg>
+  )
+}
+
+type SitePage = { url: string; title: string; group: string }
+
+/** Every page on the site, from the Pages list: once per visit to the admin. */
+let sitePagesOnce: Promise<SitePage[]> | null = null
+function loadSitePages(): Promise<SitePage[]> {
+  sitePagesOnce ??= getJSON<{ docs: DocSummary[]; others?: Other[] }>('/pages').then((r) => {
+    if (!r.ok) { sitePagesOnce = null; return [] }
+    const out = new Map<string, SitePage>()
+    const add = (url: string | undefined, title: string, group: string) => {
+      if (url && PAGE_PATH.test(url) && !out.has(url)) out.set(url, { url, title, group })
+    }
+    // A page's own document first, so a URL is named after its page, not a block on it.
+    for (const d of r.data.docs) if (d.group !== 'Shared blocks' && d.key !== 'not-found') add(d.urls[0], d.title, d.group)
+    for (const o of r.data.others ?? []) if (o.live) add(o.url, o.title, o.group)
+    for (const d of r.data.docs) if (d.key !== 'not-found') for (const u of d.urls) add(u, u, d.group)
+    return [...out.values()]
+  })
+  return sitePagesOnce
+}
+
+function useSitePages(): SitePage[] | null {
+  const [pages, setPages] = useState<SitePage[] | null>(null)
+  useEffect(() => {
+    let gone = false
+    void loadSitePages().then((p) => { if (!gone) setPages(p) })
+    return () => { gone = true }
+  }, [])
+  return pages
+}
+
+/** A searchable list of the site's pages. `suggested` come first. */
+function PagePicker({ onPick, suggested = [], selected = '' }: { onPick: (url: string) => void; suggested?: string[]; selected?: string }) {
+  const pages = useSitePages()
+  const [q, setQ] = useState('')
+  const needle = q.trim().toLowerCase()
+  const list = (pages ?? [])
+    .filter((p) => !needle || p.title.toLowerCase().includes(needle) || p.url.toLowerCase().includes(needle))
+    .sort((a, b) => Number(suggested.includes(b.url)) - Number(suggested.includes(a.url)))
+  return (
+    <div className="a-pgpicker">
+      <input className="a-inp" type="search" autoFocus placeholder="Search pages by name or address (e.g. battery, /contact-us/)"
+        value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search pages" />
+      <ul role="listbox" aria-label="Pages">
+        {pages === null && <li className="a-hint">Loading pages…</li>}
+        {pages !== null && !list.length && <li className="a-hint">No page matches “{q}”.</li>}
+        {list.slice(0, 80).map((p) => (
+          <li key={p.url}>
+            <button type="button" role="option" aria-selected={p.url === selected} className={p.url === selected ? 'on' : ''} onClick={() => onPick(p.url)}>
+              <span className="a-pgpickt">{p.title === p.url ? p.url : p.title}{suggested.includes(p.url) && <span className="a-pill sm">shows it</span>}</span>
+              <span className="a-mono a-hint">{p.url}</span>
+            </button>
+          </li>
+        ))}
+        {list.length > 80 && <li className="a-hint">{list.length - 80} more. Type to narrow the list.</li>}
+      </ul>
+    </div>
+  )
+}
+
+/**
+ * Add or edit a link in a line of copy. Pick a page from the site (so the
+ * address is always one that exists), or paste another address.
+ */
+function LinkDialog({ start, onApply, onRemove, onClose }: {
+  start: { words: string; to: string; existing: boolean }
+  onApply: (words: string, to: string) => void
+  onRemove?: () => void
+  onClose: () => void
+}) {
+  const pages = useSitePages()
+  const [words, setWords] = useState(start.words)
+  const [to, setTo] = useState(start.to)
+  const t = to.trim() ? target(to) : null
+  const known = t?.kind === 'page' ? pages?.find((p) => p.url === t.href.replace(/[?#].*$/, '')) : null
+  const problem = !words.trim() ? 'Type the words to show as the link.'
+    : !to.trim() ? 'Pick a page, or paste an address.'
+    : t?.kind === 'bad' ? 'That is not an address. A page on this site starts with /, another site with https://.'
+    : null
+  const warn = !problem && t?.kind === 'page' && pages && !known && !/\.[a-z0-9]{2,5}$/i.test(t.href.replace(/[?#].*$/, ''))
+    ? 'This page is not in the site’s list. Check the address opens before publishing.' : null
+  return (
+    <Dialog title={start.existing ? 'Edit link' : 'Add a link'} wide onClose={onClose}
+      intro={<>Links to pages on this site help visitors and Google find related services. Pick the page the words should open.</>}
+      footer={<>
+        {onRemove && <button className="a-btn stop" style={{ marginRight: 'auto' }} onClick={onRemove}>Remove link</button>}
+        <button className="a-btn" onClick={onClose}>Cancel</button>
+        <button className="a-btn go" disabled={!!problem} onClick={() => onApply(words.trim(), t?.kind === 'page' ? t.href : to.trim())}>
+          {start.existing ? 'Save link' : 'Add link'}
+        </button>
+      </>}>
+      <div className="a-field">
+        <label htmlFor="pg-link-words">Words to show</label>
+        <input id="pg-link-words" className="a-inp" value={words} onChange={(e) => setWords(e.target.value)} placeholder="e.g. battery recycling" />
+        {!start.words && <span className="a-hint">Tip: select the words in the field first and they appear here.</span>}
+      </div>
+      <div className="a-field">
+        <label htmlFor="pg-link-to">Link to</label>
+        <input id="pg-link-to" className="a-inp a-mono" value={to} onChange={(e) => setTo(e.target.value)} placeholder="/battery-recycling/  or  https://…" />
+        {known && <span className="a-hint">Opens <b>{known.title === known.url ? known.url : known.title}</b>.</span>}
+        {t?.kind === 'away' && <span className="a-hint">Another website: it opens in a new tab and is marked nofollow.</span>}
+        {warn && <span className="a-hint" style={{ color: 'var(--a-warn)' }}>{warn}</span>}
+      </div>
+      <div className="a-field">
+        <label>Or pick a page on this site</label>
+        <PagePicker selected={t?.kind === 'page' ? t.href : ''} onPick={(u) => setTo(u)} />
+      </div>
+      {words.trim() && to.trim() && !problem && (
+        <p className="a-hint">On the page: <span className="a-pglinkprev">{words.trim()}</span></p>
+      )}
+    </Dialog>
+  )
 }

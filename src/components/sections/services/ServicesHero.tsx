@@ -3,6 +3,7 @@ import { Box, Section } from '@/components/design/Frame'
 import { InteriorHeroArt } from '@/components/ui/InteriorHeroArt'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Services hero — Figma 6142:786. 1920x470 on #0b1f3a.
@@ -47,8 +48,8 @@ export async function ServicesHero() {
               <li key={c.label} className="flex items-center gap-[13px]">
                 {i > 0 && <span aria-hidden="true" className="text-white/50">/</span>}
                 {c.href
-                  ? <Link href={c.href} className="text-white/50 hover:text-white">{c.label}</Link>
-                  : <span aria-current="page" className="text-white">{c.label}</span>}
+                  ? <Link href={c.href} className="text-white/50 hover:text-white">{plain(c.label)}</Link>
+                  : <span aria-current="page" className="text-white">{inline(c.label)}</span>}
               </li>
             ))}
           </ol>
@@ -60,7 +61,7 @@ export async function ServicesHero() {
           SEO diff at gate 2 along with the homepage H1. */}
       <Box x={319} y={150} w={473} className="max-lg:w-full">
         <h1 className="text-center font-sans text-[32px] font-semibold leading-[1.2] text-white lg:text-left lg:text-[60px] lg:leading-[70px] lg:tracking-[-1.5px]">
-          {SERVICES_HERO.h1}
+          {inline(SERVICES_HERO.h1)}
         </h1>
       </Box>
 
@@ -69,7 +70,7 @@ export async function ServicesHero() {
           even lines under the H1, the same as every other interior hero. */}
       <Box x={319} y={243} w={946} className="max-lg:max-w-[273px]">
         <p className="text-center font-roboto text-[15px] leading-[1.5] text-white/70 lg:text-left lg:text-[18px] lg:leading-[27px] lg:text-balance">
-          {SERVICES_HERO.lead}
+          {inline(SERVICES_HERO.lead)}
         </p>
       </Box>
     </Section>

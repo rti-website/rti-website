@@ -1,6 +1,7 @@
 import { CategoryArchive } from '@/components/blocks/CategoryArchive'
 import { pageMetadata } from '@/lib/page-meta'
 import { dbCategories, liveDbCategories } from '@/lib/posts-db'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * /category/<slug>/ — page 1 of a WordPress category archive.
@@ -31,5 +32,6 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params
+  setPagePath(`/category/${slug}/`)
   return <CategoryArchive slug={slug} page={1} />
 }

@@ -2,6 +2,7 @@ import { Section } from '@/components/design/Frame'
 import { Eyebrow } from '@/components/ui/Bits'
 import { Mark } from '@/components/sections/why/WhyMarks'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * What sets us apart — Figma 6379:1033. py 100, gap 50: heading block on a
@@ -22,9 +23,9 @@ export async function WhyDifferentiators({ top, height }: { top: number; height:
       className="flex flex-col items-start gap-[24px] bg-white px-[20px] py-[48px] lg:items-center lg:gap-[50px] lg:px-0 lg:py-[100px]">
       {/* Heading block — 6379:1037 / 6638:8762..8765. */}
       <div className="flex w-full flex-col items-center gap-[24px] text-center lg:w-[780px] lg:items-center lg:gap-[10px] lg:text-center">
-        <Eyebrow>{DIFFERENTIATORS.eyebrow}</Eyebrow>
-        <h2 className="font-sans text-[26px] font-semibold leading-[32px] text-black lg:text-[40px] lg:leading-[1.3]">{DIFFERENTIATORS.heading}</h2>
-        <p className="font-roboto text-[16px] leading-[24px] text-muted lg:text-[17px] lg:leading-[1.175]">{DIFFERENTIATORS.lead}</p>
+        <Eyebrow>{inline(DIFFERENTIATORS.eyebrow)}</Eyebrow>
+        <h2 className="font-sans text-[26px] font-semibold leading-[32px] text-black lg:text-[40px] lg:leading-[1.3]">{inline(DIFFERENTIATORS.heading)}</h2>
+        <p className="font-roboto text-[16px] leading-[24px] text-muted lg:text-[17px] lg:leading-[1.175]">{inline(DIFFERENTIATORS.lead)}</p>
       </div>
 
       {/* Cards — 6379:1042 / 6638:8766. */}
@@ -40,8 +41,8 @@ export async function WhyDifferentiators({ top, height }: { top: number; height:
             <span className="grad-card__disc grid size-[48px] shrink-0 place-items-center rounded-full bg-brand fill-white transition-colors">
               <Mark glyph={c.glyph} size={22} />
             </span>
-            <h3 className="font-sans text-[19px] font-medium leading-[25px] text-heading lg:text-[20px] lg:leading-[1.3]">{c.title}</h3>
-            <p className="font-roboto text-[14px] leading-[21px] text-muted lg:text-[15px] lg:leading-[1.6]">{c.body}</p>
+            <h3 className="font-sans text-[19px] font-medium leading-[25px] text-heading lg:text-[20px] lg:leading-[1.3]">{inline(c.title)}</h3>
+            <p className="font-roboto text-[14px] leading-[21px] text-muted lg:text-[15px] lg:leading-[1.6]">{inline(c.body)}</p>
           </li>
         ))}
       </ul>

@@ -3,6 +3,7 @@ import { HOME_BELOW_SERVICES_SHIFT } from '@/lib/layout'
 import { Eyebrow, Lead, Title } from '@/components/ui/Bits'
 import { content } from '@/lib/page-content'
 import { IndustryCard } from '@/components/ui/IndustryCard'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Industries We Serve — Figma 6023:12500 (desktop, 1920x887 on #f8faf9) and
@@ -55,11 +56,11 @@ export async function Industries() {
       label="6023:12500"
       className="flex flex-col items-center gap-[20px] bg-mist px-[20px] py-[48px] lg:block lg:p-0"
     >
-      <CenterBox y={80} w={400} className="flex justify-center"><Eyebrow>{HOME_INDUSTRIES.eyebrow}</Eyebrow></CenterBox>
-      <CenterBox y={125} w={600}><Title className="text-center">{HOME_INDUSTRIES.title}</Title></CenterBox>
+      <CenterBox y={80} w={400} className="flex justify-center"><Eyebrow>{inline(HOME_INDUSTRIES.eyebrow)}</Eyebrow></CenterBox>
+      <CenterBox y={125} w={600}><Title className="text-center">{inline(HOME_INDUSTRIES.title)}</Title></CenterBox>
       <CenterBox y={199} w={857}>
         <Lead className="text-center">
-          {HOME_INDUSTRIES.lead}
+          {inline(HOME_INDUSTRIES.lead)}
         </Lead>
       </CenterBox>
 

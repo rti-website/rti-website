@@ -6,6 +6,7 @@ import { milesBetween, type LatLng } from '@/lib/geo'
 import { path, outboundRel } from '@/lib/urls'
 import type { DropoffSite } from '@/lib/dropoff-sites'
 import type { NO_PICKUP } from '@/data/contact'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * "We do not offer residential pickup" — Asim, 29 Sep 2026.
@@ -82,25 +83,25 @@ export function ResidentialHelp({ mode, copy, sites, mailInHref }: {
         <path d="M10 1.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Zm0 4a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Zm1.3 9.2H8.7v-1.3h.6V9.8h-.6V8.5h2v4.9h.6v1.3Z" />
       </svg>
       <div className="flex min-w-px flex-col gap-[6px] font-roboto text-[14px] leading-[20px] text-label">
-        <p className="font-medium text-heading">{mode === 'business' ? copy.business : copy.residential}</p>
+        <p className="font-medium text-heading">{inline(mode === 'business' ? copy.business : copy.residential)}</p>
         <button type="button" onClick={findNearest} disabled={locating}
           className="w-fit text-left font-medium text-brand underline underline-offset-2 hover:no-underline disabled:opacity-70">
-          {locating ? copy.dropoff.finding : copy.dropoffLink}
+          {plain(locating ? copy.dropoff.finding : copy.dropoffLink)}
         </button>
         <button type="button" onClick={() => setPanel('mailin')}
           className="w-fit text-left font-medium text-brand underline underline-offset-2 hover:no-underline">
-          {copy.mailinLink}
+          {plain(copy.mailinLink)}
         </button>
       </div>
 
       {panel === 'dropoff' && (
-        <Modal onClose={() => setPanel(null)} title={copy.dropoff.title}>
+        <Modal onClose={() => setPanel(null)} title={plain(copy.dropoff.title)}>
           <Dropoffs copy={copy} sites={sites} origin={origin} denied={denied}
             onOrigin={(o) => { setOrigin(o); setDenied(false) }} onMailIn={() => setPanel('mailin')} />
         </Modal>
       )}
       {panel === 'mailin' && (
-        <Modal onClose={() => setPanel(null)} title={copy.mailin.title}>
+        <Modal onClose={() => setPanel(null)} title={plain(copy.mailin.title)}>
           <MailIn copy={copy} mailInHref={mailInHref} />
         </Modal>
       )}
@@ -135,7 +136,7 @@ function Dropoffs({ copy, sites, origin, denied, onOrigin, onMailIn }: {
 
       {headline && (
         <p aria-live="polite" className={`font-sans text-[17px] font-semibold leading-[1.35] ${near.length ? 'text-heading' : 'text-[#8a5a00]'}`}>
-          {headline}
+          {inline(headline)}
         </p>
       )}
 
@@ -144,25 +145,25 @@ function Dropoffs({ copy, sites, origin, denied, onOrigin, onMailIn }: {
           {shown.map((s) => (
             <li key={s.name} className="flex flex-col gap-[6px] rounded-[12px] border border-[#e3ebe9] bg-white p-[16px]">
               <div className="flex flex-wrap items-center justify-between gap-x-[10px] gap-y-[4px]">
-                <h3 className="font-sans text-[16px] font-semibold leading-[1.3] text-heading">{s.name}</h3>
+                <h3 className="font-sans text-[16px] font-semibold leading-[1.3] text-heading">{inline(s.name)}</h3>
                 <span className="whitespace-nowrap rounded-full bg-brand-soft px-[10px] py-[3px] font-roboto text-[12px] font-medium text-brand">
-                  {s.miles < 1 ? C.close : C.away.replace('{miles}', s.miles < 10 ? s.miles.toFixed(1) : String(Math.round(s.miles)))}
+                  {inline(s.miles < 1 ? C.close : C.away.replace('{miles}', s.miles < 10 ? s.miles.toFixed(1) : String(Math.round(s.miles))))}
                 </span>
               </div>
               <span className="font-roboto text-[12px] font-medium uppercase tracking-[0.5px] text-muted">
-                {s.kind === 'facility' ? C.facility : C.partner}
+                {inline(s.kind === 'facility' ? C.facility : C.partner)}
               </span>
-              <p className="font-roboto text-[14px] leading-[20px] text-label">{s.address}</p>
+              <p className="font-roboto text-[14px] leading-[20px] text-label">{inline(s.address)}</p>
               <p className="font-roboto text-[14px] leading-[20px] text-label">
-                <a href={`tel:${s.phone.replace(/[^\d+]/g, '')}`} className="text-brand hover:underline">{s.phone}</a>
-                {s.hours && <span className="text-muted"> · {s.hours}</span>}
+                <a href={`tel:${s.phone.replace(/[^\d+]/g, '')}`} className="text-brand hover:underline">{plain(s.phone)}</a>
+                {s.hours && <span className="text-muted"> · {inline(s.hours)}</span>}
               </p>
               <div className="flex flex-wrap gap-x-[16px] gap-y-[4px] pt-[2px] font-roboto text-[14px] font-medium">
                 <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.address)}`}
                   target="_blank" rel={outboundRel(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.address)}`)} className="text-brand underline underline-offset-2 hover:no-underline">
-                  {C.directions}
+                  {plain(C.directions)}
                 </a>
-                {s.page && <a href={s.page} className="text-brand underline underline-offset-2 hover:no-underline">{s.name.split(', ').slice(1).join(', ')} facility page</a>}
+                {s.page && <a href={s.page} className="text-brand underline underline-offset-2 hover:no-underline">{plain(s.name.split(', ').slice(1).join(', '))} facility page</a>}
               </div>
             </li>
           ))}
@@ -170,8 +171,8 @@ function Dropoffs({ copy, sites, origin, denied, onOrigin, onMailIn }: {
       )}
 
       <div className="flex flex-wrap gap-x-[18px] gap-y-[6px] border-t border-[#eef2f1] pt-[14px] font-roboto text-[14px] font-medium">
-        <a href={path('/all-locations/')} className="text-brand underline underline-offset-2 hover:no-underline">{C.viewAll}</a>
-        <button type="button" onClick={onMailIn} className="text-brand underline underline-offset-2 hover:no-underline">{C.mailin}</button>
+        <a href={path('/all-locations/')} className="text-brand underline underline-offset-2 hover:no-underline">{plain(C.viewAll)}</a>
+        <button type="button" onClick={onMailIn} className="text-brand underline underline-offset-2 hover:no-underline">{plain(C.mailin)}</button>
       </div>
     </div>
   )
@@ -208,8 +209,8 @@ function ZipSearch({ copy, initial, showNote, onFound }: {
 
   return (
     <div className="flex flex-col gap-[8px]">
-      {showNote && <p className="font-roboto text-[14px] leading-[20px] text-label">{C.denied}</p>}
-      <label htmlFor={id} className="font-sans text-[14px] font-medium leading-none text-label">{C.zipLabel}</label>
+      {showNote && <p className="font-roboto text-[14px] leading-[20px] text-label">{inline(C.denied)}</p>}
+      <label htmlFor={id} className="font-sans text-[14px] font-medium leading-none text-label">{inline(C.zipLabel)}</label>
       <div className="flex gap-[8px]">
         <input id={id} value={zip} inputMode="numeric" maxLength={5} autoComplete="postal-code" placeholder="55449"
           onChange={(e) => setZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
@@ -217,10 +218,10 @@ function ZipSearch({ copy, initial, showNote, onFound }: {
           className="h-[44px] w-full max-w-[160px] rounded-[8px] border border-field bg-white px-[14px] font-poppins text-[14px] text-ink outline-none focus-visible:border-brand" />
         <button type="button" onClick={() => void search()} disabled={busy}
           className="btn-pop h-[44px] rounded-[8px] border border-brand bg-brand px-[20px] font-roboto text-[14px] font-medium text-white disabled:opacity-60">
-          {C.search}
+          {plain(C.search)}
         </button>
       </div>
-      {err && <p className="font-roboto text-[13px] text-[#b3261e]">{err}</p>}
+      {err && <p className="font-roboto text-[13px] text-[#b3261e]">{inline(err)}</p>}
     </div>
   )
 }
@@ -231,22 +232,22 @@ function MailIn({ copy, mailInHref }: { copy: Copy; mailInHref: string }) {
   const C = copy.mailin
   return (
     <div className="flex flex-col gap-[16px]">
-      <p className="font-roboto text-[15px] leading-[1.55] text-label">{C.body}</p>
+      <p className="font-roboto text-[15px] leading-[1.55] text-label">{inline(C.body)}</p>
       <ol className="flex flex-col gap-[10px]">
         {C.steps.map((s, i) => (
           <li key={s} className="flex items-start gap-[12px] font-roboto text-[15px] leading-[1.5] text-label">
             <span className="grid size-[26px] shrink-0 place-items-center rounded-full bg-brand font-sans text-[13px] font-semibold text-white">{i + 1}</span>
-            <span className="pt-[2px]">{s}</span>
+            <span className="pt-[2px]">{inline(s)}</span>
           </li>
         ))}
       </ol>
       <div className="flex flex-wrap items-center gap-x-[18px] gap-y-[10px] pt-[4px]">
         <a href={mailInHref} target="_blank" rel={outboundRel(mailInHref)}
           className="btn-pop inline-flex h-[46px] items-center rounded-[8px] border border-brand bg-brand px-[24px] font-roboto text-[15px] font-medium text-white">
-          {C.buy}
+          {plain(C.buy)}
         </a>
         <a href={path('/mail-in-recycling/')} className="font-roboto text-[14px] font-medium text-brand underline underline-offset-2 hover:no-underline">
-          {C.more}
+          {plain(C.more)}
         </a>
       </div>
     </div>
@@ -268,7 +269,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
       className="m-auto max-h-[calc(100dvh-40px)] w-[calc(100%-32px)] max-w-[560px] overflow-y-auto rounded-[16px] border-0 bg-[#f9fbfb] p-0 shadow-[0_24px_60px_rgba(12,34,48,0.25)] backdrop:bg-[#0c2230]/55">
       <div className="flex flex-col gap-[16px] px-[20px] pb-[24px] pt-[20px] lg:px-[28px] lg:pb-[28px] lg:pt-[24px]">
         <div className="flex items-start justify-between gap-[16px]">
-          <h2 id={titleId} className="font-sans text-[21px] font-semibold leading-[1.25] text-heading lg:text-[24px]">{title}</h2>
+          <h2 id={titleId} className="font-sans text-[21px] font-semibold leading-[1.25] text-heading lg:text-[24px]">{inline(title)}</h2>
           <button type="button" onClick={onClose} aria-label="Close"
             className="grid size-[36px] shrink-0 place-items-center rounded-full text-[22px] leading-none text-muted hover:bg-brand-soft hover:text-heading">
             ×

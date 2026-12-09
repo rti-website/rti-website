@@ -9,6 +9,7 @@ import { RelatedArticles } from '@/components/sections/blog/RelatedArticles'
 import { FOOTER_H } from '@/lib/layout'
 import { QUOTE_HREF, href, outboundRel } from '@/lib/urls'
 import type { ContentEntry } from '@/lib/content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * A blog post — Figma 6491:6032 "Blog Details" in RJFB6BtCpcCW1C3isO8809.
@@ -70,7 +71,7 @@ export function ArticleTemplate({
         */}
         <div data-figma="6491:6034" className="relative flex flex-col gap-[16px] overflow-hidden bg-white px-[20px] py-[32px] lg:block lg:h-[470px] lg:bg-navy lg:p-0">
           <div className="relative aspect-[350/220] w-full shrink-0 overflow-hidden rounded-[16px] lg:contents">
-            <InteriorHeroArt src={entry.heroImage} alt={entry.imageAlt} />
+            <InteriorHeroArt src={entry.heroImage} alt={plain(entry.imageAlt)} />
           </div>
           <Box x={319} y={115} w={871} h={240} className="flex flex-col gap-[16px] lg:block">
             <nav aria-label="Breadcrumb">
@@ -84,11 +85,11 @@ export function ArticleTemplate({
                 value; the frame's placeholder is the sample post's own title.
                 6638:8545 on the phone: 30/1.2, dark, and third in the column. */}
             <h1 className="order-3 w-full font-sans text-[30px] font-semibold leading-[1.2] text-heading lg:order-none lg:mt-[21px] lg:w-[871px] lg:text-[54px] lg:leading-[1.22] lg:tracking-[-1.2px] lg:text-white">
-              {entry.h1}
+              {inline(entry.h1)}
             </h1>
             {meta && (
               /* 6638:8544 — the same string, teal at 13px, above the headline. */
-              <p className="order-2 font-roboto text-[13px] leading-[1.6] text-brand lg:order-none lg:mt-[18px] lg:text-[15px] lg:leading-[22px] lg:text-white/70">{meta}</p>
+              <p className="order-2 font-roboto text-[13px] leading-[1.6] text-brand lg:order-none lg:mt-[18px] lg:text-[15px] lg:leading-[22px] lg:text-white/70">{inline(meta)}</p>
             )}
           </Box>
         </div>
@@ -131,7 +132,7 @@ export function ArticleTemplate({
                           href={s.href(entry.url)}
                           target={s.label === 'Email' ? undefined : '_blank'}
                           rel={outboundRel(s.href(entry.url))}
-                          aria-label={s.label}
+                          aria-label={plain(s.label)}
                           className="grid size-[44px] place-items-center rounded-full bg-[#eaf4f5] transition-colors hover:bg-[#dbeced] lg:size-[38px]"
                         >
                           <svg viewBox="0 0 16 16" className="size-[16px] fill-brand" aria-hidden="true">

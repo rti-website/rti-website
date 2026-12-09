@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import type { CaseStudyCard as Card, CaseStudyCardLabels } from '@/data/case-studies'
 import { outboundRel } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * One case-study card — Figma 6391:1549 on /case-studies/ and 6390:1533 on
@@ -57,7 +58,7 @@ export function CaseStudyCardView({ card, labels }: { card: Card; labels: CaseSt
 
       <div className="flex flex-1 flex-col gap-[10px] p-[24px]">
         <p className="font-roboto text-[11px] font-bold uppercase tracking-[0.6px] text-brand">
-          {card.industry}
+          {inline(card.industry)}
         </p>
 
         <div className="flex items-start justify-between gap-[14px]">
@@ -68,7 +69,7 @@ export function CaseStudyCardView({ card, labels }: { card: Card; labels: CaseSt
               rel={outboundRel(card.pdf)}
               className="underline-offset-4 after:absolute after:inset-0 after:z-[1] after:rounded-[12px] after:content-[''] group-hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
             >
-              {card.title}
+              {plain(card.title)}
             </a>
           </h3>
 
@@ -79,7 +80,7 @@ export function CaseStudyCardView({ card, labels }: { card: Card; labels: CaseSt
             href={card.pdf}
             download
             className="relative z-10 grid size-[44px] shrink-0 place-items-center rounded-[8px] border border-line text-brand transition-colors hover:border-brand hover:bg-brand hover:text-white"
-            aria-label={`${labels.downloadLabel}: ${card.title} (PDF, ${card.pdfSize})`}
+            aria-label={plain(`${labels.downloadLabel}: ${card.title} (PDF, ${card.pdfSize})`)}
           >
             <svg viewBox="0 0 20 20" className="size-[18px] fill-current" aria-hidden="true">
               <path d="M9 2h2v7.2l2.6-2.6 1.4 1.4-5 5-5-5 1.4-1.4L9 9.2V2Z" />
@@ -88,9 +89,9 @@ export function CaseStudyCardView({ card, labels }: { card: Card; labels: CaseSt
           </a>
         </div>
 
-        <p className="font-roboto text-[14px] leading-[1.55] text-muted">{card.blurb}</p>
+        <p className="font-roboto text-[14px] leading-[1.55] text-muted">{inline(card.blurb)}</p>
 
-        <p className="mt-auto pt-[6px] font-roboto text-[12px] text-muted/80">{labels.pdfLabel} · {card.pdfSize}</p>
+        <p className="mt-auto pt-[6px] font-roboto text-[12px] text-muted/80">{inline(labels.pdfLabel)} · {inline(card.pdfSize)}</p>
       </div>
     </article>
   )

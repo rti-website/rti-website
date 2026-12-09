@@ -2,6 +2,7 @@ import { pageMetadata } from '@/lib/page-meta'
 import { StateHubPage } from '@/components/sections/locations/StateHubPage'
 import { SOUTH_CAROLINA_HUB } from '@/data/state-hubs'
 import { content } from '@/lib/page-content'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * /south-carolina/ — the South Carolina state hub (16 Nov 2026), the content
@@ -16,6 +17,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function SouthCarolinaHubPage() {
+  setPagePath('/south-carolina/')
   const f = await content('hub/south-carolina')
   return <StateHubPage f={f} layout={LAYOUT} />
 }

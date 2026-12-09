@@ -18,6 +18,7 @@ import {
   hubH1, isPartnerHub, nearbyPages, pageH1, pageUrl, quoteLink,
   type Locations, type Page, type Site,
 } from '@/lib/service-locations'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * The location based service pages (SEO brief, 24 Sep 2026) and the partner
@@ -84,9 +85,9 @@ function Heading({ eyebrow, title, lead, align = 'center' }: { eyebrow: string; 
   const left = align === 'left'
   return (
     <div className={`flex w-full flex-col items-center gap-[12px] text-center lg:gap-[10px] ${left ? 'lg:items-start lg:text-left' : 'lg:mx-auto lg:w-[820px]'}`}>
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="font-sans text-[26px] font-semibold leading-[32px] text-black lg:text-[38px] lg:leading-[1.25]">{title}</h2>
-      {lead && <Lead>{lead}</Lead>}
+      <Eyebrow>{inline(eyebrow)}</Eyebrow>
+      <h2 className="font-sans text-[26px] font-semibold leading-[32px] text-black lg:text-[38px] lg:leading-[1.25]">{inline(title)}</h2>
+      {lead && <Lead>{inline(lead)}</Lead>}
     </div>
   )
 }
@@ -95,7 +96,7 @@ function Paras({ text, className = '' }: { text: string; className?: string }) {
   return (
     <>
       {text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => (
-        <p key={p.slice(0, 40)} className={`font-roboto text-[15px] leading-[1.6] text-muted lg:text-[16.5px] lg:leading-[1.65] ${className}`}>{p}</p>
+        <p key={p.slice(0, 40)} className={`font-roboto text-[15px] leading-[1.6] text-muted lg:text-[16.5px] lg:leading-[1.65] ${className}`}>{inline(p)}</p>
       ))}
     </>
   )
@@ -127,14 +128,14 @@ function LocationCard({ site, phone }: { site: Site; phone: string }) {
         <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-white/15 lg:size-[48px]">
           <svg viewBox="0 0 16 16" className="size-[18px] fill-white lg:size-[21.6px]" aria-hidden="true"><path d={GLYPHS.pin} /></svg>
         </span>
-        <p className="font-sans text-[18px] font-semibold text-white lg:text-[21px]">{d.name === d.city ? d.city : `${d.city}, ${d.state}`}</p>
+        <p className="font-sans text-[18px] font-semibold text-white lg:text-[21px]">{inline(d.name === d.city ? d.city : `${d.city}, ${d.state}`)}</p>
       </div>
       <div className="flex flex-col gap-[14px] p-[20px] lg:gap-[16px] lg:p-[28px]">
         {rows.map((r) => {
           const inner = (
             <>
               <svg viewBox="0 0 16 16" className="size-[16px] shrink-0 fill-brand lg:size-[18px]" aria-hidden="true"><path d={GLYPHS[r.glyph]} /></svg>
-              <span className="min-w-px font-poppins text-[13.5px] leading-[1.45] text-[#4d4d4d] lg:text-[14px]">{r.text}</span>
+              <span className="min-w-px font-poppins text-[13.5px] leading-[1.45] text-[#4d4d4d] lg:text-[14px]">{inline(r.text)}</span>
             </>
           )
           return r.href
@@ -145,17 +146,17 @@ function LocationCard({ site, phone }: { site: Site; phone: string }) {
         <dl className="grid grid-cols-[max-content_1fr] gap-x-[14px] gap-y-[8px] font-roboto text-[14px] leading-[1.45]">
           {ways.map((w) => (
             <div key={w.label} className="contents">
-              <dt className="font-medium text-heading">{w.label}</dt>
+              <dt className="font-medium text-heading">{inline(w.label)}</dt>
               <dd className={w.on ? 'text-[#1b7a3d]' : 'text-muted'}>
-                {w.link ? <Link href={w.link} className="underline underline-offset-2 hover:text-brand">{w.value}</Link> : w.value}
+                {w.link ? <Link href={w.link} className="underline underline-offset-2 hover:text-brand">{plain(w.value)}</Link> : w.value}
               </dd>
             </div>
           ))}
         </dl>
-        {d.logistics && <p className="font-roboto text-[14px] leading-[1.55] text-muted">{d.logistics}</p>}
+        {d.logistics && <p className="font-roboto text-[14px] leading-[1.55] text-muted">{inline(d.logistics)}</p>}
       </div>
       {d.address && (
-        <iframe title={`Map of ${d.address}`} src={mapEmbed(d.address, 14)} loading="lazy"
+        <iframe title={plain(`Map of ${d.address}`)} src={mapEmbed(d.address, 14)} loading="lazy"
           referrerPolicy="no-referrer-when-downgrade" className="block h-[220px] w-full border-0 border-t border-[#ebebeb]" />
       )}
     </div>
@@ -166,7 +167,7 @@ function Chips({ items }: { items: string[] }) {
   return (
     <ul className="flex flex-wrap gap-[8px]">
       {items.map((a) => (
-        <li key={a} className="flex h-[30px] items-center rounded-full border border-[#e0e0e0] bg-white px-[14px] font-roboto text-[13px] text-[#4d4d4d]">{a}</li>
+        <li key={a} className="flex h-[30px] items-center rounded-full border border-[#e0e0e0] bg-white px-[14px] font-roboto text-[13px] text-[#4d4d4d]">{inline(a)}</li>
       ))}
     </ul>
   )
@@ -241,13 +242,13 @@ export function ServiceLocationPage({ all, site, page }: { all: Locations; site:
       <Band>
         <div className="flex w-full flex-col gap-[28px] lg:flex-row lg:items-start lg:justify-between lg:gap-[80px]">
           <div className="flex w-full flex-col items-center gap-[16px] text-center lg:items-start lg:text-left">
-            <Eyebrow>{`${s.name} · ${site.data.city}, ${site.data.state}`}</Eyebrow>
+            <Eyebrow>{inline(`${s.name} · ${site.data.city}, ${site.data.state}`)}</Eyebrow>
             <h2 className="font-sans text-[26px] font-semibold leading-[32px] text-black lg:text-[36px] lg:leading-[1.25]">
-              {`Recycle ${s.noun} in ${site.data.name}`}
+              {inline(`Recycle ${s.noun} in ${site.data.name}`)}
             </h2>
             {d.intro
               ? <Paras text={d.intro} />
-              : <p className="font-roboto text-[15px] leading-[1.6] text-muted">{`Intro for ${h1} not written yet.`}</p>}
+              : <p className="font-roboto text-[15px] leading-[1.6] text-muted">{inline(`Intro for ${h1} not written yet.`)}</p>}
             {d.audiences.length > 0 && (
               <div className="flex flex-col items-center gap-[10px] pt-[6px] lg:items-start">
                 <p className="font-sans text-[15px] font-semibold text-heading">Who this is for</p>
@@ -262,15 +263,15 @@ export function ServiceLocationPage({ all, site, page }: { all: Locations; site:
       {/* What we accept */}
       {d.accepted.length > 0 && (
         <Band tone="grey" id="accepted">
-          <Heading eyebrow="What We Accept" title={`${capital(s.noun)} accepted in ${site.data.city}`}
+          <Heading eyebrow="What We Accept" title={plain(`${capital(s.noun)} accepted in ${site.data.city}`)}
             lead="Accepted at this site. Not sure about an item? Call before you come." />
           <ul className="grid w-full grid-cols-1 gap-[14px] md:grid-cols-2 lg:grid-cols-3 lg:gap-[20px]">
             {d.accepted.map((a) => (
               <li key={a.label + a.text} className="flex items-start gap-[14px] rounded-[14px] border border-[#e6e6e6] bg-white p-[18px] lg:p-[22px]">
                 <Image src="/images/icons/accept-tick.png" alt="" width={60} height={55} className="h-[27.6px] w-[30px] shrink-0" />
                 <span className="flex flex-col gap-[4px]">
-                  <span className="font-sans text-[17px] font-semibold text-heading">{a.label}</span>
-                  {a.text && <span className="font-roboto text-[14.5px] leading-[1.5] text-muted">{a.text}</span>}
+                  <span className="font-sans text-[17px] font-semibold text-heading">{inline(a.label)}</span>
+                  {a.text && <span className="font-roboto text-[14.5px] leading-[1.5] text-muted">{inline(a.text)}</span>}
                 </span>
               </li>
             ))}
@@ -279,7 +280,7 @@ export function ServiceLocationPage({ all, site, page }: { all: Locations; site:
             <div className="w-full rounded-[14px] border border-[#f1d9d9] bg-[#fff8f8] p-[18px] lg:p-[24px]">
               <p className="mb-[10px] font-sans text-[16px] font-semibold text-heading">Not accepted at this site</p>
               <ul className="list-disc pl-[20px] font-roboto text-[14.5px] leading-[1.6] text-muted">
-                {d.notAccepted.map((x) => <li key={x}>{x}</li>)}
+                {d.notAccepted.map((x) => <li key={x}>{inline(x)}</li>)}
               </ul>
             </div>
           )}
@@ -289,14 +290,14 @@ export function ServiceLocationPage({ all, site, page }: { all: Locations; site:
       {/* How it works */}
       {(d.steps.length > 0 || d.packaging.length > 0 || d.certificate) && (
         <Band id="how-it-works">
-          <Heading eyebrow="How It Works" title={`How ${s.name.toLowerCase()} works here`} />
+          <Heading eyebrow="How It Works" title={plain(`How ${s.name.toLowerCase()} works here`)} />
           {d.steps.length > 0 && (
             <ol className="grid w-full grid-cols-1 gap-[14px] md:grid-cols-2 lg:grid-cols-4 lg:gap-[20px]">
               {d.steps.map((st, i) => (
                 <li key={st.label + i} className="flex flex-col gap-[10px] rounded-[14px] bg-[#f4f9f6] p-[20px] lg:p-[24px]">
                   <span className="grid size-[36px] place-items-center rounded-full bg-brand font-sans text-[16px] font-semibold text-white">{i + 1}</span>
-                  <span className="font-sans text-[17px] font-semibold text-heading">{st.label}</span>
-                  <span className="font-roboto text-[14.5px] leading-[1.55] text-muted">{st.text}</span>
+                  <span className="font-sans text-[17px] font-semibold text-heading">{inline(st.label)}</span>
+                  <span className="font-roboto text-[14.5px] leading-[1.55] text-muted">{inline(st.text)}</span>
                 </li>
               ))}
             </ol>
@@ -307,14 +308,14 @@ export function ServiceLocationPage({ all, site, page }: { all: Locations; site:
                 <div className="rounded-[14px] border border-[#e6e6e6] p-[20px] lg:p-[24px]">
                   <p className="mb-[10px] font-sans text-[17px] font-semibold text-heading">Packing safely</p>
                   <ul className="list-disc pl-[20px] font-roboto text-[14.5px] leading-[1.6] text-muted">
-                    {d.packaging.map((x) => <li key={x}>{x}</li>)}
+                    {d.packaging.map((x) => <li key={x}>{inline(x)}</li>)}
                   </ul>
                 </div>
               )}
               {d.certificate && (
                 <div className="rounded-[14px] border border-[#e6e6e6] p-[20px] lg:p-[24px]">
                   <p className="mb-[10px] font-sans text-[17px] font-semibold text-heading">Certificate of recycling</p>
-                  <p className="font-roboto text-[14.5px] leading-[1.6] text-muted">{d.certificate}</p>
+                  <p className="font-roboto text-[14.5px] leading-[1.6] text-muted">{inline(d.certificate)}</p>
                 </div>
               )}
             </div>
@@ -325,12 +326,12 @@ export function ServiceLocationPage({ all, site, page }: { all: Locations; site:
       {/* Local rules — only once written; verified is on the checklist */}
       {d.compliance && (
         <Band tone="mint" id="local-rules">
-          <Heading eyebrow="Local Rules" title={`${s.name} rules in ${stateName(site.data.state)}`} />
+          <Heading eyebrow="Local Rules" title={plain(`${s.name} rules in ${stateName(site.data.state)}`)} />
           <div className="mx-auto flex w-full flex-col gap-[14px] lg:w-[900px]">
             <Paras text={d.compliance} />
             {(d.complianceVerifiedBy || d.complianceSource) && (
               <p className="font-roboto text-[13px] leading-[1.5] text-muted">
-                {d.complianceVerifiedBy && <>Reviewed by {d.complianceVerifiedBy}{d.complianceVerifiedAt && `, ${fmtDate(d.complianceVerifiedAt)}`}. </>}
+                {d.complianceVerifiedBy && <>Reviewed by {inline(d.complianceVerifiedBy)}{inline(d.complianceVerifiedAt && `, ${fmtDate(d.complianceVerifiedAt)}`)}. </>}
                 {d.complianceSource && /^https?:\/\//.test(d.complianceSource)
                   ? <a href={d.complianceSource} target="_blank" rel={outboundRel(d.complianceSource)} className="text-brand underline underline-offset-2">Source</a>
                   : d.complianceSource}
@@ -343,12 +344,12 @@ export function ServiceLocationPage({ all, site, page }: { all: Locations; site:
       {/* Reviews — real ones only; the section is absent until there are some */}
       {d.reviews.length > 0 && (
         <Band tone="grey" id="reviews">
-          <Heading eyebrow="Reviews" title={`What customers near ${site.data.city} say`} />
+          <Heading eyebrow="Reviews" title={plain(`What customers near ${site.data.city} say`)} />
           <ul className="grid w-full grid-cols-1 gap-[14px] md:grid-cols-2 lg:grid-cols-3 lg:gap-[20px]">
             {d.reviews.map((r) => (
               <li key={r.quote.slice(0, 40)} className="flex flex-col gap-[12px] rounded-[14px] border border-[#e6e6e6] bg-white p-[20px] lg:p-[24px]">
-                <p className="font-roboto text-[15px] leading-[1.6] text-[#4d4d4d]">&ldquo;{r.quote}&rdquo;</p>
-                {(r.author || r.place) && <p className="font-sans text-[14px] font-semibold text-heading">{[r.author, r.place].filter(Boolean).join(', ')}</p>}
+                <p className="font-roboto text-[15px] leading-[1.6] text-[#4d4d4d]">&ldquo;{inline(r.quote)}&rdquo;</p>
+                {(r.author || r.place) && <p className="font-sans text-[14px] font-semibold text-heading">{inline([r.author, r.place].filter(Boolean).join(', '))}</p>}
               </li>
             ))}
           </ul>
@@ -358,7 +359,7 @@ export function ServiceLocationPage({ all, site, page }: { all: Locations; site:
       {/* FAQs */}
       {d.faqs.length > 0 && (
         <Band tone="mint" id="faqs">
-          <Heading eyebrow="FAQs" title={`${s.name} in ${site.data.name}: questions`} />
+          <Heading eyebrow="FAQs" title={plain(`${s.name} in ${site.data.name}: questions`)} />
           <div className="mx-auto w-full lg:w-[780px]">
             <Accordion items={d.faqs} gap={15} idPrefix="loc-faq" />
           </div>
@@ -369,11 +370,11 @@ export function ServiceLocationPage({ all, site, page }: { all: Locations; site:
       <Band id="related">
         <Heading eyebrow="Related" title="More recycling options" />
         <div className="grid w-full grid-cols-1 gap-[14px] lg:grid-cols-3 lg:gap-[20px]">
-          <LinkList title={`More at ${site.data.name === site.data.city ? site.data.city : site.data.name}`} links={[
+          <LinkList title={plain(`More at ${site.data.name === site.data.city ? site.data.city : site.data.name}`)} links={[
             ...(site.published ? [{ label: isPartnerHub(site) ? `All recycling in ${site.data.name}` : `${site.data.name} facility`, href: site.hubPath }] : []),
             ...others.map((p) => ({ label: SERVICES[p.service].name, href: pageUrl(site, p.service) })),
           ]} />
-          <LinkList title={`${s.name} nearby`} links={nearby.map((n) => ({
+          <LinkList title={plain(`${s.name} nearby`)} links={nearby.map((n) => ({
             label: `${n.site.data.name}${n.miles !== null ? ` (${n.miles} mi)` : ''}`, href: pageUrl(n.site, page.service),
           }))} empty="Other locations for this service are listed on the locations page." />
           <LinkList title="Other ways to recycle" links={[
@@ -392,16 +393,16 @@ export function ServiceLocationPage({ all, site, page }: { all: Locations; site:
 function LinkList({ title, links, empty }: { title: string; links: { label: string; href: string }[]; empty?: string }) {
   return (
     <div className="flex flex-col gap-[12px] rounded-[14px] border border-[#e6e6e6] p-[20px] lg:p-[24px]">
-      <p className="font-sans text-[17px] font-semibold text-heading">{title}</p>
+      <p className="font-sans text-[17px] font-semibold text-heading">{inline(title)}</p>
       {links.length > 0 ? (
         <ul className="flex flex-col gap-[8px]">
           {links.map((l) => (
-            <li key={l.href}><Link href={href(l.href)} className="font-roboto text-[15px] text-brand underline-offset-2 hover:underline">{l.label}</Link></li>
+            <li key={l.href}><Link href={href(l.href)} className="font-roboto text-[15px] text-brand underline-offset-2 hover:underline">{plain(l.label)}</Link></li>
           ))}
         </ul>
       ) : (
         <p className="font-roboto text-[14px] leading-[1.5] text-muted">
-          {empty ?? 'Nothing here yet.'} <Link href={href('/all-locations/')} className="text-brand underline underline-offset-2">See all locations</Link>
+          {inline(empty ?? 'Nothing here yet.')} <Link href={href('/all-locations/')} className="text-brand underline underline-offset-2">See all locations</Link>
         </p>
       )}
     </div>
@@ -439,7 +440,7 @@ export function SiteHubPage({ all, site }: { all: Locations; site: Site }) {
         <div className="flex w-full flex-col gap-[28px] lg:flex-row lg:items-start lg:justify-between lg:gap-[80px]">
           <div className="flex w-full flex-col items-center gap-[16px] text-center lg:items-start lg:text-left">
             <Eyebrow>Drop-Off Location</Eyebrow>
-            <h2 className="font-sans text-[26px] font-semibold leading-[32px] text-black lg:text-[36px] lg:leading-[1.25]">{`Recycling in ${d.name}`}</h2>
+            <h2 className="font-sans text-[26px] font-semibold leading-[32px] text-black lg:text-[36px] lg:leading-[1.25]">{inline(`Recycling in ${d.name}`)}</h2>
             {d.intro ? <Paras text={d.intro} /> : <p className="font-roboto text-[15px] text-muted">Intro for this site not written yet.</p>}
             {d.nearby.length > 0 && (
               <div className="flex flex-col items-center gap-[10px] pt-[6px] lg:items-start">
@@ -453,15 +454,15 @@ export function SiteHubPage({ all, site }: { all: Locations; site: Site }) {
       </Band>
 
       <Band tone="grey" id="services">
-        <Heading eyebrow="Services At This Site" title={`What you can recycle in ${d.city}`} />
+        <Heading eyebrow="Services At This Site" title={plain(`What you can recycle in ${d.city}`)} />
         <ul className="grid w-full grid-cols-1 gap-[14px] lg:grid-cols-3 lg:gap-[20px]">
           {pages.map((p) => {
             const svc = SERVICES[p.service]
             const body = (
               <>
-                <span className="font-sans text-[19px] font-semibold text-heading">{svc.name}</span>
+                <span className="font-sans text-[19px] font-semibold text-heading">{inline(svc.name)}</span>
                 <span className="font-roboto text-[14.5px] leading-[1.55] text-muted">
-                  {p.data.accepted.slice(0, 3).map((a) => a.label).join(', ')}{p.data.accepted.length > 3 ? ' and more.' : '.'}
+                  {inline(p.data.accepted.slice(0, 3).map((a) => a.label).join(', '))}{inline(p.data.accepted.length > 3 ? ' and more.' : '.')}
                 </span>
                 {p.published && <span className="font-roboto text-[14.5px] font-medium text-brand">See details &rarr;</span>}
               </>

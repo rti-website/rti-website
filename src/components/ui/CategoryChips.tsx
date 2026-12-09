@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { href } from '@/lib/urls'
 import { content } from '@/lib/page-content'
+import { plain } from '@/components/ui/Inline'
 
 /**
  * The category filter row — Figma 6384:1232, drawn exactly as it is there: a
@@ -46,7 +47,7 @@ export async function CategoryChips({
         aria-current={active ? undefined : 'page'}
         className={`${BASE} ${active ? OFF : ON}`}
       >
-        {(await content('blog')).LIST_TEXT.allArticles}
+        {plain((await content('blog')).LIST_TEXT.allArticles)}
       </Link>
       {chips.map((c) => (
         <Link
@@ -55,7 +56,7 @@ export async function CategoryChips({
           aria-current={c.slug === active ? 'page' : undefined}
           className={`${BASE} ${c.slug === active ? ON : OFF}`}
         >
-          {c.name}
+          {plain(c.name)}
         </Link>
       ))}
     </nav>

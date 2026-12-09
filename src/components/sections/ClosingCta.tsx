@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Box, Section } from '@/components/design/Frame'
 import { Btn } from '@/components/ui/Bits'
 import { KitTip, type KitTipCopy } from '@/components/ui/KitTip'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * The closing CTA band that ends every page — Figma 6107:2950 in the file
@@ -147,7 +148,7 @@ export function ClosingCtaBand({ content }: { content: CtaContent }) {
           : 'leading-[32px] lg:text-[40px] lg:leading-[53.7px]'}`}
         style={{ '--cta-hw': `${content.headingWidth ?? (n ? 686 : 723)}px` } as React.CSSProperties}
       >
-        {content.heading}
+        {inline(content.heading)}
       </h2>
 
       {/* 6107:3101 / 6619:2358. Figma holds this as ONE text node, so the second
@@ -157,13 +158,13 @@ export function ClosingCtaBand({ content }: { content: CtaContent }) {
       {n ? (
         <p className="relative w-full text-center font-roboto text-[14.5px] leading-[1.55] text-white/80 lg:w-[686px] lg:text-[17px] lg:leading-[1.6]">
           {content.bodyMobile
-            ? <><span className="lg:hidden">{content.bodyMobile}</span><span className="max-lg:hidden">{body}</span></>
+            ? <><span className="lg:hidden">{inline(content.bodyMobile)}</span><span className="max-lg:hidden">{inline(body)}</span></>
             : body}
         </p>
       ) : (
         <p className="relative w-full text-center font-roboto text-[15px] leading-[22px] text-white/80 lg:w-[1084px] lg:text-[17.018px] lg:leading-[27.654px]">
-          {body}
-          {content.contact && <>{' '}<Link href={content.contact.href} className="font-medium text-white underline underline-offset-2 hover:text-white/80">{content.contact.label}</Link></>}
+          {inline(body)}
+          {content.contact && <>{' '}<Link href={content.contact.href} className="font-medium text-white underline underline-offset-2 hover:text-white/80">{plain(content.contact.label)}</Link></>}
         </p>
       )}
 
@@ -178,7 +179,7 @@ export function ClosingCtaBand({ content }: { content: CtaContent }) {
           external={content.primary.external}
           className={`w-full justify-center lg:w-auto ${n ? 'max-lg:h-[46px]' : 'lg:min-w-[210px]'}`}
         >
-          {content.primary.label}
+          {plain(content.primary.label)}
         </Btn>
         <Btn
           href={content.secondary.href}
@@ -189,7 +190,7 @@ export function ClosingCtaBand({ content }: { content: CtaContent }) {
              the gradient. */
           className={`w-full justify-center border border-white lg:w-auto ${n ? 'max-lg:h-[46px]' : ''}`}
         >
-          {content.secondary.label}
+          {plain(content.secondary.label)}
         </Btn>
       </div>
       {content.tip && (

@@ -8,6 +8,7 @@ import { GuideList, ReferenceDocs } from '@/components/sections/guides/GuideSect
 import { SEO } from '@/data/guides'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * ITAD & Recycling Guides — a 1:1 build of Figma frame 6382:5883 in
@@ -59,6 +60,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function ItadRecyclingGuidesPage() {
+  setPagePath('/itad-recycling-guides/')
   const { HERO } = await content('guides')
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>

@@ -3,6 +3,7 @@ import { Section } from '@/components/design/Frame'
 import { Eyebrow } from '@/components/ui/Bits'
 import { Mark } from './ComplianceMarks'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Compliance documentation — Figma 6389:1530, and on a phone 6674:5400 in
@@ -29,11 +30,11 @@ export async function ComplianceDownloads({ top, height }: { top: number; height
       className="flex flex-col items-start gap-[24px] bg-[#fcfcfc] px-[20px] py-[48px] lg:items-center lg:gap-[50px] lg:px-0 lg:py-[100px]">
       {/* Heading block — 6390:1559 */}
       <div className="flex w-full flex-col items-center gap-[24px] text-center lg:w-[780px] lg:items-center lg:gap-[10px] lg:text-center">
-        <Eyebrow>{DOWNLOADS.eyebrow}</Eyebrow>
+        <Eyebrow>{inline(DOWNLOADS.eyebrow)}</Eyebrow>
         <h2 className="w-[780px] font-sans text-[40px] font-semibold leading-[1.3] text-black max-lg:w-full max-lg:text-[26px] max-lg:leading-[32px]">
-          {DOWNLOADS.heading}
+          {inline(DOWNLOADS.heading)}
         </h2>
-        <p className="w-[780px] font-roboto text-[17px] leading-[1.175] text-muted max-lg:w-full max-lg:text-[16px] max-lg:leading-[24px]">{DOWNLOADS.lead}</p>
+        <p className="w-[780px] font-roboto text-[17px] leading-[1.175] text-muted max-lg:w-full max-lg:text-[16px] max-lg:leading-[24px]">{inline(DOWNLOADS.lead)}</p>
       </div>
 
       {/* Cards — 6390:1564 */}
@@ -45,16 +46,16 @@ export async function ComplianceDownloads({ top, height }: { top: number; height
               <span className="grid size-[44px] shrink-0 place-items-center rounded-full bg-brand fill-white">
                 <Mark glyph={c.glyph} size={20} />
               </span>
-              <span className="font-roboto text-[11px] font-bold tracking-[0.6px] text-[#a6a6a6]">{c.kind}</span>
+              <span className="font-roboto text-[11px] font-bold tracking-[0.6px] text-[#a6a6a6]">{inline(c.kind)}</span>
             </div>
-            <h3 className="w-[346px] font-sans text-[19px] font-medium leading-[1.3] text-heading max-lg:w-full">{c.title}</h3>
-            <p className="w-[346px] font-roboto text-[14.5px] leading-[1.55] text-muted max-lg:w-full max-lg:text-[14px] max-lg:leading-[21px]">{c.body}</p>
+            <h3 className="w-[346px] font-sans text-[19px] font-medium leading-[1.3] text-heading max-lg:w-full">{inline(c.title)}</h3>
+            <p className="w-[346px] font-roboto text-[14.5px] leading-[1.55] text-muted max-lg:w-full max-lg:text-[14px] max-lg:leading-[21px]">{inline(c.body)}</p>
             <Link href={c.href}
               className="flex items-center gap-[8px] fill-brand font-roboto text-[14px] font-bold text-brand hover:underline max-lg:min-h-[44px]">
               <Mark glyph="arrow" size={16} />
               <span className="whitespace-nowrap">
-                {DOWNLOADS.action}
-                <span className="sr-only">: {c.title}</span>
+                {plain(DOWNLOADS.action)}
+                <span className="sr-only">: {plain(c.title)}</span>
               </span>
             </Link>
           </article>

@@ -5,6 +5,7 @@ import { Accordion } from '@/components/client/Accordion'
 import { Footer } from '@/components/sections/Footer'
 import { CTA_H, ClosingCtaBand } from '@/components/sections/ClosingCta'
 import { FOOTER_H, HOME_BELOW_CASES_SHIFT } from '@/lib/layout'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * FAQ + final CTA + footer — Figma 6044:20133, 1920x1873.
@@ -30,11 +31,11 @@ export async function FaqCtaFooter() {
           6618:2338: px20 / py48 / gap20, and the phone frame draws this band on
           WHITE rather than the board's #f4f9f6 wash. */}
       <Box x={0} y={0} w={1920} h={736} className="flex flex-col items-center gap-[20px] bg-white px-[20px] py-[48px] lg:block lg:bg-[#f4f9f6] lg:p-0">
-        <CenterBox y={80} w={400} className="flex justify-center"><Eyebrow>{HOME_FAQ.eyebrow}</Eyebrow></CenterBox>
-        <CenterBox y={130} w={900}><Title className="text-center">{HOME_FAQ.title}</Title></CenterBox>
+        <CenterBox y={80} w={400} className="flex justify-center"><Eyebrow>{inline(HOME_FAQ.eyebrow)}</Eyebrow></CenterBox>
+        <CenterBox y={130} w={900}><Title className="text-center">{inline(HOME_FAQ.title)}</Title></CenterBox>
         <CenterBox y={205} w={900}>
           <Lead className="text-center">
-            {HOME_FAQ.lead}
+            {inline(HOME_FAQ.lead)}
           </Lead>
         </CenterBox>
         <CenterBox y={270} w={780}>

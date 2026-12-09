@@ -100,14 +100,33 @@ export const GET = guard(async () => {
     migrated = false
   }
   const byKey = new Map(rows.map((r) => [r.key, r]))
+  /* One page's own edits to a document (9 Dec 2026) are rows keyed
+     `<document>@<page url>`. They count towards that document's row here:
+     an unpublished one makes it a draft, and `pageOnly` lists the pages. */
+  const scoped = new Map<string, { page: string; row: Row }[]>()
+  for (const r of rows) {
+    const at = r.key.indexOf('@')
+    if (at < 1 || !(r.has_draft || r.edits > 0)) continue
+    const k = r.key.slice(0, at)
+    scoped.set(k, [...(scoped.get(k) ?? []), { page: r.key.slice(at + 1), row: r }])
+  }
+  const latest = (list: (Row | undefined)[], f: (r: Row) => string | null) =>
+    list.map((r) => (r ? f(r) : null)).filter((v): v is string => !!v).sort().pop() ?? null
   const docs = DOC_KEYS.flatMap((key) => {
     const d = DOCS[key] as { title: string; group: string; urls: string[]; note?: string; pages?: { title: string; url: string; group: string; note?: string }[] }
     const r = byKey.get(key)
+    const own = scoped.get(key) ?? []
+    const all = [r, ...own.map((o) => o.row)]
+    const drafts = all.filter((x) => x?.has_draft)
+    const draftAt = latest(drafts, (x) => x.draft_updated_at)
+    const pubAt = latest(all, (x) => x.published_at)
     const row = {
       key, title: d.title, group: d.group, urls: d.urls, note: d.note ?? null,
-      status: r?.has_draft ? 'draft' : r && r.edits > 0 ? 'published' : 'original',
-      draftUpdatedAt: r?.draft_updated_at ?? null, draftBy: r?.draft_by ?? null,
-      publishedAt: r?.published_at ?? null, publishedBy: r?.published_by ?? null,
+      status: drafts.length ? 'draft' : all.some((x) => x && x.edits > 0) ? 'published' : 'original',
+      draftUpdatedAt: draftAt, draftBy: drafts.find((x) => x?.draft_updated_at === draftAt)?.draft_by ?? null,
+      publishedAt: pubAt, publishedBy: all.find((x) => x?.published_at === pubAt)?.published_by ?? null,
+      /** Pages with changes of their own to this document. */
+      pageOnly: own.map((o) => o.page),
     }
     /* A page a document builds besides its own (the two facility pages, the
        quote and pickup pages): a row of its own that opens the document on

@@ -2,6 +2,7 @@ import { pageMetadata } from '@/lib/page-meta'
 import { LocationDetailPage } from '@/components/sections/locations/LocationDetailPage'
 import { MINNESOTA } from '@/data/facilities'
 import { content } from '@/lib/page-content'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * /minnesota-recycling/ — the Minnesota facility, Figma 6744:8392.
@@ -23,6 +24,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function MinnesotaFacilityPage() {
+  setPagePath('/minnesota-recycling/')
   const { MINNESOTA: f } = await content('facilities')
   return (
     <LocationDetailPage

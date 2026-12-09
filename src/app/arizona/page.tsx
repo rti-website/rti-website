@@ -2,6 +2,7 @@ import { pageMetadata } from '@/lib/page-meta'
 import { StateHubPage } from '@/components/sections/locations/StateHubPage'
 import { ARIZONA_HUB } from '@/data/state-hubs'
 import { content } from '@/lib/page-content'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * /arizona/ (until 3 Nov 2026 /arizona-recycling/; that URL is deleted, no redirect) — the Arizona state hub (14 Oct 2026), the Minnesota and
@@ -15,6 +16,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function ArizonaHubPage() {
+  setPagePath('/arizona/')
   const f = await content('hub/arizona')
   return <StateHubPage f={f} layout={LAYOUT} />
 }

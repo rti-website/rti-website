@@ -6,6 +6,7 @@ import { CONTACT_FORM_HREF, outboundRel } from '@/lib/urls'
 import { HERO_H } from '@/lib/layout'
 import { R2_DIRECTORY } from '@/data/certifications'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Hero — Figma 6023:13152, 1920x940.
@@ -172,10 +173,10 @@ export async function Hero() {
         <h1 className="text-balance text-center font-sans text-[28px] font-semibold leading-[38px] text-white lg:text-left lg:text-[58px] lg:leading-[64px]">
           {/* One wording (29 Sep 2026): printed once, so the H1 text is not doubled. */}
           {HOME_HERO.h1Phone.l1 === HOME_HERO.h1Board.l1 && HOME_HERO.h1Phone.l2 === HOME_HERO.h1Board.l2
-            ? <>{HOME_HERO.h1Board.l1}{' '}<br className="max-lg:hidden" />{HOME_HERO.h1Board.l2}</>
+            ? <>{inline(HOME_HERO.h1Board.l1)}{' '}<br className="max-lg:hidden" />{inline(HOME_HERO.h1Board.l2)}</>
             : <>
-                <span className="lg:hidden">{HOME_HERO.h1Phone.l1}{' '}<br />{HOME_HERO.h1Phone.l2}</span>
-                <span className="max-lg:hidden">{HOME_HERO.h1Board.l1}{' '}<br />{HOME_HERO.h1Board.l2}</span>
+                <span className="lg:hidden">{inline(HOME_HERO.h1Phone.l1)}{' '}<br />{inline(HOME_HERO.h1Phone.l2)}</span>
+                <span className="max-lg:hidden">{inline(HOME_HERO.h1Board.l1)}{' '}<br />{inline(HOME_HERO.h1Board.l2)}</span>
               </>}
         </h1>
       </Box>
@@ -184,7 +185,7 @@ export async function Hero() {
           only: the phone frame has no lead. */}
       <Box x={319} y={275} w={715} className="max-lg:hidden">
         <p className="font-roboto text-[20px] leading-[30.031px] text-white/70">
-          {HOME_HERO.lead}
+          {inline(HOME_HERO.lead)}
         </p>
       </Box>
 
@@ -199,14 +200,14 @@ export async function Hero() {
           frames draw it after. */}
       <Box x={319} y={401} w={681} className="flex flex-col gap-[10px] lg:flex-row">
         <Btn href={CONTACT_FORM_HREF} variant="colored" className="w-full justify-center backdrop-blur-[4.004px] lg:h-[48px] lg:w-auto lg:min-w-px lg:flex-1">
-          {HOME_HERO.quoteButton}
+          {plain(HOME_HERO.quoteButton)}
         </Btn>
         <a
           href={TOP_BAR.phoneMn.tel}
           className="btn-pop flex h-[48px] w-full items-center justify-center gap-[8.008px] rounded-[8px] bg-white px-[28.029px] font-roboto text-[15.016px] font-medium leading-[22.523px] tracking-[-0.0801px] text-brand backdrop-blur-[4.004px] lg:w-auto lg:min-w-px lg:flex-1"
         >
           <Image src="/images/home/hero-phone.png" alt="" width={34} height={34} className="size-[17px] shrink-0 object-cover" />
-          <span className="whitespace-nowrap">{HOME_HERO.phone}</span>
+          <span className="whitespace-nowrap">{plain(HOME_HERO.phone)}</span>
         </a>
       </Box>
 
@@ -227,7 +228,7 @@ export async function Hero() {
                   className="object-cover" style={{ width: s.phone.w, height: s.phone.h }}
                 />
               </span>
-              <span className="font-sans text-[14px] font-semibold leading-[19px] text-white">{s.short}</span>
+              <span className="font-sans text-[14px] font-semibold leading-[19px] text-white">{inline(s.short)}</span>
             </>
           )
           const cls = 'flex min-w-px flex-1 flex-col items-center gap-[12px] text-center'
@@ -236,7 +237,7 @@ export async function Hero() {
               {i > 0 && <span className="w-px shrink-0 self-stretch bg-white/15" aria-hidden="true" />}
               {s.href ? (
                 <a href={s.href} target="_blank" rel={outboundRel(s.href)}
-                  aria-label={`${s.v}, ${s.l}, see Recycle Technologies in the R2 certified facility directory (opens in a new tab)`}
+                  aria-label={plain(`${s.v}, ${s.l}, see Recycle Technologies in the R2 certified facility directory (opens in a new tab)`)}
                   className={`${cls} transition-opacity hover:opacity-80`}>
                   {body}
                 </a>
@@ -267,14 +268,14 @@ export async function Hero() {
                 />
               </span>
               <span className="flex flex-col">
-                <span className="block whitespace-nowrap font-sans text-[38.04px] font-semibold leading-[38.04px] tracking-[-1.1512px] text-white">{s.v}</span>
-                <span className="block whitespace-nowrap pt-[4.004px] font-roboto text-[14px] font-medium leading-[19.52px] tracking-[-0.0801px] text-white/80">{s.l}</span>
+                <span className="block whitespace-nowrap font-sans text-[38.04px] font-semibold leading-[38.04px] tracking-[-1.1512px] text-white">{inline(s.v)}</span>
+                <span className="block whitespace-nowrap pt-[4.004px] font-roboto text-[14px] font-medium leading-[19.52px] tracking-[-0.0801px] text-white/80">{inline(s.l)}</span>
               </span>
             </>
           )
           return s.href ? (
             <a key={s.icon} href={s.href} target="_blank" rel={outboundRel(s.href)}
-              aria-label={`${s.v}, ${s.l}, see Recycle Technologies in the R2 certified facility directory (opens in a new tab)`}
+              aria-label={plain(`${s.v}, ${s.l}, see Recycle Technologies in the R2 certified facility directory (opens in a new tab)`)}
               className={`${cls} transition-opacity hover:opacity-80`}>
               {body}
             </a>

@@ -4,6 +4,7 @@ import { Box, CenterBox, Section } from '@/components/design/Frame'
 import { Btn, Eyebrow, Lead, Title } from '@/components/ui/Bits'
 import { content } from '@/lib/page-content'
 import { href } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Our Strategic National Network — Figma 6024:14077. 1920x1472.
@@ -43,17 +44,17 @@ export async function Locations() {
          frame's items-center draws. */
       className="flex flex-col gap-[24px] bg-white px-[20px] py-[48px] lg:block lg:gap-0 lg:p-0"
     >
-      <CenterBox y={0} w={400} className="flex justify-center"><Eyebrow>{HOME_LOCATIONS.eyebrow}</Eyebrow></CenterBox>
-      <CenterBox y={52} w={700}><Title className="text-center">{HOME_LOCATIONS.title}</Title></CenterBox>
+      <CenterBox y={0} w={400} className="flex justify-center"><Eyebrow>{inline(HOME_LOCATIONS.eyebrow)}</Eyebrow></CenterBox>
+      <CenterBox y={52} w={700}><Title className="text-center">{inline(HOME_LOCATIONS.title)}</Title></CenterBox>
       <CenterBox y={130} w={819}>
         {/* Copy: Asim, 23 Sep 2026 — Chicago is "expanded operations", not a
             licensed facility. */}
         <Lead className="text-center">
-          {HOME_LOCATIONS.lead}
+          {inline(HOME_LOCATIONS.lead)}
         </Lead>
       </CenterBox>
       <CenterBox y={210} w={300} offset={13.78} className="flex justify-center">
-        <Btn href={href('/all-locations/')} variant="colored">{HOME_LOCATIONS.button}</Btn>
+        <Btn href={href('/all-locations/')} variant="colored">{plain(HOME_LOCATIONS.button)}</Btn>
       </CenterBox>
 
       {/* Map — 6024:14083, 707x804 centred at y301. Mobile 6609:5079 keeps it,
@@ -111,9 +112,9 @@ export async function Locations() {
                 the two paragraphs go back to being absolutely placed inside the
                 card, at the coordinates they have always had. */}
             <div className="flex min-w-0 flex-1 flex-col gap-[6px] lg:contents">
-              <p className="font-sans text-[17px] font-semibold leading-[1.25] text-brand lg:absolute lg:left-[55px] lg:top-[23px] lg:w-[160px] lg:text-[18px]">{c.t}</p>
+              <p className="font-sans text-[17px] font-semibold leading-[1.25] text-brand lg:absolute lg:left-[55px] lg:top-[23px] lg:w-[160px] lg:text-[18px]">{inline(c.t)}</p>
               <p className="font-roboto text-[14px] leading-[20px] text-muted lg:absolute lg:left-[55px] lg:top-[58px] lg:w-[209px] lg:leading-[22px]">
-                {c.l1}<br />{c.l2}
+                {inline(c.l1)}<br />{inline(c.l2)}
               </p>
             </div>
           </Box>
@@ -126,16 +127,16 @@ export async function Locations() {
       <Box x={319} y={1162} w={1282} h={243}
         className="flex flex-col gap-[20px] rounded-[20px] bg-brand px-[24px] py-[32px] max-lg:overflow-hidden lg:block lg:gap-0 lg:p-0">
         <p className="font-sans text-[22px] font-bold leading-[28px] text-white lg:absolute lg:left-[57px] lg:top-[35px] lg:text-[24px] lg:leading-[31.511px]">
-          {HOME_LOCATIONS.impact.heading}
+          {inline(HOME_LOCATIONS.impact.heading)}
         </p>
         <p className="font-inter text-[15px] leading-[22px] text-white/80 lg:absolute lg:left-[57px] lg:top-[75px] lg:w-[654px] lg:text-[15.958px] lg:leading-[24.239px]">
-          {HOME_LOCATIONS.impact.body}
+          {inline(HOME_LOCATIONS.impact.body)}
         </p>
         <Box x={57} y={164}>
           {/* Opens /resources/ — Asim, 23 Sep 2026: "when someone clicks on
               Download Resources it lands on [the] resource main page". It went
               to /blog/ before. */}
-          <Btn href={href('/resources/')} variant="whiteFill" className="w-full justify-center lg:w-auto lg:justify-start">{HOME_LOCATIONS.impact.button}</Btn>
+          <Btn href={href('/resources/')} variant="whiteFill" className="w-full justify-center lg:w-auto lg:justify-start">{plain(HOME_LOCATIONS.impact.button)}</Btn>
         </Box>
         {/* Brochure art — 6557:12912, a 566x309 clip at x772 y-22 holding the
             image at 110.91% of its height, top-aligned. It breaks out of the

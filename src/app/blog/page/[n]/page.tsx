@@ -10,6 +10,7 @@ import { BlogNewsletter } from '@/components/sections/blog/BlogNewsletter'
 import { blogCards, blogChips, blogPagePath, pageCount, pageNumberParam, pageSlice } from '@/lib/blog-index'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * /blog/page/2/ and beyond — the same frame as /blog/, a different slice.
@@ -71,6 +72,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function BlogArchivePage({ params }: Props) {
   const { n } = await params
+  setPagePath(`/blog/page/${n}/`)
   const page = pageNumberParam(n)
   if (page === null) notFound()
 

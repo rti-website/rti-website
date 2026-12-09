@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { HEADER_H } from '@/lib/layout'
 import { outboundRel } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * The main nav row and everything that drops out of it — Figma
@@ -160,7 +161,7 @@ export function HeaderNav({
                 onMouseEnter={() => show(item.label)} onMouseLeave={scheduleHide}>
                 <Link href={item.href} className={itemCls}
                   aria-expanded={open === item.label} onFocus={() => show(item.label)}>
-                  {item.label}
+                  {plain(item.label)}
                   <svg viewBox="0 0 14 14" aria-hidden="true"
                     className={`size-[14px] shrink-0 fill-current transition-transform ${open === item.label ? 'rotate-180' : ''}`}>
                     <path d="M3.2 5.1 7 8.9l3.8-3.8-1.1-1.1L7 6.7 4.3 4 3.2 5.1Z" />
@@ -171,7 +172,7 @@ export function HeaderNav({
             )
             : (
               <Link key={item.label} href={item.href} className={itemCls} onMouseEnter={scheduleHide}>
-                {item.label}
+                {plain(item.label)}
                 {bar}
               </Link>
             )
@@ -183,7 +184,7 @@ export function HeaderNav({
             "remove the mail in program button and make it get a quote". */}
         <Link href={cta.href}
           className="btn-pop flex h-[36px] shrink-0 items-center rounded-[8px] bg-brand px-[20px] font-roboto text-[15.016px] font-medium leading-[22.523px] tracking-[-0.0801px] text-white backdrop-blur-[4.004px]">
-          {cta.label}
+          {plain(cta.label)}
         </Link>
       </div>
 
@@ -276,7 +277,7 @@ function MegaColumns({ columns }: { columns: MenuColumn[] }) {
               {col.blurb && (
                 <div className="flex w-full items-center px-[20px]">
                   <p className="w-[416px] max-w-full font-roboto text-[14px] leading-[20px] text-muted">
-                    {col.blurb}
+                    {inline(col.blurb)}
                   </p>
                 </div>
               )}
@@ -303,7 +304,7 @@ function MegaColumns({ columns }: { columns: MenuColumn[] }) {
 function MenuHeading({ heading, href }: { heading: string; href?: string }) {
   const inner = (
     <>
-      <span className="whitespace-nowrap font-sans text-[20px] font-semibold capitalize text-ink">{heading}</span>
+      <span className="whitespace-nowrap font-sans text-[20px] font-semibold capitalize text-ink">{inline(heading)}</span>
       <span className="grid size-[26px] shrink-0 place-items-center rounded-full border border-brand transition-transform group-hover:scale-110">
         <svg viewBox="0 0 16 16" className="size-[12px] fill-brand" aria-hidden="true">
           <path d="M8.8 3.3 7.7 4.4l2.8 2.8H2.7v1.6h7.8l-2.8 2.8 1.1 1.1L13.5 8 8.8 3.3Z" />
@@ -367,11 +368,11 @@ function MenuRow({ item, gap }: { item: MenuItem; gap: 10 | 15 }) {
       )}
       <span className="flex min-w-0 flex-col gap-[5px]">
         <span className="font-sans text-[16px] font-medium capitalize leading-[21px] text-ink transition-colors group-hover:text-white group-focus-visible:text-white">
-          {item.title}
+          {inline(item.title)}
         </span>
         {item.desc && (
           <span className="w-[302px] max-w-full font-roboto text-[14px] leading-[20px] text-muted transition-colors group-hover:text-[#b1b1b1] group-focus-visible:text-[#b1b1b1]">
-            {item.desc}
+            {inline(item.desc)}
           </span>
         )}
       </span>

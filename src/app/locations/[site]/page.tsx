@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { SiteHubPage } from '@/components/sections/locations/ServiceLocation'
 import { isPartnerHub, loadLocations } from '@/lib/service-locations'
 import { findHub, hubMetadata } from '@/lib/service-location-route'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * /locations/<site>/ — a partner drop-off site's hub: address, phone, hours,
@@ -26,6 +27,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function LocationHub({ params }: Props) {
   const { site } = await params
+  setPagePath(`/locations/${site}/`)
   const found = await findHub(site)
   if (!found) notFound()
   return <SiteHubPage all={found.all} site={found.site} />

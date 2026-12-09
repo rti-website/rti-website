@@ -1,6 +1,7 @@
 import { Section } from '@/components/design/Frame'
 import { content } from '@/lib/page-content'
 import { outboundRel } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Impact numbers — Figma 6372:843. Navy-to-teal horizontal gradient, py 90,
@@ -31,8 +32,8 @@ export async function AboutImpact({ top, height }: { top: number; height: number
           the wrapper carries the section's own gap below lg and the board's at
           lg, and the result is the same spacing on both. */}
       <div className="flex w-full flex-col items-center gap-[32px] lg:w-[780px] lg:gap-[10px]">
-        <h2 className="font-sans text-[26px] font-semibold leading-[32px] text-white lg:text-[36px] lg:leading-[1.3]">{IMPACT.heading}</h2>
-        <p className="font-roboto text-[15px] leading-[22px] text-white/75 lg:text-[16px] lg:leading-[1.175]">{IMPACT.lead}</p>
+        <h2 className="font-sans text-[26px] font-semibold leading-[32px] text-white lg:text-[36px] lg:leading-[1.3]">{inline(IMPACT.heading)}</h2>
+        <p className="font-roboto text-[15px] leading-[22px] text-white/75 lg:text-[16px] lg:leading-[1.175]">{inline(IMPACT.lead)}</p>
       </div>
 
       <dl className="flex w-full flex-col items-stretch text-left lg:w-auto lg:flex-row lg:items-start lg:gap-[60px] lg:text-center">
@@ -45,13 +46,13 @@ export async function AboutImpact({ top, height }: { top: number; height: number
               {/* R2v3 opens SERI's directory listing, as every R2v3 mark does. */}
               {'href' in s && s.href ? (
                 <a href={s.href} target="_blank" rel={outboundRel(s.href)}
-                  aria-label={`${s.v}, ${s.l}: see Recycle Technologies in the R2 certified facility directory (opens in a new tab)`}
+                  aria-label={plain(`${s.v}, ${s.l}: see Recycle Technologies in the R2 certified facility directory (opens in a new tab)`)}
                   className="underline decoration-white/40 underline-offset-[6px] transition-opacity hover:opacity-80">
-                  {s.v}
+                  {plain(s.v)}
                 </a>
               ) : s.v}
             </dt>
-            <dd className="font-roboto text-[14px] font-medium leading-[19.5px] text-white/80 lg:text-[14.5px] lg:font-normal lg:leading-[1.175] lg:text-white/75">{s.l}</dd>
+            <dd className="font-roboto text-[14px] font-medium leading-[19.5px] text-white/80 lg:text-[14.5px] lg:font-normal lg:leading-[1.175] lg:text-white/75">{inline(s.l)}</dd>
           </div>
         ))}
       </dl>

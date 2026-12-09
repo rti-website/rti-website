@@ -1,6 +1,7 @@
 import { Box, CenterBox, Section } from '@/components/design/Frame'
 import { Eyebrow, Lead, Title } from '@/components/ui/Bits'
 import { Accordion, type FaqItem } from '@/components/client/Accordion'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * FAQ band — Figma 6146:2417. 1920x676.93 on #f4f9f6.
@@ -34,9 +35,9 @@ export function ServiceFaq({
       className="flex flex-col gap-[16px] bg-[#f4f9f6] px-[20px] py-[40px] lg:block lg:p-0"
     >
       <CenterBox y={100} w={780} className="flex flex-col items-center gap-[16px] lg:gap-[10px]">
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <Title className="text-center">{heading}</Title>
-        <Lead className="text-center">{lead}</Lead>
+        <Eyebrow>{inline(eyebrow)}</Eyebrow>
+        <Title className="text-center">{inline(heading)}</Title>
+        <Lead className="text-center">{inline(lead)}</Lead>
       </CenterBox>
 
       <Box x={570} y={listTop} w={780} className="self-stretch">

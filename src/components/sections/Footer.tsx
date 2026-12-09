@@ -9,6 +9,7 @@ import { socialLinks } from '@/lib/social'
 import { type FooterCert } from '@/data/certifications'
 import type { FooterGroup } from '@/data/site-footer'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Footer — Figma 6778:3897 (board, 1920x755) and 6620:2370 (phone), on #fcfcfc.
@@ -109,7 +110,7 @@ export async function Footer({ top = 1192 }: { top?: number } = {}) {
         {/* 6778:3898 — 17/27.65 in a 296 column, four lines. */}
         <Box x={319} y={170} w={296}>
           <p className="font-roboto text-[15px] leading-[22px] text-muted lg:text-[17.018px] lg:leading-[27.654px]">
-            {FOOTER_TEXT.about}
+            {inline(FOOTER_TEXT.about)}
           </p>
         </Box>
 
@@ -139,18 +140,18 @@ export async function Footer({ top = 1192 }: { top?: number } = {}) {
         <div className="flex flex-col gap-[28px] lg:min-w-px lg:flex-1 lg:gap-[30px]">
           {FACILITIES.map((f, i) => (
             <div key={i}>
-              <h3 className={`${HEADING} mb-[14px] lg:mb-0`}>{f.name}</h3>
+              <h3 className={`${HEADING} mb-[14px] lg:mb-0`}>{inline(f.name)}</h3>
               {/* gap 0 + py6 per row on the phone keeps the frame's 12px rhythm
                   while giving each tappable row a 33px box instead of 21. The
                   board's rows are 25 tall on a 16px gap. */}
               <address className="flex flex-col gap-0 font-roboto text-[14px] not-italic leading-[19px] text-muted lg:gap-[16px] lg:font-poppins lg:leading-[21px]">
                 <span className="flex items-start gap-[10px] py-[6px] lg:items-center lg:py-[2px]">
                   <Icon src="/images/icons/foot-pin.png" w={15} h={20} />
-                  {f.address}
+                  {inline(f.address)}
                 </span>
                 <a href={`tel:${f.phone.replace(/[^+\d]/g, '')}`} className="flex items-start gap-[10px] py-[6px] hover:text-brand lg:items-center lg:py-[2px]">
                   <Icon src="/images/icons/foot-phone.png" w={15} h={21} />
-                  {f.phone}
+                  {plain(f.phone)}
                 </a>
                 {/* `whitespace-nowrap` keeps the address on one line — it split
                     mid-word ("recycletechnologie / s.com") under `break-all`,
@@ -158,7 +159,7 @@ export async function Footer({ top = 1192 }: { top?: number } = {}) {
                     around it instead of forcing the column wider. */}
                 <a href={`mailto:${f.email}`} className="flex min-w-px items-start gap-[10px] whitespace-nowrap py-[6px] hover:text-brand lg:items-center lg:py-[2px]">
                   <Icon src="/images/icons/foot-email.png" w={20} h={20} />
-                  {f.email}
+                  {plain(f.email)}
                 </a>
               </address>
             </div>
@@ -170,12 +171,12 @@ export async function Footer({ top = 1192 }: { top?: number } = {}) {
             188 wide on the board: heading block, card at +110, logo row at +343. */}
         <div className="flex flex-col items-center gap-[16px] lg:w-[188px] lg:shrink-0 lg:items-stretch lg:gap-[30px]">
           <div className="flex flex-col items-center gap-[16px] lg:items-start lg:gap-0">
-            <h3 className={HEADING}>{FOOTER_TEXT.connectHeading}</h3>
+            <h3 className={HEADING}>{inline(FOOTER_TEXT.connectHeading)}</h3>
             {/* 6778:4030 — 25px glyphs, 30 apart, in a 45px row. */}
             <ul className="flex items-center gap-[20px] lg:h-[45px] lg:gap-[30px]">
               {SOCIAL.map((s) => (
                 <li key={s.platform}>
-                  <a href={s.url} target="_blank" rel={outboundRel(s.url)} aria-label={`${s.label} (opens in a new tab)`} className="grid size-[44px] place-items-center text-brand transition-opacity hover:opacity-70 lg:block lg:size-auto">
+                  <a href={s.url} target="_blank" rel={outboundRel(s.url)} aria-label={plain(`${s.label} (opens in a new tab)`)} className="grid size-[44px] place-items-center text-brand transition-opacity hover:opacity-70 lg:block lg:size-auto">
                     <svg viewBox="0 0 22 22" className="size-[25px] fill-current" aria-hidden="true"><path d={s.path} /></svg>
                   </a>
                 </li>
@@ -195,15 +196,15 @@ export async function Footer({ top = 1192 }: { top?: number } = {}) {
               <Image src="/images/icons/chat-icon.png" alt="" width={18} height={18} className="size-[18px]" />
             </span>
             <p className="font-poppins text-[12px] leading-normal text-[#13220f]">
-              {FOOTER_TEXT.chatPrompt}
+              {inline(FOOTER_TEXT.chatPrompt)}
             </p>
             <div className="flex w-full flex-col gap-[10px]">
               <Link href={QUOTE_HREF} className="btn-pop flex h-[48px] w-full items-center justify-center gap-[8px] rounded-[8px] bg-brand px-[16px] font-roboto text-[15.016px] font-medium leading-[22.523px] tracking-[-0.0801px] text-white lg:h-[38px] lg:text-[12px]">
-                {FOOTER_TEXT.quoteButton}
+                {plain(FOOTER_TEXT.quoteButton)}
                 <Image src="/images/icons/arrow-white.svg" alt="" width={18} height={14} className="h-[14.252px] w-[18.213px]" />
               </Link>
               <a href={`tel:${MN_PHONE.replace(/[^+\d]/g, '')}`} className="btn-pop flex h-[48px] w-full items-center justify-center gap-[8px] rounded-[8px] bg-white px-[12px] font-roboto text-[15.016px] font-medium leading-[22.523px] tracking-[-0.0801px] text-brand lg:h-[38px] lg:text-[12px]">
-                <span className="whitespace-nowrap">{MN_PHONE}</span>
+                <span className="whitespace-nowrap">{plain(MN_PHONE)}</span>
                 <Image src="/images/home/hero-phone.png" alt="" width={34} height={34} className="size-[17px] shrink-0 object-cover lg:size-[15px]" />
               </a>
             </div>
@@ -226,14 +227,14 @@ export async function Footer({ top = 1192 }: { top?: number } = {}) {
       <Box x={0} y={FOOTER_BAR_Y} w={1920} h={74} className="flex flex-col items-center gap-[12px] lg:block lg:border-t lg:border-[#e5e5e5] lg:bg-[#f8f8f8]">
         <Box x={321} y={0} h={74} className="flex items-center">
           <a href="#top" className="py-[6px] font-roboto text-[14px] leading-[14px] text-muted hover:text-brand lg:py-0 lg:font-poppins">
-            {FOOTER_TEXT.backToTop} &uarr;
+            {plain(FOOTER_TEXT.backToTop)} &uarr;
           </a>
         </Box>
         {/* "Cookie settings" sat here from 27 Oct to 18 Nov 2026; removed with
             the cookie banner (management). */}
         <Box x={1321} y={0} h={74} w={280} className="flex items-center justify-center text-center lg:justify-end lg:text-left">
           <p className="font-roboto text-[14px] leading-[14px] text-ink lg:font-poppins lg:text-[#13220f]">
-            {FOOTER_TEXT.copyright}
+            {inline(FOOTER_TEXT.copyright)}
           </p>
         </Box>
       </Box>
@@ -269,9 +270,9 @@ function LinkColumn({ groups }: { groups: FooterGroup[] }) {
        14px Poppins rows (py2, gap 6 — a 31px pitch) led by a chevron. */
     <div className="flex flex-col gap-[28px] lg:gap-[30px]">
       {groups.map((g) => (
-        <nav key={g.heading} aria-label={g.heading}>
+        <nav key={g.heading} aria-label={plain(g.heading)}>
           <h3 className={`${HEADING} mb-[12px] lg:mb-0`}>
-            {g.headingHref ? <Link href={g.headingHref} className="hover:text-brand">{g.heading}</Link> : g.heading}
+            {g.headingHref ? <Link href={g.headingHref} className="hover:text-brand">{plain(g.heading)}</Link> : g.heading}
           </h3>
           {/* gap 0 + py5 on the phone reproduces the frame's 10px pitch while
               turning a 20px link into a 30px tap box. */}
@@ -280,9 +281,9 @@ function LinkColumn({ groups }: { groups: FooterGroup[] }) {
               <li key={l.l} className="flex items-center gap-[10px]">
                 <span aria-hidden="true" className="hidden font-roboto text-[12px] leading-none text-muted lg:block">&rsaquo;</span>
                 {l.external ? (
-                  <a href={l.h} target="_blank" rel={outboundRel(l.h)} className={LINK}>{l.l}</a>
+                  <a href={l.h} target="_blank" rel={outboundRel(l.h)} className={LINK}>{plain(l.l)}</a>
                 ) : (
-                  <Link href={l.h} className={LINK}>{l.l}</Link>
+                  <Link href={l.h} className={LINK}>{plain(l.l)}</Link>
                 )}
               </li>
             ))}
@@ -325,10 +326,10 @@ function Cert({ c, col }: { c: FooterCert; col: number }) {
     <span className="relative block h-[var(--ph)] w-[var(--pw)] shrink-0 overflow-hidden lg:h-[var(--gh)] lg:w-[var(--gw)]">
       {c.crop ? (
         <span className="absolute block" style={{ left: `${c.crop.left}%`, top: `${c.crop.top}%`, width: `${c.crop.w}%`, height: `${c.crop.h}%` }}>
-          <Image src={c.src} alt={c.href ? '' : c.name} fill unoptimized sizes="72px" className="object-fill" />
+          <Image src={c.src} alt={plain(c.href ? '' : c.name)} fill unoptimized sizes="72px" className="object-fill" />
         </span>
       ) : (
-        <Image src={c.src} alt={c.href ? '' : c.name} fill unoptimized sizes="72px" className={fit} />
+        <Image src={c.src} alt={plain(c.href ? '' : c.name)} fill unoptimized sizes="72px" className={fit} />
       )}
     </span>
   )
@@ -337,7 +338,7 @@ function Cert({ c, col }: { c: FooterCert; col: number }) {
      cell (117x97 on a 390 phone), not the 42px mark. */
   return c.href ? (
     <a href={c.href} target="_blank" rel={outboundRel(c.href)}
-      aria-label={`${c.name}, see Recycle Technologies in the R2 certified facility directory (opens in a new tab)`}
+      aria-label={plain(`${c.name}, see Recycle Technologies in the R2 certified facility directory (opens in a new tab)`)}
       className={`${cell} transition-opacity hover:opacity-70`} style={vars}>
       {art}
     </a>

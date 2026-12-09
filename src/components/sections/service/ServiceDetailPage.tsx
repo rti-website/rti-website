@@ -17,6 +17,7 @@ import { PICKUP_HREF, QUOTE_HREF, href } from '@/lib/urls'
 import { KitTip } from '@/components/ui/KitTip'
 import { inlineLinks } from '@/components/ui/InlineLinks'
 import { content as pageContent } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Every service detail page — Figma frame 6142:2048 "Service Details".
@@ -217,7 +218,7 @@ export async function ServiceDetailPage({
 
         <CaseStudies top={caseTop} label="6146:2403" />
 
-        <ServiceLocationsBand top={placesTop} height={placesH} title={placesTitle} places={places} />
+        <ServiceLocationsBand top={placesTop} height={placesH} title={plain(placesTitle)} places={places} />
 
         <ServiceFaq
           top={faqTop} height={faqH} label="6146:2417"
@@ -284,8 +285,8 @@ function HeroSteps({ top, steps }: { top: number; steps: NonNullable<ServicePage
                   </span>
                 </span>
                 <span className="flex min-w-px flex-col gap-[4px]">
-                  <span className="font-inter text-[13px] font-bold uppercase leading-[20px] text-[#049c88]">{s.label || `Step ${i + 1}`}</span>
-                  <span className="font-inter text-[18px] font-bold leading-[24px] text-[#102d30] text-balance lg:text-[19px] lg:leading-[25px]">{s.text}</span>
+                  <span className="font-inter text-[13px] font-bold uppercase leading-[20px] text-[#049c88]">{inline(s.label || `Step ${i + 1}`)}</span>
+                  <span className="font-inter text-[18px] font-bold leading-[24px] text-[#102d30] text-balance lg:text-[19px] lg:leading-[25px]">{inline(s.text)}</span>
                 </span>
               </div>
             </li>

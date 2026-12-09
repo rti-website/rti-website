@@ -4,6 +4,7 @@ import { Box, CenterBox, Section } from '@/components/design/Frame'
 import { Eyebrow, Title } from '@/components/ui/Bits'
 import type { Testimonial } from '@/data/home'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Client's Testimonials — Figma 6024:14149 in BVtf2AOuUOcYbiMIlcKmbC as
@@ -51,7 +52,7 @@ type Card = { quote: string; name: string; sub: React.ReactNode; stars: number; 
 function cards(TESTIMONIALS: Testimonial[]): Card[] {
   return TESTIMONIALS.slice(0, SHOWN).map((t) => ({
     quote: t.quote, name: t.name, stars: t.stars, truncated: t.truncated,
-    sub: t.role ?? (t.date ? <time dateTime={t.date}>{reviewDate(t.date)}</time> : null),
+    sub: t.role ?? (t.date ? <time dateTime={t.date}>{inline(reviewDate(t.date))}</time> : null),
   }))
 }
 
@@ -65,11 +66,11 @@ export async function Testimonials() {
       className="flex flex-col items-center gap-[24px] bg-[#f5f5f5] px-[20px] py-[48px] lg:block lg:p-0"
     >
       <CenterBox y={90} w={900} className="flex flex-col items-center gap-[16px] max-lg:gap-[24px]">
-        <Eyebrow>{HOME_TESTIMONIALS.eyebrow}</Eyebrow>
+        <Eyebrow>{inline(HOME_TESTIMONIALS.eyebrow)}</Eyebrow>
         {/* leading-[44.7px] is unprefixed and would follow the 26px mobile
             title down, so the phone figure is restated as a max-lg override
             rather than by touching the desktop value. */}
-        <Title className="text-center leading-[44.7px] max-lg:leading-[32px]">{HOME_TESTIMONIALS.title}</Title>
+        <Title className="text-center leading-[44.7px] max-lg:leading-[32px]">{inline(HOME_TESTIMONIALS.title)}</Title>
       </CenterBox>
 
       {/* Cards Row — 6554:2055: four 300 x 393 cards, 22 apart, 1266 wide at
@@ -108,13 +109,13 @@ function ReviewCard({ t }: { t: Card }) {
   return (
     <article className="grad-card flex h-[393px] w-[300px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[14px] bg-white px-[28px] py-[32px] max-lg:h-auto max-lg:gap-[20px]">
       <div className="flex flex-col gap-[22px]">
-        <div className="flex h-[23px] w-[112px] items-center gap-[0.5px]" role="img" aria-label={`Rated ${t.stars} out of 5`}>
+        <div className="flex h-[23px] w-[112px] items-center gap-[0.5px]" role="img" aria-label={plain(`Rated ${t.stars} out of 5`)}>
           {Array.from({ length: t.stars }).map((_, s) => (
             <Image key={s} src="/images/icons/star.svg" alt="" width={22} height={22} className="size-[22px]" />
           ))}
         </div>
         <p className="w-[244px] font-roboto text-[17.018px] leading-[24.7px] text-[rgba(126,126,126,0.8)] transition-colors duration-[220ms]">
-          {t.quote}{t.truncated ? ' …' : ''}
+          {inline(t.quote)}{inline(t.truncated ? ' …' : '')}
         </p>
       </div>
 
@@ -129,10 +130,10 @@ function ReviewCard({ t }: { t: Card }) {
 
       <div className="flex w-[244px] items-center gap-[12px]">
         <span className="grad-card__disc my-[7px] grid size-[40px] shrink-0 place-items-center rounded-full bg-brand font-sans text-[24px] font-semibold uppercase leading-none text-white transition-colors" aria-hidden="true">
-          {t.name.charAt(0)}
+          {inline(t.name.charAt(0))}
         </span>
         <div className="flex flex-col gap-[2px]">
-          <p className="font-sans text-[16px] font-semibold leading-normal text-muted transition-colors duration-[220ms]">{t.name}</p>
+          <p className="font-sans text-[16px] font-semibold leading-normal text-muted transition-colors duration-[220ms]">{inline(t.name)}</p>
           <p className="font-roboto text-[12.5px] leading-[1.3] text-[#b9b9b9] transition-colors duration-[220ms]">{t.sub}</p>
         </div>
       </div>

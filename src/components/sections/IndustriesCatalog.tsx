@@ -1,5 +1,6 @@
 import { Section } from '@/components/design/Frame'
 import { IndustryCard, type Industry } from '@/components/ui/IndustryCard'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * All Industries grid — Figma 6246:1023 (desktop, 1282 wide at x319, 722 tall)
@@ -68,7 +69,7 @@ export function IndustriesCatalog({
         <div className="flex items-center justify-center gap-[12px] lg:h-[60px] lg:gap-[36px]">
           <span aria-hidden="true" className="h-px w-[40px] bg-[#d9d9d9] lg:w-auto lg:flex-1 lg:bg-line" />
           <h2 className="text-center font-sans text-[26px] font-semibold leading-[32px] text-black lg:flex lg:h-[60px] lg:w-[345px] lg:shrink-0 lg:items-center lg:justify-center lg:text-[35px] lg:font-normal lg:leading-none lg:text-accent">
-            {heading}
+            {inline(heading)}
           </h2>
           <span aria-hidden="true" className="h-px w-[40px] bg-[#d9d9d9] lg:w-auto lg:flex-1 lg:bg-line" />
         </div>

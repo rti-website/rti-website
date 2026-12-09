@@ -2,6 +2,7 @@ import { Section } from '@/components/design/Frame'
 import { Eyebrow } from '@/components/ui/Bits'
 import { Mark } from './SustainabilityMarks'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Zero-landfill commitment — Figma 6383:1162. py 100 on #fcfcfc, gap 50:
@@ -24,11 +25,11 @@ export async function ZeroLandfill({ top, height }: { top: number; height: numbe
       className="flex flex-col items-start gap-[24px] bg-[#fcfcfc] px-[20px] py-[48px] lg:items-center lg:gap-[50px] lg:px-0 lg:py-[100px]">
       {/* Heading block — 6383:1191 / 6638:10229..10232 */}
       <div className="flex w-full flex-col items-center gap-[24px] text-center lg:w-[820px] lg:items-center lg:gap-[10px] lg:text-center">
-        <Eyebrow>{ZERO_LANDFILL.eyebrow}</Eyebrow>
+        <Eyebrow>{inline(ZERO_LANDFILL.eyebrow)}</Eyebrow>
         <h2 className="w-full font-sans text-[26px] font-semibold leading-[32px] text-black lg:w-[820px] lg:text-[40px] lg:leading-[1.3]">
-          {ZERO_LANDFILL.heading}
+          {inline(ZERO_LANDFILL.heading)}
         </h2>
-        <p className="w-full font-roboto text-[16px] leading-[24px] text-muted lg:w-[820px] lg:text-[17px] lg:leading-[1.175]">{ZERO_LANDFILL.lead}</p>
+        <p className="w-full font-roboto text-[16px] leading-[24px] text-muted lg:w-[820px] lg:text-[17px] lg:leading-[1.175]">{inline(ZERO_LANDFILL.lead)}</p>
       </div>
 
       {/* Cards — 6383:1196 / 6638:10233 */}
@@ -39,8 +40,8 @@ export async function ZeroLandfill({ top, height }: { top: number; height: numbe
             <span className="grid size-[48px] shrink-0 place-items-center rounded-full bg-brand fill-white">
               <Mark glyph={c.glyph} size={22} />
             </span>
-            <h3 className="w-full font-sans text-[19px] font-medium leading-[25px] text-heading lg:w-[346px] lg:leading-[1.3]">{c.title}</h3>
-            <p className="w-full font-roboto text-[14px] leading-[21px] text-muted lg:w-[346px] lg:text-[14.5px] lg:leading-[1.6]">{c.body}</p>
+            <h3 className="w-full font-sans text-[19px] font-medium leading-[25px] text-heading lg:w-[346px] lg:leading-[1.3]">{inline(c.title)}</h3>
+            <p className="w-full font-roboto text-[14px] leading-[21px] text-muted lg:w-[346px] lg:text-[14.5px] lg:leading-[1.6]">{inline(c.body)}</p>
           </article>
         ))}
       </div>

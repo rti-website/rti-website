@@ -1,6 +1,7 @@
 import { Section } from '@/components/design/Frame'
 import { Eyebrow } from '@/components/ui/Bits'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Keeping materials in circulation — Figma 6383:1161.
@@ -28,19 +29,19 @@ export async function CircularEconomy({ top, height }: { top: number; height: nu
       <div className="flex items-start gap-[80px] max-lg:contents">
         {/* Prose column — 6383:1167 / 6638:10159..10163 */}
         <div className="flex w-full flex-col items-center gap-[24px] text-center lg:w-[700px] lg:items-start lg:gap-[20px] lg:text-left">
-          <Eyebrow>{CIRCULAR.eyebrow}</Eyebrow>
+          <Eyebrow>{inline(CIRCULAR.eyebrow)}</Eyebrow>
           <h2 className="w-full font-sans text-[28px] font-semibold leading-[35px] text-heading lg:w-[700px] lg:text-[36px] lg:leading-[1.2]">
-            {CIRCULAR.heading}
+            {inline(CIRCULAR.heading)}
           </h2>
           {CIRCULAR.paragraphs.map((p) => (
-            <p key={p} className="w-full font-roboto text-[15px] leading-[23px] text-muted lg:w-[700px] lg:text-[16px] lg:leading-[1.6]">{p}</p>
+            <p key={p} className="w-full font-roboto text-[15px] leading-[23px] text-muted lg:w-[700px] lg:text-[16px] lg:leading-[1.6]">{inline(p)}</p>
           ))}
         </div>
 
         {/* Numbered steps card — 6383:1173 / 6638:10164 */}
         <div className="flex w-full flex-col items-start gap-[20px] rounded-[16px] bg-card p-[24px] lg:w-[502px] lg:shrink-0 lg:gap-[18px] lg:rounded-[12px] lg:bg-brand-soft lg:p-[32px]">
           <h3 className="w-full font-sans text-[19px] font-medium leading-[25px] text-heading lg:w-[438px] lg:leading-[1.3]">
-            {CIRCULAR.card.title}
+            {inline(CIRCULAR.card.title)}
           </h3>
           <ol className="flex w-full flex-col gap-[20px] lg:w-auto lg:gap-[18px]">
             {CIRCULAR.card.steps.map((s, i) => (
@@ -48,7 +49,7 @@ export async function CircularEconomy({ top, height }: { top: number; height: nu
                 <span className="grid size-[24px] shrink-0 place-items-center rounded-full bg-brand font-roboto text-[12px] font-bold text-white">
                   {i + 1}
                 </span>
-                <span className="min-w-0 flex-1 font-poppins text-[14px] leading-[20px] text-[#333] lg:w-[380px] lg:flex-none lg:text-[14.5px] lg:leading-[1.4]">{s}</span>
+                <span className="min-w-0 flex-1 font-poppins text-[14px] leading-[20px] text-[#333] lg:w-[380px] lg:flex-none lg:text-[14.5px] lg:leading-[1.4]">{inline(s)}</span>
               </li>
             ))}
           </ol>

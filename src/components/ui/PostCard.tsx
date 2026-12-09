@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { href } from '@/lib/urls'
 import { content } from '@/lib/page-content'
+import { plain } from '@/components/ui/Inline'
 
 /**
  * The article card — Figma 6385:1225. 410 wide, 221 tall, 28px padding:
@@ -121,7 +122,7 @@ export async function PostCard({ post }: { post: CardPost }) {
       </span>
       {post.category && (
         <span className="post-card__cat font-roboto text-[11px] font-bold uppercase leading-[1.175] tracking-[0.7px] text-brand transition-colors">
-          {post.category}
+          {plain(post.category)}
         </span>
       )}
       {/*
@@ -131,15 +132,15 @@ export async function PostCard({ post }: { post: CardPost }) {
         characters, which is three lines at 18px in 354px.
       */}
       <h3 className="post-card__title line-clamp-2 w-full font-sans text-[18px] font-medium leading-[1.3] text-heading transition-colors lg:w-[354px]">
-        {post.title}
+        {plain(post.title)}
       </h3>
       {/* mt-auto, so the date row sits on the bottom edge whatever the title
           did. The grid gives every card the frame's 221px row (below), and
           without this a one-line title left its date floating in the middle of
           an otherwise empty card. */}
       <span className="mt-auto flex h-[20px] w-full items-center justify-between whitespace-nowrap lg:w-[354px]">
-        <span className="post-card__date font-roboto text-[13px] leading-[1.175] text-[#a6a6a6] transition-colors">{date}</span>
-        <span className="post-card__read font-roboto text-[13.5px] font-medium leading-[1.175] text-brand transition-colors">{LIST_TEXT.read} &rarr;</span>
+        <span className="post-card__date font-roboto text-[13px] leading-[1.175] text-[#a6a6a6] transition-colors">{plain(date)}</span>
+        <span className="post-card__read font-roboto text-[13.5px] font-medium leading-[1.175] text-brand transition-colors">{plain(LIST_TEXT.read)} &rarr;</span>
       </span>
     </Link>
   )

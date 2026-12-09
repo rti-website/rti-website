@@ -4,6 +4,7 @@ import { draftMode } from 'next/headers'
 import { q } from '@/lib/db'
 import { applyPatch, type Patch } from '@/lib/content-patch'
 import { docData, type DocData, type DocKey } from '@/content/registry'
+import { pagePath } from '@/lib/page-scope'
 
 /**
  * Page copy with the admin's edits laid over it (Admin -> Pages, 27 Sep 2026).
@@ -61,17 +62,32 @@ export async function isPreview(): Promise<boolean> {
   }
 }
 
-const merged = perRequest(async (key: DocKey, preview: boolean) => {
-  const row = (await rows()).get(key)
-  const patch = row ? (preview && row.draft ? row.draft : row.published) : null
-  return applyPatch(docData(key), patch)
+/**
+ * ONE PAGE ONLY (9 Dec 2026). A block that shows on many pages (the
+ * certifications, the footer, Client's Stories) can be changed for one page
+ * without touching the others. That page's edits are a row of their own,
+ * keyed `<document>@<page url>` (`certifications@/`), holding a patch laid
+ * over the shared copy. A field the writer did not change on that page keeps
+ * following the shared copy, so a later edit for every page still reaches it.
+ * The page being rendered comes from setPagePath (src/lib/page-scope.ts).
+ */
+export const scopedKey = (key: string, page: string) => `${key}@${page}`
+
+const pick = (row: Row | undefined, preview: boolean): Patch | null =>
+  row ? (preview && row.draft ? row.draft : row.published) : null
+
+const merged = perRequest(async (key: DocKey, preview: boolean, page: string | null) => {
+  const all = await rows()
+  const shared = applyPatch(docData(key), pick(all.get(key), preview))
+  const own = page ? pick(all.get(scopedKey(key, page)), preview) : null
+  return own ? applyPatch(shared, own) : shared
 })
 
 export async function content<K extends DocKey>(key: K): Promise<DocData<K>> {
-  return (await merged(key, await isPreview())) as DocData<K>
+  return (await merged(key, await isPreview(), pagePath())) as DocData<K>
 }
 
 /** The published copy only, for things sent from the server (the auto-reply email). */
 export async function publishedContent<K extends DocKey>(key: K): Promise<DocData<K>> {
-  return (await merged(key, false)) as DocData<K>
+  return (await merged(key, false, null)) as DocData<K>
 }

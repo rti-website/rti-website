@@ -3,6 +3,7 @@ import { CERT_TRIM, HOME_HERO_SHIFT } from '@/lib/layout'
 import { Eyebrow, Lead, Title } from '@/components/ui/Bits'
 import { LogoMarquee } from '@/components/ui/LogoMarquee'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Certifications & Standards — Figma 6044:19732 (desktop, 1920x449) and
@@ -39,14 +40,14 @@ export async function Certifications() {
         w={829}
         className="flex flex-col items-center gap-[16px] lg:gap-[6px]"
       >
-        <Eyebrow>{CERT_COPY.eyebrow}</Eyebrow>
-        <Title className="text-center">{CERT_COPY.title}</Title>
+        <Eyebrow>{inline(CERT_COPY.eyebrow)}</Eyebrow>
+        <Title className="text-center">{inline(CERT_COPY.title)}</Title>
       </CenterBox>
 
       {/* The frame's 830, balanced: always two even lines (see the same note
           in CertificationsBand). Board only: the phone frame has no lead. */}
       <CenterBox y={372 - CERT_TRIM} w={830} className="max-lg:hidden">
-        <Lead className="text-center lg:text-balance">{CERT_COPY.body}</Lead>
+        <Lead className="text-center lg:text-balance">{inline(CERT_COPY.body)}</Lead>
       </CenterBox>
 
       {/*

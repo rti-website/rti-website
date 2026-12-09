@@ -7,6 +7,7 @@ import type { SERVICES_ENQUIRY } from '@/data/services'
 import { HOME_SERVICES_DELTA_VAR } from '@/lib/layout'
 import { ServicePhotoCard } from '@/components/ui/ServicePhotoCard'
 import { ConnectForm } from '@/components/client/ConnectForm'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Vertical tabs beside a card grid — Figma 6533:1967, 1282 x 936.
@@ -199,9 +200,9 @@ export function ServiceTabs({ tabs: SERVICE_TABS, cards: SERVICE_CARDS, enquiry,
                 <Image src={on ? tab.iconOn : tab.iconOff} alt="" width={22} height={22} className="size-[22px]" />
               </span>
               <span className="flex min-w-px flex-col gap-[3px]">
-                <span className="whitespace-nowrap font-sans text-[14px] font-medium leading-normal lg:text-[17px]">{tab.label}</span>
+                <span className="whitespace-nowrap font-sans text-[14px] font-medium leading-normal lg:text-[17px]">{plain(tab.label)}</span>
                 {/* The mobile frame draws the chip label alone. */}
-                <span className={`hidden whitespace-nowrap font-roboto text-[13px] leading-normal lg:block ${on ? 'text-white/75' : 'text-muted'}`}>{tab.sub}</span>
+                <span className={`hidden whitespace-nowrap font-roboto text-[13px] leading-normal lg:block ${on ? 'text-white/75' : 'text-muted'}`}>{plain(tab.sub)}</span>
               </span>
             </button>
           )
@@ -245,11 +246,11 @@ function EnquiryCard({ id, enquiry: SERVICES_ENQUIRY }: { id: string; enquiry: E
   return (
     <div className="flex size-full flex-col justify-center gap-[15px] overflow-hidden rounded-[16px] bg-brand-soft p-[24px] lg:px-[36px] lg:py-[30px]">
       <div className="flex flex-col gap-[6px]">
-        <p className="font-roboto text-[10px] font-bold leading-normal tracking-[0.7px] text-brand">{SERVICES_ENQUIRY.sub}</p>
-        <p className="font-sans text-[16px] font-semibold leading-normal text-heading">{SERVICES_ENQUIRY.heading}</p>
-        <p className="font-roboto text-[14px] leading-[19.7px] text-muted">{SERVICES_ENQUIRY.body}</p>
+        <p className="font-roboto text-[10px] font-bold leading-normal tracking-[0.7px] text-brand">{inline(SERVICES_ENQUIRY.sub)}</p>
+        <p className="font-sans text-[16px] font-semibold leading-normal text-heading">{inline(SERVICES_ENQUIRY.heading)}</p>
+        <p className="font-roboto text-[14px] leading-[19.7px] text-muted">{inline(SERVICES_ENQUIRY.body)}</p>
       </div>
-      <ConnectForm tone="light" stacked id={id} placeholder={SERVICES_ENQUIRY.placeholder} cta={SERVICES_ENQUIRY.cta} />
+      <ConnectForm tone="light" stacked id={id} placeholder={plain(SERVICES_ENQUIRY.placeholder)} cta={SERVICES_ENQUIRY.cta} />
     </div>
   )
 }

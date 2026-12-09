@@ -14,6 +14,8 @@ import { CountyPage } from '@/components/sections/locations/CountyPage'
 import { CATCH_ALL_LOCATION_PAGES, catchAllLocationPage, countyDocKey } from '@/data/county-pages'
 import { LocalServicePage } from '@/components/sections/locations/LocalServicePage'
 import { DOC_PAGES, docLocalPage, localDocKey, type LocalPage } from '@/data/local-pages'
+import { setPagePath } from '@/lib/page-scope'
+import { path } from '@/lib/urls'
 
 /**
  * Catch-all route driven by the content manifest.
@@ -113,6 +115,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function CatchAllPage({ params }: Props) {
   const { slug } = await params
+  setPagePath(path('/' + slug.join('/')))
   const area = catchAllLocationPage('/' + slug.join('/'))
   if (area) return <CountyPage page={await content(countyDocKey(area))} />
   const doc = docLocalPage('/' + slug.join('/'))

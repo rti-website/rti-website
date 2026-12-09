@@ -5,6 +5,7 @@ import { Btn, Eyebrow, Lead, Title } from '@/components/ui/Bits'
 import { VideoPlay } from '@/components/client/VideoPlay'
 import { content } from '@/lib/page-content'
 import { QUOTE_HREF } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * How It Works — Figma 6040:18591 in BVtf2AOuUOcYbiMIlcKmbC (desktop,
@@ -66,10 +67,10 @@ export async function HowItWorks() {
       label="6040:18591"
       className="flex flex-col items-center gap-[28px] bg-white px-[20px] py-[48px] lg:block lg:p-0"
     >
-      <CenterBox y={0} w={400} offset={-0.47} className="flex justify-center"><Eyebrow>{C.eyebrow}</Eyebrow></CenterBox>
-      <CenterBox y={52} w={500}><Title className="text-center">{C.title}</Title></CenterBox>
+      <CenterBox y={0} w={400} offset={-0.47} className="flex justify-center"><Eyebrow>{inline(C.eyebrow)}</Eyebrow></CenterBox>
+      <CenterBox y={52} w={500}><Title className="text-center">{inline(C.title)}</Title></CenterBox>
       <CenterBox y={126} w={594}>
-        <Lead className="text-center">{C.lead}</Lead>
+        <Lead className="text-center">{inline(C.lead)}</Lead>
       </CenterBox>
 
       {/* 7184:3248 — the video card. */}
@@ -95,7 +96,7 @@ export async function HowItWorks() {
 
           {/* 7184:3254 — top 176, 20 under the logo. */}
           <p className="mt-[14px] text-balance text-center font-sans text-[15px] font-semibold leading-[21px] text-[#132119] lg:mt-[20px] lg:flex lg:h-[45px] lg:w-[770px] lg:items-center lg:justify-center lg:text-[23px] lg:leading-[27.7px]">
-            {C.tagline}
+            {inline(C.tagline)}
           </p>
 
           {/* 7184:3375 + 7184:3255 — the button at 234.95 (14 under the
@@ -103,7 +104,7 @@ export async function HowItWorks() {
           <div className="mt-[12px] lg:mt-[14px]">
             <VideoPlay
               src={C.video}
-              title={C.videoTitle}
+              title={plain(C.videoTitle)}
               label={C.watch}
               iconClass="size-[76px] lg:size-[116px] lg:m-[10px]"
               labelClass="mt-[6px] font-sans text-[17px] font-medium leading-[22px] text-brand lg:-mt-[6px] lg:flex lg:h-[33px] lg:items-center lg:text-[23px] lg:leading-[27.7px]"
@@ -115,7 +116,7 @@ export async function HowItWorks() {
             {BADGES.map((b) => (
               <li key={b.src} className="grid size-[72px] shrink-0 place-items-center rounded-[8px] border-[1.6px] border-[#ccc] bg-white lg:size-[115.098px] lg:rounded-[12.648px] lg:border-[2.53px]">
                 <span className="relative" style={{ width: pct(b.w, TILE), height: pct(b.h, TILE) }}>
-                  <Image src={b.src} alt={b.alt} fill sizes="86px" className="object-contain" />
+                  <Image src={b.src} alt={plain(b.alt)} fill sizes="86px" className="object-contain" />
                 </span>
               </li>
             ))}
@@ -125,7 +126,7 @@ export async function HowItWorks() {
 
       {/* 6062:21431 — 60 under the card. */}
       <CenterBox y={890} w={700} className="flex flex-col lg:flex-row lg:items-center lg:justify-center">
-        <Btn href={QUOTE_HREF} variant="colored" className="w-full justify-center lg:w-auto">{C.button}</Btn>
+        <Btn href={QUOTE_HREF} variant="colored" className="w-full justify-center lg:w-auto">{plain(C.button)}</Btn>
       </CenterBox>
     </Section>
   )

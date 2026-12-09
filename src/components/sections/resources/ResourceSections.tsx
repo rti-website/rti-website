@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Section } from '@/components/design/Frame'
 import { type Guide } from '@/data/resources'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * The three bands of /resources/ — Figma 6375:905, 6375:906 and 6375:907, and
@@ -45,11 +46,11 @@ function Header({ eyebrow, heading, lead }: { eyebrow?: string; heading: string;
     <div className="flex w-full flex-col items-center gap-[24px] lg:w-[780px] lg:gap-[10px]">
       {eyebrow && (
         <span className="flex h-[34px] shrink-0 items-center rounded-full bg-[#e8f5ec] px-[20px] font-roboto text-[11px] font-bold tracking-[0.89px] text-[#1b7a3d]">
-          {eyebrow}
+          {inline(eyebrow)}
         </span>
       )}
-      <h2 className="text-center font-sans text-[40px] font-semibold text-black max-lg:w-full max-lg:text-[28px] max-lg:leading-[34px]">{heading}</h2>
-      <p className="text-center font-roboto text-[17px] text-[#7e7e7e] max-lg:w-full max-lg:text-[15px] max-lg:leading-[22px]">{lead}</p>
+      <h2 className="text-center font-sans text-[40px] font-semibold text-black max-lg:w-full max-lg:text-[28px] max-lg:leading-[34px]">{inline(heading)}</h2>
+      <p className="text-center font-roboto text-[17px] text-[#7e7e7e] max-lg:w-full max-lg:text-[15px] max-lg:leading-[22px]">{inline(lead)}</p>
     </div>
   )
 }
@@ -86,13 +87,13 @@ export async function ResourceSearch({ top, height }: { top: number; height: num
       <div className="flex w-full flex-col gap-[24px] lg:h-[56px] lg:w-[680px] lg:flex-row lg:items-stretch lg:justify-between lg:gap-0 lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-[#e2e2e2] lg:bg-white lg:pl-[20px]">
         <span className="flex items-center gap-[12px] max-lg:h-[50px] max-lg:rounded-[8px] max-lg:border max-lg:border-[#e2e2e2] max-lg:bg-white max-lg:px-[16px]">
           <svg viewBox="0 0 20 20" className="size-[20px] shrink-0 fill-[#7e7e7e]" aria-hidden="true"><path d={SEARCH_MARK} /></svg>
-          <span className="font-poppins text-[15px] text-[#7e7e7e]">{SEARCH.placeholder}</span>
+          <span className="font-poppins text-[15px] text-[#7e7e7e]">{inline(SEARCH.placeholder)}</span>
         </span>
         <Link
           href={SEARCH.searchHref}
           className="flex h-[48.05px] items-center rounded-[8px] bg-brand px-[28.029px] font-roboto text-[15.016px] font-medium tracking-[-0.0801px] text-white transition-colors hover:bg-[#04737a] max-lg:w-full max-lg:justify-center lg:h-auto lg:rounded-none lg:px-[32px]"
         >
-          {SEARCH.button}
+          {plain(SEARCH.button)}
         </Link>
       </div>
 
@@ -108,7 +109,7 @@ export async function ResourceSearch({ top, height }: { top: number; height: num
             href={c.href}
             className="btn-pop flex h-[38px] shrink-0 items-center rounded-full bg-[#eaf4f5] px-[18px] font-sans text-[13.5px] font-medium text-brand"
           >
-            {c.label}
+            {plain(c.label)}
           </Link>
         ))}
       </div>
@@ -146,13 +147,13 @@ export async function ResourceGuides({ top, height }: { top: number; height: num
                       <path d={GUIDE_MARKS[c.glyph]} />
                     </svg>
                   </span>
-                  <span className="font-roboto text-[11px] font-bold uppercase tracking-[0.7px] text-brand">{c.category}</span>
+                  <span className="font-roboto text-[11px] font-bold uppercase tracking-[0.7px] text-brand">{plain(c.category)}</span>
                 </span>
-                <span className="w-[553px] font-sans text-[21px] font-medium leading-[1.3] text-[#132119] max-lg:w-full">{c.title}</span>
-                <span className="w-[553px] font-roboto text-[15px] leading-[1.6] text-[#7e7e7e] max-lg:w-full">{c.body}</span>
+                <span className="w-[553px] font-sans text-[21px] font-medium leading-[1.3] text-[#132119] max-lg:w-full">{plain(c.title)}</span>
+                <span className="w-[553px] font-roboto text-[15px] leading-[1.6] text-[#7e7e7e] max-lg:w-full">{plain(c.body)}</span>
                 <span className="flex h-[20px] w-[553px] items-center justify-between max-lg:w-full">
-                  <span className="font-roboto text-[13px] text-[#a6a6a6]">{RESOURCE_CARD_TEXT.guideTag}</span>
-                  <span className="font-roboto text-[14px] font-medium text-brand">{RESOURCE_CARD_TEXT.readGuide} &nbsp;&rarr;</span>
+                  <span className="font-roboto text-[13px] text-[#a6a6a6]">{plain(RESOURCE_CARD_TEXT.guideTag)}</span>
+                  <span className="font-roboto text-[14px] font-medium text-brand">{plain(RESOURCE_CARD_TEXT.readGuide)} &nbsp;&rarr;</span>
                 </span>
               </Link>
             ))}
@@ -191,14 +192,14 @@ export async function ResourceArticles({ top, height }: { top: number; height: n
           >
             <span className="flex min-w-px flex-1 flex-col items-start gap-[6px]">
               <span className="flex items-center gap-[10px] whitespace-nowrap">
-                <span className="font-roboto text-[11px] font-bold uppercase tracking-[0.6px] text-brand">{a.category}</span>
+                <span className="font-roboto text-[11px] font-bold uppercase tracking-[0.6px] text-brand">{plain(a.category)}</span>
                 <span className="font-roboto text-[11px] text-[#b3b3b3]">&bull;</span>
-                <span className="font-roboto text-[12px] text-[#808080]">{a.date}</span>
+                <span className="font-roboto text-[12px] text-[#808080]">{plain(a.date)}</span>
               </span>
-              <span className="w-full font-sans text-[18px] font-medium text-[#132119]">{a.title}</span>
-              <span className="w-full font-roboto text-[14px] text-[#7e7e7e]">{a.body}</span>
+              <span className="w-full font-sans text-[18px] font-medium text-[#132119]">{plain(a.title)}</span>
+              <span className="w-full font-roboto text-[14px] text-[#7e7e7e]">{plain(a.body)}</span>
             </span>
-            <span className="shrink-0 whitespace-nowrap font-roboto text-[14px] font-medium text-brand">{RESOURCE_CARD_TEXT.readArticle} &rarr;</span>
+            <span className="shrink-0 whitespace-nowrap font-roboto text-[14px] font-medium text-brand">{plain(RESOURCE_CARD_TEXT.readArticle)} &rarr;</span>
           </Link>
         ))}
       </div>

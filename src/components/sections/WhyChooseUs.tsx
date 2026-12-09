@@ -4,6 +4,7 @@ import { Box, Section } from '@/components/design/Frame'
 import { Btn } from '@/components/ui/Bits'
 import { QUOTE_HREF, href } from '@/lib/urls'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Why Choose Recycle Technologies — Figma 6065:21652. 1280x532 at x320, r40.
@@ -71,7 +72,7 @@ export async function WhyChooseUs() {
 
       <Box x={56} y={37} w={501}>
         <h2 className="font-sans text-[26px] font-semibold leading-[32px] text-white max-lg:text-center lg:text-[40px] lg:leading-[44.7px]">
-          {HOME_WHY_CHOOSE.heading.l1}<br />{HOME_WHY_CHOOSE.heading.l2}
+          {inline(HOME_WHY_CHOOSE.heading.l1)}<br />{inline(HOME_WHY_CHOOSE.heading.l2)}
         </h2>
       </Box>
 
@@ -89,7 +90,7 @@ export async function WhyChooseUs() {
           <p key={i} className={i === 0
             ? 'font-roboto text-[15px] leading-[22px] text-white/80 lg:text-[17.018px] lg:leading-[27.654px]'
             : 'pt-[22px] font-roboto text-[15px] leading-[22px] text-white/80 lg:pt-[27.654px] lg:text-[17.018px] lg:leading-[27.654px]'}>
-            {para}
+            {inline(para)}
           </p>
         ))}
       </Box>
@@ -100,10 +101,10 @@ export async function WhyChooseUs() {
           resolving its absolute position against the Section exactly as before. */}
       <div className="flex w-full flex-col gap-[12px] lg:contents">
         <Box x={56} y={423}>
-          <Btn href={QUOTE_HREF} variant="whiteFill" className="w-full justify-center lg:w-[210px]">{HOME_WHY_CHOOSE.estimateButton}</Btn>
+          <Btn href={QUOTE_HREF} variant="whiteFill" className="w-full justify-center lg:w-[210px]">{plain(HOME_WHY_CHOOSE.estimateButton)}</Btn>
         </Box>
         <Box x={272} y={424}>
-          <Btn href={href('/about-us-commercial-recycling-solutions/')} variant="white" className="w-full lg:w-auto">{HOME_WHY_CHOOSE.aboutButton}</Btn>
+          <Btn href={href('/about-us-commercial-recycling-solutions/')} variant="white" className="w-full lg:w-auto">{plain(HOME_WHY_CHOOSE.aboutButton)}</Btn>
         </Box>
       </div>
 
@@ -133,8 +134,8 @@ export async function WhyChooseUs() {
                 the old "5,000+ Tons" at 30px did not fit across it. min-h rather than
                 h on the card so a figure that does wrap stays centred instead
                 of spilling. */}
-            <p className="font-sans text-[23.37px] font-bold leading-[35.055px] tracking-[-0.4674px] text-white lg:text-[30px] lg:leading-[45px] lg:tracking-[-0.6px]">{s.v}</p>
-            <p className="text-center font-roboto text-[11.685px] leading-[14.606px] text-white">{s.l}</p>
+            <p className="font-sans text-[23.37px] font-bold leading-[35.055px] tracking-[-0.4674px] text-white lg:text-[30px] lg:leading-[45px] lg:tracking-[-0.6px]">{inline(s.v)}</p>
+            <p className="text-center font-roboto text-[11.685px] leading-[14.606px] text-white">{inline(s.l)}</p>
           </div>
         ))}
       </Box>

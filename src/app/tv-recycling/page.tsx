@@ -2,6 +2,7 @@ import { ServiceDetailPage } from '@/components/sections/service/ServiceDetailPa
 import { pageMetadata } from '@/lib/page-meta'
 import { content } from '@/lib/page-content'
 import { CONTENT } from '@/data/tv-recycling'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Television Recycling — Figma 6142:2048 "Service Details".
@@ -19,6 +20,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function Page() {
+  setPagePath('/tv-recycling/')
   // The copy with the admin's edits (Admin -> Pages); metadata above stays on the static import.
   const { CONTENT: copy } = await content('tv-recycling')
   return <ServiceDetailPage content={copy} layout={{ intro: 834, process: 1016, accept: 759 }} />

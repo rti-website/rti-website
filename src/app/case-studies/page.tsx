@@ -9,6 +9,7 @@ import { CaseStudyGrid } from '@/components/sections/case-studies/CaseStudyGrid'
 import { SEO } from '@/data/case-studies'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Case Studies — a 1:1 build of Figma frame 6382:6595.
@@ -56,6 +57,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function CaseStudiesPage() {
+  setPagePath('/case-studies/')
   const { CTA, HERO } = await content('case-studies')
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>

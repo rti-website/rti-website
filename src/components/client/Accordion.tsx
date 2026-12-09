@@ -3,6 +3,7 @@
 import { Fragment, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { outboundRel } from '@/lib/urls'
+import { plain } from '@/components/ui/Inline'
 
 /**
  * A question, with an answer when one has been written. Pages that still have
@@ -71,7 +72,7 @@ export function Accordion({ items, gap = 14, variant = 'plain', idPrefix = 'faq'
               <span className={`flex-1 font-sans text-[16px] leading-[normal] text-black lg:flex-initial ${ring
                 ? 'lg:pr-[20px] lg:leading-[24px]'
                 : 'font-normal lg:font-medium lg:leading-[28px] lg:text-ink'}`}>
-                {q}
+                {plain(q)}
               </span>
               {ring ? (
                 /* 22.086 square, 1.004px #d6e6de ring, the + in DM Sans at
@@ -136,8 +137,8 @@ function withLinks(text: string): ReactNode {
     const [, label, href] = m
     const cls = 'font-medium text-brand underline underline-offset-2 hover:text-heading'
     parts.push(href!.startsWith('/')
-      ? <Link key={m.index} href={href!} className={cls}>{label}</Link>
-      : <a key={m.index} href={href!} rel={outboundRel(href!)} className={cls}>{label}</a>)
+      ? <Link key={m.index} href={href!} className={cls}>{plain(label)}</Link>
+      : <a key={m.index} href={href!} rel={outboundRel(href!)} className={cls}>{plain(label)}</a>)
     last = m.index + m[0].length
   }
   if (!parts.length) return text

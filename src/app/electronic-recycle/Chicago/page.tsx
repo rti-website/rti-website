@@ -4,6 +4,7 @@ import { LandingServicePage } from '@/components/sections/locations/LandingServi
 import { landingDocKey } from '@/data/landing-pages'
 import type { LandingPage } from '@/data/local-pages/types'
 import { LANDING_CHICAGO_ELECTRONIC_RECYCLE as PAGE } from '@/data/landing-pages/chicago-electronic-recycle'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * electronic-recycle/Chicago: "Electronics Recycling in Chicago, Illinois", a landing page for Google Ads only (Asim, 30 Sep 2026).
@@ -19,5 +20,6 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function Page() {
+  setPagePath('/electronic-recycle/Chicago/')
   return <LandingServicePage page={(await content(landingDocKey(PAGE))) as LandingPage} />
 }

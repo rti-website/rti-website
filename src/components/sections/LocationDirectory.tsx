@@ -4,6 +4,7 @@ import { href } from '@/lib/urls'
 import { DIRECTORY_COLS, DIRECTORY_H, DIRECTORY_ROW_GAP, DIRECTORY_ROW_H } from '@/lib/layout'
 import type { DirectoryCopyGroup } from '@/data/county-pages/directory'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * The location directory in the footer (29 Sep 2026) — Asim: "add the
@@ -30,7 +31,7 @@ export async function LocationDirectory({ y }: { y: number }) {
     <Box x={0} y={y} w={1920} h={DIRECTORY_H} className="w-full border-t border-line pt-[28px] lg:pt-0">
       <nav aria-labelledby="location-directory-title" className="lg:absolute lg:left-[319px] lg:top-[40px] lg:w-[1282px]">
         <h2 id="location-directory-title" className="font-sans text-[18px] font-semibold leading-[24px] text-ink lg:text-[20px] lg:leading-[26px]">
-          {d.title}
+          {inline(d.title)}
         </h2>
         <div
           className="mt-[20px] grid grid-cols-2 gap-x-[20px] gap-y-[24px] lg:mt-[24px] lg:grid-cols-[repeat(var(--cols),minmax(0,1fr))] lg:auto-rows-[var(--row-h)] lg:gap-x-[24px] lg:gap-y-[var(--row-gap)]"
@@ -54,17 +55,17 @@ function Column({ g, seeAllLabel }: { g: DirectoryCopyGroup; seeAllLabel: string
   return (
     <div className="min-w-0">
       <h3 className="font-sans text-[15px] font-medium leading-[20px] tracking-[0.48px] text-black lg:text-[16px] lg:leading-[21px]">
-        {g.url ? <Link href={href(g.url)} className="hover:text-brand">{g.heading}</Link> : g.heading}
+        {g.url ? <Link href={href(g.url)} className="hover:text-brand">{plain(g.heading)}</Link> : g.heading}
       </h3>
       <Link href={seeAll(g)} className="mt-[4px] inline-block font-roboto text-[13px] font-medium leading-[18px] text-brand hover:underline">
-        {seeAllLabel}
+        {plain(seeAllLabel)}
       </Link>
       {g.links.length > 0 && (
         <ul className="mt-[8px] flex flex-col gap-[2px] lg:mt-[12px] lg:gap-[5px]">
           {g.links.map((x) => (
             <li key={x.url}>
               <Link href={href(x.url)} className="block py-[4px] font-roboto text-[13.5px] leading-[20px] text-muted hover:text-brand lg:py-0 lg:font-poppins">
-                {x.label}
+                {plain(x.label)}
               </Link>
             </li>
           ))}

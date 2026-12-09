@@ -11,6 +11,7 @@ import { WhyTrust } from '@/components/sections/why/WhyTrust'
 import { SEO } from '@/data/why-choose-us'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Why Choose Us — a 1:1 build of Figma frame 6374:4567.
@@ -61,6 +62,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function WhyChooseUsPage() {
+  setPagePath('/why-choose-us/')
   const { CTA, HERO } = await content('why-choose-us')
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>

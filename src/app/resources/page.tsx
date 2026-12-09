@@ -9,6 +9,7 @@ import { ResourceArticles, ResourceGuides, ResourceSearch } from '@/components/s
 import { SEO } from '@/data/resources'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Resources — a 1:1 build of Figma frame 6374:3828, and of 6638:2227
@@ -74,6 +75,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function ResourcesPage() {
+  setPagePath('/resources/')
   const { HERO } = await content('resources')
   const { HOME_CTA } = await content('home')
   return (

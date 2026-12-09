@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { outboundRel } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 export type RailStory = { id: string; img: string; title: string; href: string; pdf: string }
 
@@ -77,13 +78,13 @@ function Side({ story, onPick, className }: { story: RailStory; onPick: () => vo
     <button
       type="button"
       onClick={onPick}
-      aria-label={`Show case study: ${story.title}`}
+      aria-label={plain(`Show case study: ${story.title}`)}
       className={`absolute top-[129px] flex w-[230px] flex-col overflow-hidden rounded-[16px] border border-[#e6e6e6] bg-white text-left opacity-45 transition-opacity hover:opacity-70 lg:static lg:w-[520px] lg:shrink-0 lg:border-[#bfbfbf] ${className}`}
     >
       <span className="relative block h-[130px] w-full lg:h-[250px]">
         <Image src={story.img} alt="" fill sizes="(min-width: 1024px) 520px, 230px" className="object-cover" />
       </span>
-      <span className="block w-full p-[16px] font-sans text-[14px] font-semibold leading-[1.28] text-[#132119] lg:px-[24px] lg:py-[22px] lg:text-[18px]">{story.title}</span>
+      <span className="block w-full p-[16px] font-sans text-[14px] font-semibold leading-[1.28] text-[#132119] lg:px-[24px] lg:py-[22px] lg:text-[18px]">{plain(story.title)}</span>
     </button>
   )
 }
@@ -96,7 +97,7 @@ function Active({ story }: { story: RailStory }) {
         <Image src={story.img} alt="" fill sizes="(min-width: 1024px) 780px, 300px" className="object-cover" />
       </div>
       <div className="flex w-full flex-col gap-[16px] p-[20px] lg:px-[32px] lg:py-[28px]">
-        <h3 className="font-sans text-[17px] font-semibold leading-[1.28] text-[#132119] lg:text-[26px]">{story.title}</h3>
+        <h3 className="font-sans text-[17px] font-semibold leading-[1.28] text-[#132119] lg:text-[26px]">{inline(story.title)}</h3>
         <div className="flex w-full flex-col gap-[12px] lg:flex-row">
           <Link href={story.href} className={`${btn} bg-brand text-white hover:bg-[#04717a] max-lg:flex-row-reverse`}>
             View case study

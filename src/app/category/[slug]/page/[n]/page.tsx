@@ -3,6 +3,7 @@ import { CategoryArchive } from '@/components/blocks/CategoryArchive'
 import { pageMetadata } from '@/lib/page-meta'
 import { dbCategories, dbPostsInCategory, liveDbCategories } from '@/lib/posts-db'
 import { categoryPagePath, pageCount, pageNumberParam } from '@/lib/blog-index'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * /category/<slug>/page/2/ and beyond.
@@ -57,6 +58,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function CategoryArchivePage({ params }: Props) {
   const { slug, n } = await params
+  setPagePath(`/category/${slug}/page/${n}/`)
   const page = pageNumberParam(n)
   if (page === null) notFound()
   return <CategoryArchive slug={slug} page={page} />

@@ -2,6 +2,7 @@ import { ServiceDetailPage } from '@/components/sections/service/ServiceDetailPa
 import { pageMetadata } from '@/lib/page-meta'
 import { content } from '@/lib/page-content'
 import { CONTENT } from '@/data/industries/financial-services-banking'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Financial Services & Banking — Figma 6246:1390, the industry detail frame.
@@ -19,6 +20,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function Page() {
+  setPagePath('/industries/financial-services-banking/')
   // The copy with the admin's edits (Admin -> Pages); metadata above stays on the static import.
   const { CONTENT: copy } = await content('industries/financial-services-banking')
   return <ServiceDetailPage content={copy} layout={{ intro: 704, accept: 743 }} />

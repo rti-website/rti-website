@@ -4,6 +4,7 @@ import { PostCard, type CardPost } from '@/components/ui/PostCard'
 import { CategoryChips, type Chip } from '@/components/ui/CategoryChips'
 import { Pager } from '@/components/ui/Pager'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Latest articles — Figma 6384:1225. pt 90, pb 100, 44px between the heading
@@ -77,11 +78,11 @@ export async function BlogArticles({
     <Section top={top} height={height} label="6384:1225"
       className="flex flex-col items-start gap-[12px] bg-white px-[20px] py-[40px] lg:items-center lg:gap-[44px] lg:px-0 lg:pb-[100px] lg:pt-[90px]">
       <div className="flex w-full flex-col items-center gap-[12px] text-center lg:w-[780px] lg:items-center lg:gap-[10px] lg:text-center">
-        <Eyebrow>{INTRO.eyebrow}</Eyebrow>
+        <Eyebrow>{inline(INTRO.eyebrow)}</Eyebrow>
         <h2 className="font-sans text-[26px] font-semibold leading-[1.3] text-black lg:text-[40px]">
-          {heading ?? INTRO.heading}
+          {inline(heading ?? INTRO.heading)}
         </h2>
-        <p className="font-roboto text-[14px] leading-[1.175] text-muted lg:text-[17px]">{INTRO.lead}</p>
+        <p className="font-roboto text-[14px] leading-[1.175] text-muted lg:text-[17px]">{inline(INTRO.lead)}</p>
       </div>
 
       <CategoryChips chips={chips} />

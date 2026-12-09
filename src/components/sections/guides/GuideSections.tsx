@@ -4,6 +4,7 @@ import { DownloadTile, MARKS } from '@/components/sections/downloads/DownloadGri
 import { GUIDE_MARKS } from '@/components/sections/resources/ResourceSections'
 import { type GuideRow } from '@/data/guides'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * The two bands of /itad-recycling-guides/ — Figma 6386:1349 and 6386:1350,
@@ -44,10 +45,10 @@ function BandHeader({ eyebrow, heading, lead }: { eyebrow: string; heading: stri
   return (
     <div className="flex w-full flex-col items-center gap-[24px] lg:w-[780px] lg:items-center lg:gap-[10px]">
       <span className="flex h-[34px] shrink-0 items-center rounded-full bg-[#e8f5ec] px-[20px] font-roboto text-[11px] font-bold tracking-[0.89px] text-[#1b7a3d] max-lg:h-[29px] max-lg:px-[16px]">
-        {eyebrow}
+        {inline(eyebrow)}
       </span>
-      <h2 className="text-center font-sans text-[40px] font-semibold leading-[52px] text-black max-lg:w-full max-lg:text-[26px] max-lg:leading-[32px]">{heading}</h2>
-      <p className="text-center font-roboto text-[17px] leading-[20px] text-[#7e7e7e] max-lg:w-full max-lg:text-[16px] max-lg:leading-[24px]">{lead}</p>
+      <h2 className="text-center font-sans text-[40px] font-semibold leading-[52px] text-black max-lg:w-full max-lg:text-[26px] max-lg:leading-[32px]">{inline(heading)}</h2>
+      <p className="text-center font-roboto text-[17px] leading-[20px] text-[#7e7e7e] max-lg:w-full max-lg:text-[16px] max-lg:leading-[24px]">{inline(lead)}</p>
     </div>
   )
 }
@@ -98,12 +99,12 @@ export async function GuideList({ top, height }: { top: number; height: number }
                 row's grid themselves below lg. Every flex property here is
                 `lg:` so there is no display utility to out-specify. */}
             <span className="max-lg:contents lg:flex lg:min-w-px lg:flex-1 lg:flex-col lg:items-start lg:gap-[4px]">
-              <span className="w-full font-sans text-[18px] font-medium leading-[23px] text-[#132119] max-lg:text-[17px] max-lg:leading-[22px]">{g.title}</span>
-              <span className="w-full font-roboto text-[14px] leading-[16px] text-[#7e7e7e] max-lg:col-span-2 max-lg:leading-[21px]">{g.body}</span>
+              <span className="w-full font-sans text-[18px] font-medium leading-[23px] text-[#132119] max-lg:text-[17px] max-lg:leading-[22px]">{plain(g.title)}</span>
+              <span className="w-full font-roboto text-[14px] leading-[16px] text-[#7e7e7e] max-lg:col-span-2 max-lg:leading-[21px]">{plain(g.body)}</span>
             </span>
 
             <span className="shrink-0 whitespace-nowrap font-roboto text-[14px] font-medium text-brand max-lg:col-span-2 max-lg:text-[13px] max-lg:font-bold">
-              {GUIDE_ROW_TEXT.cta} &rarr;
+              {plain(GUIDE_ROW_TEXT.cta)} &rarr;
             </span>
           </Link>
         ))}

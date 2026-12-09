@@ -1,6 +1,7 @@
 import { Section } from '@/components/design/Frame'
 import { Eyebrow } from '@/components/ui/Bits'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Accountability practices — Figma 6380:1098. py 100, gap 50: heading block on
@@ -31,9 +32,9 @@ export async function CertAccountability({ top, height }: { top: number; height:
     <Section top={top} height={height} label="6380:1098"
       className="flex flex-col items-center gap-[24px] bg-[#fafafa] px-[20px] py-[40px] lg:gap-[50px] lg:bg-[#fcfcfc] lg:px-0 lg:py-[100px]">
       <div className="flex w-full flex-col items-center gap-[10px] text-center lg:w-[780px]">
-        <Eyebrow>{ACCOUNTABILITY.eyebrow}</Eyebrow>
-        <h2 className="font-sans text-[26px] font-semibold leading-normal text-black lg:text-[40px] lg:leading-[1.3]">{ACCOUNTABILITY.heading}</h2>
-        <p className="font-roboto text-[15px] leading-normal text-muted lg:text-[17px] lg:leading-[1.175]">{ACCOUNTABILITY.lead}</p>
+        <Eyebrow>{inline(ACCOUNTABILITY.eyebrow)}</Eyebrow>
+        <h2 className="font-sans text-[26px] font-semibold leading-normal text-black lg:text-[40px] lg:leading-[1.3]">{inline(ACCOUNTABILITY.heading)}</h2>
+        <p className="font-roboto text-[15px] leading-normal text-muted lg:text-[17px] lg:leading-[1.175]">{inline(ACCOUNTABILITY.lead)}</p>
       </div>
 
       <div className="flex w-full flex-col items-start gap-[24px] lg:w-[1282px] lg:flex-row">
@@ -44,12 +45,12 @@ export async function CertAccountability({ top, height }: { top: number; height:
                 {(MARKS[c.glyph] ?? []).map((d) => <path key={d} d={d} />)}
               </svg>
             </span>
-            <h3 className="w-full font-sans text-[19px] font-medium leading-normal text-heading lg:w-[557px] lg:text-[22px] lg:leading-[1.3]">{c.title}</h3>
+            <h3 className="w-full font-sans text-[19px] font-medium leading-normal text-heading lg:w-[557px] lg:text-[22px] lg:leading-[1.3]">{inline(c.title)}</h3>
             <ul className="flex w-full flex-col gap-[12px] lg:w-[557px] lg:gap-[10px]">
               {c.points.map((t) => (
                 <li key={t} className="flex items-start gap-[10px]">
                   <span className="grad-card__dot mt-[7px] size-[6px] shrink-0 rounded-full bg-brand transition-colors" aria-hidden="true" />
-                  <span className="min-w-px flex-1 font-roboto text-[14px] leading-[1.5] text-muted lg:w-[535px] lg:flex-none lg:text-[15px]">{t}</span>
+                  <span className="min-w-px flex-1 font-roboto text-[14px] leading-[1.5] text-muted lg:w-[535px] lg:flex-none lg:text-[15px]">{inline(t)}</span>
                 </li>
               ))}
             </ul>

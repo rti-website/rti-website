@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { ServiceCard } from '@/data/services'
 import { outboundRel } from '@/lib/urls'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * One homepage service card — Figma component 6542:12459 and its instances
@@ -111,20 +112,20 @@ export function ServicePhotoCard({ card, scale = 1, reveal = false, more = 'Lear
         </span>
       )}
       <span className="block px-[20px] py-[16px] text-center font-sans text-[18px] font-semibold leading-[1.22] text-heading lg:absolute lg:inset-x-[20px] lg:top-[20px] lg:px-0 lg:py-0 lg:text-left">
-        {card.l1}{' '}
+        {inline(card.l1)}{' '}
         <br className="hidden lg:inline" />
-        {card.l2}
+        {inline(card.l2)}
       </span>
       {reveal && (
         <>
           {/* In from the right: parked 248px over (the frame's x267), which
               the card's own clip hides. */}
           <span className="absolute left-[19px] top-[84px] hidden w-[221px] translate-x-[248px] font-roboto text-[14.5px] leading-[1.55] text-[#7e7e7e] transition-transform duration-500 ease-out group-hover:translate-x-0 group-focus-visible:translate-x-0 motion-reduce:transition-none lg:block">
-            {card.homeBlurb ?? card.blurb}
+            {inline(card.homeBlurb ?? card.blurb)}
           </span>
           {/* Up from below: parked at the frame's y408, 79px under y329. */}
           <span aria-hidden="true" className="absolute inset-x-[20px] top-[329px] hidden h-[16px] translate-y-[79px] items-center justify-between transition-transform duration-500 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-reduce:transition-none lg:flex">
-            <span className="font-mono text-[14px] font-medium leading-[15.95px] text-brand">{more}</span>
+            <span className="font-mono text-[14px] font-medium leading-[15.95px] text-brand">{inline(more)}</span>
             <Image src="/images/icons/arrow-teal.svg" alt="" width={20} height={16} className="h-[15.66px] w-[20px]" />
           </span>
         </>

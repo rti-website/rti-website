@@ -5,6 +5,7 @@ import { StoryCarousel } from '@/components/client/StoryCarousel'
 import { QUOTE_HREF, href } from '@/lib/urls'
 import { CASE_STUDIES_START, caseStudies } from '@/data/home'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Client's Stories — Figma 6557:12903 on the homepage. 1920 x 934.
@@ -58,16 +59,16 @@ export async function CaseStudies({ top = 7483 - HOME_BELOW_TESTIMONIALS_SHIFT, 
       className="flex flex-col items-center gap-[20px] bg-white px-[20px] py-[48px] lg:block lg:p-0"
     >
       <CenterBox y={0} w={645} className="flex flex-col items-center gap-[10px] max-lg:gap-[20px]">
-        <Eyebrow>{HOME_CASE_STUDIES.eyebrow}</Eyebrow>
-        <div className="flex h-[64.5px] items-center max-lg:h-auto"><Title className="text-center">{HOME_CASE_STUDIES.title}</Title></div>
+        <Eyebrow>{inline(HOME_CASE_STUDIES.eyebrow)}</Eyebrow>
+        <div className="flex h-[64.5px] items-center max-lg:h-auto"><Title className="text-center">{inline(HOME_CASE_STUDIES.title)}</Title></div>
         <Lead className="text-center">
-          {HOME_CASE_STUDIES.lead[0]}{' '}<br className="max-lg:hidden" />
-          {HOME_CASE_STUDIES.lead[1]}
+          {inline(HOME_CASE_STUDIES.lead[0])}{' '}<br className="max-lg:hidden" />
+          {inline(HOME_CASE_STUDIES.lead[1])}
         </Lead>
         <div className="flex items-center justify-center gap-[12px] max-lg:w-full max-lg:flex-col">
-          <Btn href={href('/case-studies/')} variant="colored" className="max-lg:w-full max-lg:justify-center">{HOME_CASE_STUDIES.allButton}</Btn>
+          <Btn href={href('/case-studies/')} variant="colored" className="max-lg:w-full max-lg:justify-center">{plain(HOME_CASE_STUDIES.allButton)}</Btn>
           {/* Outlined in the brand teal since 1 Oct 2026 (Asim: "add a button outline around it"). */}
-          <Btn href={QUOTE_HREF} variant="coloredWhite" className="border border-brand max-lg:w-full max-lg:justify-center">{HOME_CASE_STUDIES.estimateButton}</Btn>
+          <Btn href={QUOTE_HREF} variant="coloredWhite" className="border border-brand max-lg:w-full max-lg:justify-center">{plain(HOME_CASE_STUDIES.estimateButton)}</Btn>
         </div>
       </CenterBox>
 

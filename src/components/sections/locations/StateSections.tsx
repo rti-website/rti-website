@@ -7,6 +7,7 @@ import type { StatePageLike } from '@/data/facilities'
 import { facilityServicePage } from '@/data/local-pages'
 import { content } from '@/lib/page-content'
 import { href } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * The state pages' redesign — Figma "Location Details - Minnesota New"
@@ -83,23 +84,23 @@ export function StateHero({ f, crumbs, top, height }: { f: StatePageLike; crumbs
               <li key={c.label} className="flex items-center gap-[13px]">
                 {i > 0 && <span aria-hidden="true" className="text-white/50">/</span>}
                 {c.href
-                  ? <Link href={c.href} className="text-white/50 hover:text-white">{c.label}</Link>
-                  : <span aria-current="page" className="text-white">{c.label}</span>}
+                  ? <Link href={c.href} className="text-white/50 hover:text-white">{plain(c.label)}</Link>
+                  : <span aria-current="page" className="text-white">{inline(c.label)}</span>}
               </li>
             ))}
           </ol>
         </nav>
         <h1 className="w-full font-sans text-[32px] font-semibold leading-[1.2] text-white lg:mt-[24px] lg:w-[900px] lg:text-[56px] lg:leading-[68px] lg:tracking-[-2.03px]">
-          {f.hero.h1}
+          {inline(f.hero.h1)}
         </h1>
         <p className="w-full font-roboto text-[15px] leading-[1.5] text-white/90 lg:mt-[16px] lg:w-[900px] lg:text-[20px] lg:font-medium lg:leading-[30.031px] lg:text-white">
-          <span className="lg:hidden">{f.hero.leadShort}</span>
-          <span className="max-lg:hidden">{f.hero.lead}</span>
+          <span className="lg:hidden">{inline(f.hero.leadShort)}</span>
+          <span className="max-lg:hidden">{inline(f.hero.lead)}</span>
         </p>
         {b && (
           <div className="mt-[12px] flex w-full flex-col gap-[12px] lg:mt-[34px] lg:w-auto lg:flex-row lg:gap-[14px]">
-            <Btn href={b.primary.href} variant="whiteFill" className="justify-center border border-white backdrop-blur-[4px] max-lg:w-full">{b.primary.label}</Btn>
-            <Btn href={b.secondary.href} variant="white" className="justify-center border border-white backdrop-blur-[4px] max-lg:w-full">{b.secondary.label}</Btn>
+            <Btn href={b.primary.href} variant="whiteFill" className="justify-center border border-white backdrop-blur-[4px] max-lg:w-full">{plain(b.primary.label)}</Btn>
+            <Btn href={b.secondary.href} variant="white" className="justify-center border border-white backdrop-blur-[4px] max-lg:w-full">{plain(b.secondary.label)}</Btn>
           </div>
         )}
       </Box>
@@ -127,9 +128,9 @@ export async function StateMaterials({ f, top, height }: { f: StatePageLike; top
     <Section top={top} height={height} label={figma(f, '7329:5755', '7329:6144', 'services')}
       className="flex flex-col items-center gap-[24px] bg-white px-[20px] py-[44px] lg:gap-[44px] lg:px-0 lg:py-[90px]">
       <div className="flex w-full flex-col items-center gap-[24px] text-center lg:w-[780px] lg:gap-[10px]">
-        <Eyebrow>{DETAIL_COPY.materials.eyebrow}</Eyebrow>
-        <h2 className="font-sans text-[24px] font-semibold leading-[1.25] text-black lg:text-[36px] lg:leading-normal">{m.heading}</h2>
-        <p className="font-roboto text-[14px] leading-[1.55] text-[#7d7d7d] lg:text-[16px] lg:leading-normal lg:text-[#7e7e7e]">{m.lead}</p>
+        <Eyebrow>{inline(DETAIL_COPY.materials.eyebrow)}</Eyebrow>
+        <h2 className="font-sans text-[24px] font-semibold leading-[1.25] text-black lg:text-[36px] lg:leading-normal">{inline(m.heading)}</h2>
+        <p className="font-roboto text-[14px] leading-[1.55] text-[#7d7d7d] lg:text-[16px] lg:leading-normal lg:text-[#7e7e7e]">{inline(m.lead)}</p>
       </div>
       {/* Four to a row at 304 (Minnesota and Wisconsin: two full rows of eight).
           A hub's nine (14 Oct 2026) centre the ninth on its row; on the phone
@@ -143,7 +144,7 @@ export async function StateMaterials({ f, top, height }: { f: StatePageLike; top
               <span className="grid size-[40px] place-items-center rounded-[12px] bg-brand lg:size-[44px]">
                 <Image src={t.icon} alt="" width={20} height={20} unoptimized className="size-[18px] lg:size-[20px]" />
               </span>
-              <span className="font-sans text-[13px] font-medium leading-[1.3] text-heading lg:text-[14.5px]">{t.label}</span>
+              <span className="font-sans text-[13px] font-medium leading-[1.3] text-heading lg:text-[14.5px]">{inline(t.label)}</span>
             </>
           )
           return (
@@ -177,15 +178,15 @@ export async function StateCounties({ f, top, height }: { f: StatePageLike; top:
     <Section top={top} height={height} label={figma(f, '7329:5809', '7329:6198', 'counties')}
       className="flex flex-col items-center gap-[24px] bg-white px-[20px] py-[44px] lg:gap-[44px] lg:px-0 lg:py-[90px]">
       <div id="counties-we-serve" className="flex w-full scroll-mt-[140px] flex-col items-center gap-[24px] text-center lg:w-[780px] lg:gap-[10px]">
-        <Eyebrow>{DETAIL_COPY.counties.eyebrow}</Eyebrow>
-        <h2 className="font-sans text-[24px] font-semibold leading-[1.25] text-black lg:text-[36px] lg:leading-normal">{DETAIL_COPY.counties.heading}</h2>
-        <p className="font-roboto text-[14px] leading-[1.55] text-[#7e7e7e] lg:w-[674px] lg:text-[16px] lg:leading-normal">{c.lead}</p>
+        <Eyebrow>{inline(DETAIL_COPY.counties.eyebrow)}</Eyebrow>
+        <h2 className="font-sans text-[24px] font-semibold leading-[1.25] text-black lg:text-[36px] lg:leading-normal">{inline(DETAIL_COPY.counties.heading)}</h2>
+        <p className="font-roboto text-[14px] leading-[1.55] text-[#7e7e7e] lg:w-[674px] lg:text-[16px] lg:leading-normal">{inline(c.lead)}</p>
       </div>
       {/* A hub with one or two counties (14 Oct 2026) centres its cards. */}
       <ul className={`grid w-full grid-cols-1 gap-[24px] lg:w-[1276px] lg:gap-[20px] ${c.groups.length < 3 ? 'lg:flex lg:justify-center' : 'lg:grid-cols-3'}`}>
         {c.groups.map((g) => (
           <li key={g.heading} className="flex flex-col gap-[14px] lg:w-[412px] rounded-[12px] border border-[#e0e7ea] bg-white p-[20px] lg:p-[24px]">
-            <h3 className="font-sans text-[16px] font-semibold leading-[1.3] text-navy lg:text-[17px]">{g.heading}</h3>
+            <h3 className="font-sans text-[16px] font-semibold leading-[1.3] text-navy lg:text-[17px]">{inline(g.heading)}</h3>
             <ul className="flex flex-wrap gap-[8px]">
               {g.chips.map((ch) => (
                 <li key={ch.href || ch.label}>
@@ -193,11 +194,11 @@ export async function StateCounties({ f, top, height }: { f: StatePageLike; top:
                       plain chip (South Carolina, 16 Nov 2026). */}
                   {ch.href ? (
                     <Link href={ch.href} className="inline-flex rounded-full bg-[#eaf4f5] px-[12px] py-[6px] font-sans text-[13px] font-medium leading-[1.3] text-brand transition-colors hover:bg-brand hover:text-white">
-                      {ch.label}
+                      {plain(ch.label)}
                     </Link>
                   ) : (
                     <span className="inline-flex rounded-full bg-[#f3f5f6] px-[12px] py-[6px] font-sans text-[13px] font-medium leading-[1.3] text-[#474747]">
-                      {ch.label}
+                      {inline(ch.label)}
                     </span>
                   )}
                 </li>
@@ -226,11 +227,11 @@ export function StateCta({ f, top, height }: { f: StatePageLike; top: number; he
   return (
     <Section top={top} height={height} label={figma(f, '7329:5864', '7329:6279', 'cta')}
       className="flex flex-col items-center justify-center gap-[18px] bg-[linear-gradient(119.6deg,#0b1f3a_7.25%,#1b7a3d_79.71%)] px-[20px] py-[56px] lg:gap-[20px] lg:bg-[linear-gradient(159.73deg,#0b1f3a_7.25%,#1b7a3d_79.71%)] lg:p-0">
-      <h2 className="w-full text-center font-sans text-[24px] font-semibold leading-[1.25] text-white lg:w-[686px] lg:text-[36px] lg:leading-[1.2]">{c.heading}</h2>
-      <p className="w-full text-center font-roboto text-[14px] leading-[1.55] text-white/80 lg:w-[686px] lg:text-[16px] lg:leading-[1.6]">{c.body}</p>
+      <h2 className="w-full text-center font-sans text-[24px] font-semibold leading-[1.25] text-white lg:w-[686px] lg:text-[36px] lg:leading-[1.2]">{inline(c.heading)}</h2>
+      <p className="w-full text-center font-roboto text-[14px] leading-[1.55] text-white/80 lg:w-[686px] lg:text-[16px] lg:leading-[1.6]">{inline(c.body)}</p>
       <div className="flex w-full flex-col gap-[10px] pt-[8px] lg:w-auto lg:flex-row lg:gap-[16px] lg:pt-[10px]">
-        <Btn href={c.primary.href} variant="whiteFill" className="justify-center max-lg:h-[46px] max-lg:w-full">{c.primary.label}</Btn>
-        <Btn href={c.secondary.href} variant="white" className="justify-center border border-white max-lg:h-[46px] max-lg:w-full">{c.secondary.label}</Btn>
+        <Btn href={c.primary.href} variant="whiteFill" className="justify-center max-lg:h-[46px] max-lg:w-full">{plain(c.primary.label)}</Btn>
+        <Btn href={c.secondary.href} variant="white" className="justify-center border border-white max-lg:h-[46px] max-lg:w-full">{plain(c.secondary.label)}</Btn>
       </div>
     </Section>
   )
@@ -252,11 +253,11 @@ export function StateMailIn({ f, top, height }: { f: StatePageLike; top: number;
     <Section top={top} height={height} label={figma(f, '7329:5871', '7329:6286', 'mail-in')}
       className="flex flex-col items-start gap-[14px] bg-[#eaf4f5] px-[20px] py-[44px] lg:flex-row lg:items-center lg:justify-between lg:gap-0 lg:px-[322px] lg:py-[64px]">
       <div className="flex w-full flex-col gap-[14px] lg:w-[820px] lg:gap-[12px]">
-        <h2 className="font-sans text-[24px] font-semibold leading-[1.25] text-navy lg:text-[32px] lg:leading-[1.2]">{m.heading}</h2>
-        <p className="font-roboto text-[14px] leading-[1.55] text-[rgba(11,31,58,0.72)] lg:text-[16px] lg:leading-[1.6]">{m.body}</p>
+        <h2 className="font-sans text-[24px] font-semibold leading-[1.25] text-navy lg:text-[32px] lg:leading-[1.2]">{inline(m.heading)}</h2>
+        <p className="font-roboto text-[14px] leading-[1.55] text-[rgba(11,31,58,0.72)] lg:text-[16px] lg:leading-[1.6]">{inline(m.body)}</p>
       </div>
       <div className="w-full pt-[6px] lg:w-auto lg:pt-[10px]">
-        <Btn href={m.button.href} className="justify-center max-lg:h-[46px] max-lg:w-full">{m.button.label}</Btn>
+        <Btn href={m.button.href} className="justify-center max-lg:h-[46px] max-lg:w-full">{plain(m.button.label)}</Btn>
       </div>
     </Section>
   )

@@ -3,6 +3,7 @@ import { GLYPHS } from '@/components/ui/Glyph'
 import type { Facility } from '@/data/facilities'
 import { content } from '@/lib/page-content'
 import { outboundRel } from '@/lib/urls'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Quick-info bar — Figma 6744:8794 (Minnesota) / 6746:8487 (Wisconsin).
@@ -63,8 +64,8 @@ export function QuickInfoBar({ items }: { items: QuickInfoItem[] }) {
                 <svg viewBox="0 0 16 16" className="size-[17px] fill-brand lg:size-[18px]" aria-hidden="true"><path d={GLYPHS[it.glyph]} /></svg>
               </span>
               <span className="flex min-w-px flex-col gap-[2px]">
-                <span className="font-roboto text-[12px] uppercase leading-normal text-muted">{it.label}</span>
-                <span className="font-sans text-[14.5px] font-medium leading-normal text-heading lg:whitespace-nowrap">{it.value}</span>
+                <span className="font-roboto text-[12px] uppercase leading-normal text-muted">{inline(it.label)}</span>
+                <span className="font-sans text-[14.5px] font-medium leading-normal text-heading lg:whitespace-nowrap">{inline(it.value)}</span>
               </span>
             </>
           )

@@ -9,6 +9,7 @@ import { ServicesEnquiry } from '@/components/sections/services/ServicesEnquiry'
 import { CertificationsBand } from '@/components/sections/services/CertificationsBand'
 import { ServicesCta } from '@/components/sections/services/ServicesCta'
 import { content } from '@/lib/page-content'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * All Services — a 1:1 build of Figma frame 6142:784 (1920 x 4512).
@@ -60,6 +61,7 @@ const CTA_H = 456
 const FOOTER_TOP = CTA_TOP + CTA_H
 
 export default async function ServicesPage() {
+  setPagePath('/services/')
   // The shared compliance line, read from its own document (it was
   // SERVICES_CERT_BODY, a copy of it in src/data/services.ts).
   const { CERT_COPY } = await content('certifications')

@@ -6,6 +6,7 @@ import { Eyebrow } from '@/components/ui/Bits'
 import type { Facility } from '@/data/facilities'
 import { content } from '@/lib/page-content'
 import { FACILITY_DOC_PAGES, LOCAL_FACILITY_PAGES, LOCAL_SERVICE_LABEL } from '@/data/local-pages'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * "What This Location Accepts" — Figma 6744:8796 (Minnesota, six tiles) /
@@ -46,9 +47,9 @@ export async function LocationMaterials({ top, height, f, links = {} }: {
   return (
     <Section top={top} height={height} label="6744:8796" className="flex flex-col items-center gap-[24px] bg-white px-[20px] py-[44px] lg:gap-[44px] lg:px-0 lg:py-[90px]">
       <div className="flex w-full flex-col items-center gap-[10px] text-center lg:w-[780px]">
-        <Eyebrow>{DETAIL_COPY.materials.eyebrow}</Eyebrow>
-        <h2 className="font-sans text-[24px] font-semibold leading-[30px] text-black lg:text-[36px] lg:leading-normal">{DETAIL_COPY.materials.heading}</h2>
-        <p className="font-roboto text-[16px] leading-normal text-muted max-lg:hidden">{f.materialsLead}</p>
+        <Eyebrow>{inline(DETAIL_COPY.materials.eyebrow)}</Eyebrow>
+        <h2 className="font-sans text-[24px] font-semibold leading-[30px] text-black lg:text-[36px] lg:leading-normal">{inline(DETAIL_COPY.materials.heading)}</h2>
+        <p className="font-roboto text-[16px] leading-normal text-muted max-lg:hidden">{inline(f.materialsLead)}</p>
       </div>
 
       <ul className="grid w-full grid-cols-2 gap-[12px] lg:flex lg:w-auto lg:gap-[20px]">
@@ -62,7 +63,7 @@ export async function LocationMaterials({ top, height, f, links = {} }: {
                 <Image src={m.icon} alt="" width={20} height={20} unoptimized className="size-[18px] lg:size-[20px]" />
               </span>
               <span className="font-sans text-[14px] font-medium leading-[1.3] text-heading lg:text-[14.5px]">
-                {m.label}{link && <span aria-hidden="true" className="text-brand"> &rarr;</span>}
+                {inline(m.label)}{link && <span aria-hidden="true" className="text-brand"> &rarr;</span>}
               </span>
             </>
           )
@@ -79,12 +80,12 @@ export async function LocationMaterials({ top, height, f, links = {} }: {
       {/* 9 Oct 2026 (SEO sheet, Orphan Pages): a link to every service page
           of this facility, so none of them is an orphan. */}
       {services.length > 0 && (
-        <nav aria-label={DETAIL_COPY.materials.services} className="flex w-full flex-col items-center gap-[12px] lg:w-[1100px]">
-          <p className="font-sans text-[15px] font-semibold text-heading lg:text-[16px]">{DETAIL_COPY.materials.services}</p>
+        <nav aria-label={plain(DETAIL_COPY.materials.services)} className="flex w-full flex-col items-center gap-[12px] lg:w-[1100px]">
+          <p className="font-sans text-[15px] font-semibold text-heading lg:text-[16px]">{inline(DETAIL_COPY.materials.services)}</p>
           <ul className="flex flex-wrap justify-center gap-[8px] lg:gap-[10px]">
             {services.map((s) => (
               <li key={s.href}>
-                <Link href={s.href} className="inline-flex h-[34px] items-center rounded-full border border-[#cfe5e7] bg-white px-[14px] font-sans text-[13px] font-medium text-heading transition-colors hover:border-brand hover:text-brand lg:h-[36px] lg:px-[16px] lg:text-[13.5px]">{s.label}</Link>
+                <Link href={s.href} className="inline-flex h-[34px] items-center rounded-full border border-[#cfe5e7] bg-white px-[14px] font-sans text-[13px] font-medium text-heading transition-colors hover:border-brand hover:text-brand lg:h-[36px] lg:px-[16px] lg:text-[13.5px]">{plain(s.label)}</Link>
               </li>
             ))}
           </ul>

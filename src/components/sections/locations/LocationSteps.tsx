@@ -2,6 +2,7 @@ import { Section } from '@/components/design/Frame'
 import { Eyebrow } from '@/components/ui/Bits'
 import type { Facility } from '@/data/facilities'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * "Dropping Off at This Location" — Figma 6744:8797 / 6746:8589. Identical on
@@ -20,8 +21,8 @@ export async function LocationSteps({ top, height, f }: { top: number; height: n
   return (
     <Section top={top} height={height} label="6744:8797" className="flex flex-col items-center gap-[24px] bg-[#fcfcfc] px-[20px] py-[44px] lg:gap-[44px] lg:px-0 lg:py-[90px]">
       <div className="flex w-full flex-col items-center gap-[10px] text-center lg:w-[780px]">
-        <Eyebrow>{DETAIL_COPY.steps.eyebrow}</Eyebrow>
-        <h2 className="font-sans text-[24px] font-semibold leading-[30px] text-black lg:text-[36px] lg:leading-normal">{DETAIL_COPY.steps.heading}</h2>
+        <Eyebrow>{inline(DETAIL_COPY.steps.eyebrow)}</Eyebrow>
+        <h2 className="font-sans text-[24px] font-semibold leading-[30px] text-black lg:text-[36px] lg:leading-normal">{inline(DETAIL_COPY.steps.heading)}</h2>
       </div>
 
       <ol className="flex w-full flex-col gap-[24px] lg:w-auto lg:flex-row lg:items-start">
@@ -31,10 +32,10 @@ export async function LocationSteps({ top, height, f }: { top: number; height: n
               {i + 1}
             </span>
             <h3 className="font-sans text-[16px] font-medium leading-normal text-heading lg:text-[17px]">
-              <span className="sr-only">Step {i + 1}: </span>{s.title}
+              <span className="sr-only">Step {i + 1}: </span>{inline(s.title)}
             </h3>
-            <p className="font-roboto text-[14px] leading-[1.5] text-muted lg:hidden">{s.bodyShort}</p>
-            <p className="font-roboto text-[14px] leading-[1.55] text-muted max-lg:hidden">{s.body}</p>
+            <p className="font-roboto text-[14px] leading-[1.5] text-muted lg:hidden">{inline(s.bodyShort)}</p>
+            <p className="font-roboto text-[14px] leading-[1.55] text-muted max-lg:hidden">{inline(s.body)}</p>
           </li>
         ))}
       </ol>

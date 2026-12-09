@@ -1,6 +1,7 @@
 import { Section } from '@/components/design/Frame'
 import { Mark } from '@/components/sections/why/WhyMarks'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Certified & Accountable — Figma 6379:1034. py 70, gap 40, on the teal tint:
@@ -19,7 +20,7 @@ export async function WhyCallout({ top, height }: { top: number; height: number 
     <Section top={top} height={height} label="6379:1034"
       className="flex flex-col items-center gap-[32px] bg-card px-[20px] py-[48px] lg:gap-[40px] lg:bg-brand-soft lg:px-0 lg:py-[70px]">
       <h2 className="w-full text-center font-sans text-[26px] font-semibold leading-[32px] text-heading lg:w-[780px] lg:text-[30px] lg:leading-[1.3]">
-        {CALLOUT.heading}
+        {inline(CALLOUT.heading)}
       </h2>
 
       {/* 6379:1050 / 6638:8991 — three equal thirds on the phone, three fixed
@@ -30,14 +31,14 @@ export async function WhyCallout({ top, height }: { top: number; height: number 
             <span className="grid size-[64px] shrink-0 place-items-center rounded-full bg-white fill-brand shadow-[0px_2px_8px_0px_rgba(0,0,0,0.08)]">
               <Mark glyph={i.glyph} size={28} />
             </span>
-            <span className="font-sans text-[17px] font-medium leading-[22px] text-heading lg:whitespace-nowrap lg:text-[16px] lg:leading-[1.3]">{i.title}</span>
-            <span className="font-roboto text-[13px] leading-[18px] text-muted lg:leading-[1.175]">{i.sub}</span>
+            <span className="font-sans text-[17px] font-medium leading-[22px] text-heading lg:whitespace-nowrap lg:text-[16px] lg:leading-[1.3]">{inline(i.title)}</span>
+            <span className="font-roboto text-[13px] leading-[18px] text-muted lg:leading-[1.175]">{inline(i.sub)}</span>
           </li>
         ))}
       </ul>
 
       <p className="w-full text-center font-roboto text-[13px] leading-[18px] text-muted lg:w-[600px] lg:text-[13.5px] lg:leading-[1.175]">
-        {CALLOUT.footnote}
+        {inline(CALLOUT.footnote)}
       </p>
     </Section>
   )

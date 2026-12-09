@@ -10,6 +10,7 @@ import { blogCards, blogChips, blogPagePath, pageCount, pageSlice } from '@/lib/
 import { LIVE_SEO } from '@/data/blog'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Blog index — a 1:1 build of Figma frame 6382:5541 at the live /blog/ URL.
@@ -45,6 +46,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function BlogPage() {
+  setPagePath('/blog/')
   const [all, chips, { HERO }] = await Promise.all([blogCards(), blogChips(), content('blog')])
   const pages = pageCount(all.length)
   const posts = pageSlice(all, 1)

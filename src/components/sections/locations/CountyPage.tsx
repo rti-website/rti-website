@@ -13,6 +13,7 @@ import { SITE } from '@/lib/site'
 import type { AboutBlock, AreaSection, CompanyLine, CountyPage as Page } from '@/data/county-pages/types'
 import { content } from '@/lib/page-content'
 import type { DocData } from '@/content/registry'
+import { inline, plain } from '@/components/ui/Inline'
 
 /** The blocks every county and area page shares (src/data/county-pages/shared.ts), as Admin -> Pages has them. */
 type Shared = DocData<'county-shared'>
@@ -156,7 +157,7 @@ function Rich({ text }: { text: string }) {
         const m = /^\[([^\]]+)\]\((quote|pickup|mailin|\/[a-z0-9\-/]*)\)$/.exec(part)
         if (!m) return part
         const to = m[2]!.startsWith('/') ? href(m[2]!) : RICH_HREF[m[2] as keyof typeof RICH_HREF]
-        return <Link key={i} href={to} className="text-brand underline-offset-2 hover:underline">{m[1]}</Link>
+        return <Link key={i} href={to} className="text-brand underline-offset-2 hover:underline">{plain(m[1])}</Link>
       })}
     </>
   )
@@ -199,38 +200,38 @@ function Hero({ page }: { page: Page }) {
               <li key={c.label} className="flex items-center gap-[13px]">
                 {i > 0 && <span aria-hidden="true" className={i === 1 ? 'text-white/50' : 'text-white'}>/</span>}
                 {c.href
-                  ? <Link href={c.href} className={i === 0 ? 'text-white/50 hover:text-white' : 'text-white hover:underline'}>{c.label}</Link>
-                  : <span aria-current="page" className="text-white">{c.label}</span>}
+                  ? <Link href={c.href} className={i === 0 ? 'text-white/50 hover:text-white' : 'text-white hover:underline'}>{plain(c.label)}</Link>
+                  : <span aria-current="page" className="text-white">{inline(c.label)}</span>}
               </li>
             ))}
           </ol>
         </nav>}
         <h1 className="w-full max-w-[310px] text-balance font-sans text-[28px] font-semibold leading-[1.2] text-white lg:max-w-[var(--h1-w)] lg:text-[60px] lg:leading-[84.7px] lg:tracking-[-2.03px]"
           style={{ '--h1-w': `${h.h1Width ?? 1156}px` } as React.CSSProperties}>
-          {h.h1}
+          {inline(h.h1)}
         </h1>
         <p className="mt-[8px] w-full max-w-[310px] font-roboto text-[13.5px] leading-[1.4] text-white/90 lg:mt-[7px] lg:min-h-[32px] lg:max-w-[777px] lg:text-[17px] lg:leading-[normal]">
-          {h.lead}
+          {inline(h.lead)}
         </p>
         {/* Phone 7015:14008: a 40px button, 14px, no arrow. */}
         <div className="mt-[16px] flex flex-wrap justify-center gap-[10px] lg:hidden">
           <HeroLink href={h.button.href}
             className={`btn-pop inline-flex h-[40px] items-center justify-center gap-[8px] rounded-[8px] px-[18px] font-roboto text-[14px] font-medium leading-[22.523px] tracking-[-0.0801px] backdrop-blur-[4px] ${h.secondary ? 'border border-white bg-white text-brand' : 'bg-brand text-white'}`}>
-            {h.button.label}
+            {plain(h.button.label)}
           </HeroLink>
           {[h.secondary, h.third].filter((b): b is { label: string; href: string } => !!b).map((b) => (
             <HeroLink key={b.label} href={b.href}
               className="btn-pop inline-flex h-[40px] items-center justify-center gap-[8px] rounded-[8px] border border-white px-[14px] font-roboto text-[14px] font-medium leading-[22.523px] tracking-[-0.0801px] text-white backdrop-blur-[4px]">
-              {b.label}
+              {plain(b.label)}
             </HeroLink>
           ))}
         </div>
         {/* 7233:9331 — with a second button the pair is white (teal text) and
             outlined white, 14 apart, 12 under the lead. */}
         <div className="max-lg:hidden lg:mt-[12px] lg:flex lg:gap-[14px]">
-          <Btn href={h.button.href} external={isExternal(h.button.href)} variant={h.secondary ? 'whiteFill' : 'colored'} className={`backdrop-blur-[4px] ${h.secondary ? 'border border-white' : ''}`}>{h.button.label}</Btn>
+          <Btn href={h.button.href} external={isExternal(h.button.href)} variant={h.secondary ? 'whiteFill' : 'colored'} className={`backdrop-blur-[4px] ${h.secondary ? 'border border-white' : ''}`}>{plain(h.button.label)}</Btn>
           {[h.secondary, h.third].filter((b): b is { label: string; href: string } => !!b).map((b) => (
-            <Btn key={b.label} href={b.href} external={isExternal(b.href)} variant="white" className="border border-white backdrop-blur-[4px]">{b.label}</Btn>
+            <Btn key={b.label} href={b.href} external={isExternal(b.href)} variant="white" className="border border-white backdrop-blur-[4px]">{plain(b.label)}</Btn>
           ))}
         </div>
       </div>
@@ -270,14 +271,14 @@ function Notice({ notice }: { notice: NonNullable<Page['notice']> }) {
   return (
     <section className="bg-white px-[20px] pb-[32px] lg:px-0 lg:pb-[50px]">
       <div className="mx-auto flex w-full flex-col gap-[14px] rounded-[16px] border border-[#cfe5e7] bg-[#eaf4f5] px-[21px] py-[21px] lg:w-[1282px] lg:px-[36px] lg:py-[28px]">
-        <h2 className="font-sans text-[18px] font-semibold leading-[normal] text-[#132119] lg:text-[20px]">{notice.title}</h2>
+        <h2 className="font-sans text-[18px] font-semibold leading-[normal] text-[#132119] lg:text-[20px]">{inline(notice.title)}</h2>
         <ul className="flex flex-col gap-[12px]">
           {notice.lines.map((l) => (
             <li key={l.text} className="flex items-center gap-[12px] font-roboto text-[14.5px] leading-[1.45] text-[#132119] lg:text-[15.5px]">
               <span className="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-brand">
                 <Image src={NOTICE_ICON[l.icon]} alt="" width={18} height={18} unoptimized className="size-[17px]" />
               </span>
-              {l.text}
+              {inline(l.text)}
             </li>
           ))}
         </ul>
@@ -312,7 +313,7 @@ function TextSection({ heading, blocks, join }: { heading: string; blocks: About
   return (
     <section className={`bg-white px-[20px] lg:px-0 ${pad}`}>
       <div className="mx-auto flex w-full max-w-[350px] flex-col gap-[20px] lg:max-w-none lg:w-[1282px] lg:gap-[18px]">
-        <h2 className={H2}>{heading}</h2>
+        <h2 className={H2}>{inline(heading)}</h2>
         {blocks.map((b, i) => <Block key={i} block={b} />)}
       </div>
     </section>
@@ -321,14 +322,14 @@ function TextSection({ heading, blocks, join }: { heading: string; blocks: About
 
 function Block({ block }: { block: AboutBlock }) {
   if ('p' in block) return <p className={P}><Rich text={block.p} /></p>
-  if ('h2' in block) return <h2 className={H2}>{block.h2}</h2>
-  if ('h' in block) return <h3 className="font-sans text-[18px] font-semibold leading-[1.3] text-[#132119] lg:mt-[4px] lg:text-[22px] lg:leading-[normal]">{block.h}</h3>
+  if ('h2' in block) return <h2 className={H2}>{inline(block.h2)}</h2>
+  if ('h' in block) return <h3 className="font-sans text-[18px] font-semibold leading-[1.3] text-[#132119] lg:mt-[4px] lg:text-[22px] lg:leading-[normal]">{inline(block.h)}</h3>
   return (
     <div className={`overflow-hidden rounded-[14px] border border-[#e6e6e6] bg-white lg:rounded-[16px] ${block.padded ? 'lg:mt-[22px] lg:p-[8px]' : ''}`}>
       {block.list.map((it, i) => (
         <div key={it.title} className={`flex flex-col gap-[6px] p-[20px] lg:gap-[8px] lg:px-[32px] lg:py-[24px] ${i < block.list.length - 1 ? 'border-b border-[#ededed]' : ''}`}>
           <h3 className="font-sans text-[15.5px] font-medium leading-[normal] text-[#132119] lg:text-[18px]">
-            {it.href ? <Link href={it.href} className="hover:text-brand">{it.title}</Link> : it.title}
+            {it.href ? <Link href={it.href} className="hover:text-brand">{plain(it.title)}</Link> : it.title}
           </h3>
           {it.text && <p className="font-roboto text-[13.5px] leading-[1.55] text-[#474747] max-lg:text-justify lg:text-[15.5px] lg:leading-[1.6]"><Rich text={it.text} /></p>}
         </div>
@@ -348,20 +349,20 @@ function Services({ heading, shared, noDropOff = false }: { heading?: string; sh
   const cards = noDropOff ? shared.COUNTY_SERVICES.filter((s) => !s.icon.includes('drop-off')) : shared.COUNTY_SERVICES
   return (
     <section className="bg-[#fcfcfc] px-[20px] py-[40px] lg:px-0 lg:py-[70px]">
-      {heading && <h2 className="mb-[16px] text-center font-sans text-[21px] font-semibold leading-[1.3] text-[#132119] lg:mb-[24px] lg:text-[32px] lg:leading-[normal]">{heading}</h2>}
+      {heading && <h2 className="mb-[16px] text-center font-sans text-[21px] font-semibold leading-[1.3] text-[#132119] lg:mb-[24px] lg:text-[32px] lg:leading-[normal]">{inline(heading)}</h2>}
       <div className="mx-auto flex w-full max-w-[350px] flex-col gap-[16px] lg:max-w-none lg:w-[1272px] lg:flex-row lg:justify-center lg:gap-[24px]">
         {cards.map((s) => (
           <div key={s.title} className="flex flex-col gap-[14px] rounded-[12px] border border-[#e6e6e6] bg-white px-[24px] py-[26px] lg:min-h-[285px] lg:w-[408px] lg:gap-[16px] lg:px-[30px] lg:py-[32px]">
             <span className="grid size-[44px] place-items-center rounded-full bg-brand lg:size-[48px]">
               <Image src={s.icon} alt="" width={22} height={22} className="size-[20px] lg:size-[22px]" />
             </span>
-            <h2 className="font-sans text-[17px] font-medium leading-[normal] text-[#132119] lg:text-[19px]">{s.title}</h2>
-            <p className="font-roboto text-[13.5px] leading-[1.55] text-[#7e7e7e] lg:flex-1 lg:text-[15px] lg:leading-[1.58]">{s.text}</p>
+            <h2 className="font-sans text-[17px] font-medium leading-[normal] text-[#132119] lg:text-[19px]">{inline(s.title)}</h2>
+            <p className="font-roboto text-[13.5px] leading-[1.55] text-[#7e7e7e] lg:flex-1 lg:text-[15px] lg:leading-[1.58]">{inline(s.text)}</p>
             <div className="flex flex-wrap gap-x-[16px] gap-y-[14px] lg:gap-[16px]">
               {s.links.map((l) => {
                 const inner = (
                   <>
-                    {l.label}
+                    {inline(l.label)}
                     <Image src="/images/icons/arrow-teal.svg" alt="" width={14} height={11} className="h-[10px] w-[13px] lg:h-[11px] lg:w-[14px]" />
                   </>
                 )
@@ -386,9 +387,9 @@ function Cta({ shared }: { shared: Shared }) {
   return (
     <section className="bg-[linear-gradient(135.74deg,#0b1f3a_7.2464%,#1b7a3d_79.71%)] px-[20px] py-[56px] lg:bg-[linear-gradient(165.39deg,#0b1f3a_7.2464%,#1b7a3d_79.71%)] lg:px-0 lg:py-[80px]">
       <div className="mx-auto flex w-full flex-col items-center gap-[16px] text-center lg:w-[900px] lg:gap-[20px]">
-        <h2 className="font-sans text-[23px] font-semibold leading-[normal] text-white lg:text-[34px]">{COUNTY_CTA.heading}</h2>
-        <p className="font-roboto text-[14.5px] leading-[normal] text-white/85 lg:text-[17px]">{COUNTY_CTA.body}</p>
-        <Btn href={COUNTY_CTA.button.href} variant="coloredWhite" className="justify-center backdrop-blur-[4px] max-lg:h-[46px] max-lg:w-[200px]">{COUNTY_CTA.button.label}</Btn>
+        <h2 className="font-sans text-[23px] font-semibold leading-[normal] text-white lg:text-[34px]">{inline(COUNTY_CTA.heading)}</h2>
+        <p className="font-roboto text-[14.5px] leading-[normal] text-white/85 lg:text-[17px]">{inline(COUNTY_CTA.body)}</p>
+        <Btn href={COUNTY_CTA.button.href} variant="coloredWhite" className="justify-center backdrop-blur-[4px] max-lg:h-[46px] max-lg:w-[200px]">{plain(COUNTY_CTA.button.label)}</Btn>
       </div>
     </section>
   )
@@ -414,21 +415,21 @@ function Items({ heading, wrap = false, groups }: { heading: string; wrap?: bool
   return (
     <section className="bg-[#fcfcfc] px-[20px] py-[40px] lg:px-0 lg:py-[70px]">
       <div className="mx-auto flex w-full flex-col items-center gap-[30px] lg:w-[1282px] lg:gap-[40px]">
-        <h2 className="text-center font-sans text-[22px] font-semibold leading-[normal] text-[#132119] lg:text-[32px]">{heading}</h2>
+        <h2 className="text-center font-sans text-[22px] font-semibold leading-[normal] text-[#132119] lg:text-[32px]">{inline(heading)}</h2>
         {groups.map((g) => (
           <div key={g.title} className="flex w-full flex-col items-center gap-[12px] lg:gap-[16px]">
-            <h3 className="text-center font-sans text-[16px] font-medium leading-[normal] text-brand lg:text-[19px]">{g.title}</h3>
+            <h3 className="text-center font-sans text-[16px] font-medium leading-[normal] text-brand lg:text-[19px]">{inline(g.title)}</h3>
             {wrap ? (
               <ul className="flex w-full max-w-[350px] flex-wrap justify-center gap-[8px] lg:max-w-none lg:w-[1200px] lg:gap-[10px]">
-                {g.items.map((x) => <Pill key={x}>{x}</Pill>)}
+                {g.items.map((x) => <Pill key={x}>{inline(x)}</Pill>)}
               </ul>
             ) : (
               <>
                 <div className="flex flex-col items-center gap-[8px] lg:hidden">
-                  {rows(g.items, 2).map((r) => <ul key={r.join()} className="flex justify-center gap-[8px]">{r.map((x) => <Pill key={x}>{x}</Pill>)}</ul>)}
+                  {rows(g.items, 2).map((r) => <ul key={r.join()} className="flex justify-center gap-[8px]">{r.map((x) => <Pill key={x}>{inline(x)}</Pill>)}</ul>)}
                 </div>
                 <div className="flex flex-col items-center gap-[10px] max-lg:hidden">
-                  {rows(g.items, 6).map((r) => <ul key={r.join()} className="flex justify-center gap-[10px]">{r.map((x) => <Pill key={x}>{x}</Pill>)}</ul>)}
+                  {rows(g.items, 6).map((r) => <ul key={r.join()} className="flex justify-center gap-[10px]">{r.map((x) => <Pill key={x}>{inline(x)}</Pill>)}</ul>)}
                 </div>
               </>
             )}
@@ -452,7 +453,7 @@ function Features({ cards, icons, heading }: { cards: { title: string; text: str
     <section className="bg-[#fcfcfc] px-[20px] py-[40px] lg:px-0 lg:py-[70px]">
       {heading && (
         <div className="mx-auto mb-[20px] w-full max-w-[350px] lg:mb-[40px] lg:max-w-none lg:w-[1282px]">
-          <h2 className={H2}>{heading}</h2>
+          <h2 className={H2}>{inline(heading)}</h2>
         </div>
       )}
       <div className="mx-auto flex w-full max-w-[350px] flex-col gap-[16px] lg:max-w-none lg:w-[1264px] lg:flex-row lg:flex-wrap lg:items-start lg:justify-center lg:gap-x-[24px] lg:gap-y-[40px]">
@@ -461,8 +462,8 @@ function Features({ cards, icons, heading }: { cards: { title: string; text: str
             <span className="grid size-[44px] place-items-center rounded-full bg-brand lg:size-[48px]">
               <Image src={icons[i % icons.length]!} alt="" width={22} height={22} className="size-[20px] lg:size-[22px]" />
             </span>
-            <h2 className="font-sans text-[17px] font-medium leading-[normal] text-[#132119] lg:text-[20px]">{c.title}</h2>
-            <p className="font-roboto text-[13.5px] leading-[1.55] text-[#7e7e7e] lg:text-[15px] lg:leading-[1.6]">{c.text}</p>
+            <h2 className="font-sans text-[17px] font-medium leading-[normal] text-[#132119] lg:text-[20px]">{inline(c.title)}</h2>
+            <p className="font-roboto text-[13.5px] leading-[1.55] text-[#7e7e7e] lg:text-[15px] lg:leading-[1.6]">{inline(c.text)}</p>
           </div>
         ))}
       </div>
@@ -481,11 +482,11 @@ function Products({ heading, items }: { heading: string; items: { title: string;
   return (
     <section className="bg-[#fcfcfc] px-[20px] py-[40px] lg:px-0 lg:py-[70px]">
       <div className="mx-auto flex w-full max-w-[350px] flex-col items-center gap-[20px] lg:max-w-none lg:w-[1282px] lg:gap-[30px]">
-        <h2 className="text-center font-sans text-[21px] font-semibold leading-[normal] text-[#132119] lg:text-[32px]">{heading}</h2>
+        <h2 className="text-center font-sans text-[21px] font-semibold leading-[normal] text-[#132119] lg:text-[32px]">{inline(heading)}</h2>
         <ul className="flex w-full flex-col gap-[16px] lg:flex-row lg:flex-wrap lg:justify-center lg:gap-[24px]">
           {items.map((p) => (
             <li key={p.href} className="flex flex-col gap-[16px] rounded-[12px] border border-[#e6e6e6] bg-white p-[22px] lg:w-[400px] lg:p-[28px]">
-              <h3 className="font-sans text-[16px] font-medium leading-[1.4] text-[#132119] lg:flex-1 lg:text-[18px]">{p.title}</h3>
+              <h3 className="font-sans text-[16px] font-medium leading-[1.4] text-[#132119] lg:flex-1 lg:text-[18px]">{inline(p.title)}</h3>
               <div className="flex flex-wrap gap-[10px]">
                 <Btn href={p.href} external variant="colored" className="max-lg:h-[42px] max-lg:px-[18px]">Add to Cart</Btn>
                 <Btn href={p.href} external variant="bordered" className="max-lg:h-[42px] max-lg:px-[18px]">Learn More</Btn>
@@ -505,13 +506,13 @@ function Sights({ sights }: { sights: { heading: string; items: string[] } }) {
   const tile = (x: string) => (
     <li key={x} className="flex h-[54px] w-full items-center gap-[12px] rounded-[10px] bg-[#eaf4f5] px-[20px] lg:h-[60px] lg:w-auto lg:px-[22px]">
       <span aria-hidden="true" className="size-[7px] shrink-0 rounded-full bg-brand lg:size-[8px]" />
-      <span className="font-sans text-[14px] font-medium leading-[normal] text-[#132119] lg:whitespace-nowrap lg:text-[15px]">{x}</span>
+      <span className="font-sans text-[14px] font-medium leading-[normal] text-[#132119] lg:whitespace-nowrap lg:text-[15px]">{inline(x)}</span>
     </li>
   )
   return (
     <section className="bg-white px-[20px] py-[40px] lg:px-0 lg:py-[70px]">
       <div className="mx-auto flex w-full max-w-[350px] flex-col items-center gap-[20px] lg:max-w-none lg:w-[1282px] lg:gap-[30px]">
-        <h2 className="text-center font-sans text-[21px] font-semibold leading-[normal] text-[#132119] lg:w-[1000px] lg:text-[32px]">{sights.heading}</h2>
+        <h2 className="text-center font-sans text-[21px] font-semibold leading-[normal] text-[#132119] lg:w-[1000px] lg:text-[32px]">{inline(sights.heading)}</h2>
         <ul className="flex w-full flex-col gap-[12px] lg:hidden">{sights.items.map(tile)}</ul>
         <div className="flex flex-col items-center gap-[16px] max-lg:hidden">
           {rows(sights.items, 3).map((r) => <ul key={r.join()} className="flex justify-center gap-[16px]">{r.map(tile)}</ul>)}
@@ -529,16 +530,16 @@ function Company({ company: c, shared }: { company: NonNullable<Page['company']>
     <section className="bg-[#fcfcfc] px-[20px] py-[40px] lg:px-0 lg:py-[70px]">
       <div className="mx-auto flex w-full max-w-[350px] flex-col gap-[20px] rounded-[14px] border border-[#e6e6e6] bg-white px-[26px] py-[30px] lg:max-w-none lg:w-[1059px] lg:flex-row lg:items-center lg:gap-[60px] lg:rounded-[16px] lg:px-[48px] lg:py-[40px]">
         <div className="flex flex-col gap-[20px] lg:w-[500px] lg:gap-[10px]">
-          <h2 className="font-sans text-[20px] font-semibold leading-[normal] text-[#132119] lg:text-[26px]">{c.name}</h2>
-          <p className="font-roboto text-[14px] leading-[1.58] text-[#7e7e7e] lg:text-[15.5px] lg:leading-[1.6]">{c.text}</p>
+          <h2 className="font-sans text-[20px] font-semibold leading-[normal] text-[#132119] lg:text-[26px]">{inline(c.name)}</h2>
+          <p className="font-roboto text-[14px] leading-[1.58] text-[#7e7e7e] lg:text-[15.5px] lg:leading-[1.6]">{inline(c.text)}</p>
         </div>
         <span aria-hidden="true" className="h-px w-full bg-[#e6e6e6] lg:h-[120px] lg:w-px" />
         <ul className="flex flex-col gap-[12px] lg:w-[340px] lg:gap-[10px]">
           {c.lines.map((l) => (
             <li key={l.text} className="flex items-center gap-[10px] font-roboto text-[14px] leading-[normal] text-[#132119] lg:text-[15px]">
               <Image src={shared.COUNTY_LINE_ICONS[lineIcon(l)]} alt="" width={18} height={18} className="size-[17px] shrink-0 lg:size-[18px]" />
-              {l.kind === 'phone' ? <a href={`tel:${l.tel}`} className="hover:text-brand">{l.text}</a>
-                : l.kind === 'email' ? <a href={`mailto:${l.text}`} className="hover:text-brand">{l.text}</a>
+              {l.kind === 'phone' ? <a href={`tel:${l.tel}`} className="hover:text-brand">{plain(l.text)}</a>
+                : l.kind === 'email' ? <a href={`mailto:${l.text}`} className="hover:text-brand">{plain(l.text)}</a>
                 : l.text}
             </li>
           ))}

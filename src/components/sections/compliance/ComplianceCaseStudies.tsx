@@ -3,6 +3,7 @@ import { Eyebrow } from '@/components/ui/Bits'
 import { CaseStudyCardView } from '@/components/ui/CaseStudyCard'
 import { COMPLIANCE_CASE_IDS } from '@/data/case-studies'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * How we solve compliance challenges — Figma 6389:1529, and on a phone
@@ -44,11 +45,11 @@ export async function ComplianceCaseStudies({ top, height }: { top: number; heig
       className="flex flex-col items-start gap-[24px] bg-white px-[20px] py-[48px] lg:items-center lg:gap-[50px] lg:px-0 lg:py-[100px]">
       {/* Heading block — 6390:1527 */}
       <div className="flex w-full flex-col items-center gap-[24px] text-center lg:w-[820px] lg:items-center lg:gap-[10px] lg:text-center">
-        <Eyebrow>{CASE_STUDIES.eyebrow}</Eyebrow>
+        <Eyebrow>{inline(CASE_STUDIES.eyebrow)}</Eyebrow>
         <h2 className="w-[820px] font-sans text-[40px] font-semibold leading-[1.3] text-black max-lg:w-full max-lg:text-[26px] max-lg:leading-[32px]">
-          {CASE_STUDIES.heading}
+          {inline(CASE_STUDIES.heading)}
         </h2>
-        <p className="w-[820px] font-roboto text-[17px] leading-[1.175] text-muted max-lg:w-full max-lg:text-[16px] max-lg:leading-[24px]">{CASE_STUDIES.lead}</p>
+        <p className="w-[820px] font-roboto text-[17px] leading-[1.175] text-muted max-lg:w-full max-lg:text-[16px] max-lg:leading-[24px]">{inline(CASE_STUDIES.lead)}</p>
       </div>
 
       {/* Cards — 6390:1532 */}

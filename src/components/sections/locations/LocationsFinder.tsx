@@ -3,6 +3,7 @@ import { Eyebrow } from '@/components/ui/Bits'
 import { LocationFinder } from '@/components/client/LocationFinder'
 import { facilitiesOf } from '@/data/facilities'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Location finder — Figma 6377:967. py 90, gap 40: heading block on a 780px
@@ -36,12 +37,12 @@ export async function LocationsFinder({ top, height }: { top: number; height: nu
       {/* Heading block — 6377:970 / 6669:2421..2424. The phone runs the same
           24px gap the section does, so the block reads as part of the rhythm. */}
       <div className="flex w-full flex-col items-center gap-[20px] text-center lg:w-[780px] lg:gap-[10px]">
-        <Eyebrow>{FINDER.eyebrow}</Eyebrow>
-        <h2 className="font-sans text-[26px] font-semibold leading-[1.25] text-black lg:text-[40px] lg:leading-[1.3]">{FINDER.heading}</h2>
+        <Eyebrow>{inline(FINDER.eyebrow)}</Eyebrow>
+        <h2 className="font-sans text-[26px] font-semibold leading-[1.25] text-black lg:text-[40px] lg:leading-[1.3]">{inline(FINDER.heading)}</h2>
         {/* The phone frame's shorter lead at 296 wide (6747:5743, 25 Sep 2026). */}
         <p className="max-w-[296px] font-roboto text-[14.5px] leading-normal text-muted lg:max-w-none lg:text-[17px] lg:leading-[1.175]">
-          <span className="lg:hidden">{FINDER.leadMobile}</span>
-          <span className="max-lg:hidden">{FINDER.lead}</span>
+          <span className="lg:hidden">{inline(FINDER.leadMobile)}</span>
+          <span className="max-lg:hidden">{inline(FINDER.lead)}</span>
         </p>
       </div>
 

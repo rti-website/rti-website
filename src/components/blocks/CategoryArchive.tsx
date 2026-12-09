@@ -11,6 +11,7 @@ import { FOOTER_H } from '@/lib/layout'
 import { href } from '@/lib/urls'
 import { dbCategories, dbPostsInCategory } from '@/lib/posts-db'
 import { blogChips, categoryPagePath, pageCount, pageSlice } from '@/lib/blog-index'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * One page of a WordPress category archive.
@@ -67,10 +68,10 @@ export async function CategoryArchive({ slug, page }: { slug: string; page: numb
               </ol>
             </nav>
             <h1 className="w-full text-center font-sans text-[32px] font-semibold leading-[1.2] text-white lg:mt-[21px] lg:w-auto lg:text-left lg:text-[48px] lg:tracking-[-1.1px]">
-              {cat.name}
+              {inline(cat.name)}
             </h1>
             <p className="mt-[16px] w-full text-center font-roboto text-[15px] leading-[22px] text-white/70 lg:mt-[14px] lg:w-auto lg:text-left">
-              {all.length} article{all.length === 1 ? '' : 's'}
+              {all.length} article{inline(all.length === 1 ? '' : 's')}
               {pages > 1 && ` · page ${page} of ${pages}`}
             </p>
           </Box>

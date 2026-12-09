@@ -3,6 +3,7 @@ import { Section } from '@/components/design/Frame'
 import { Btn, Eyebrow } from '@/components/ui/Bits'
 import { ProcessSteps } from '@/components/client/ProcessSteps'
 import type { ServicePageContent } from '@/data/service-page'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * "How Do We Recycle …" on every service page — Figma "Section — How We
@@ -73,13 +74,13 @@ export function ServiceProcess({
       {/* The old block's anchor, kept: the header is 140 tall, hence -140. */}
       <span id="how-we-recycle" className="absolute -top-[140px]" aria-hidden="true" />
       <div className="flex w-full flex-col items-center gap-[12px] lg:items-start lg:gap-[16px]">
-        <Eyebrow>{eyebrow}</Eyebrow>
+        <Eyebrow>{inline(eyebrow)}</Eyebrow>
         <h2 className="w-full text-center font-sans text-[26px] font-semibold leading-[1.2] text-heading lg:text-left lg:text-[40px]">
-          {p.heading}
+          {inline(p.heading)}
         </h2>
         {p.intro && (
           <p className="w-full text-center font-roboto text-[15px] leading-[24px] text-muted max-lg:mb-[12px] lg:max-w-[1000px] lg:text-left lg:text-[18px] lg:leading-[29px]">
-            {p.intro}
+            {inline(p.intro)}
           </p>
         )}
         <ProcessSteps
@@ -89,16 +90,16 @@ export function ServiceProcess({
         />
         {(outro.length > 0 || p.extra?.length) ? (
           <div className="flex w-full flex-col gap-[12px] pt-[12px] lg:max-w-[1280px] lg:gap-[16px] lg:pt-[24px]">
-            {outro.map((t) => <p key={t} className={OUTRO}>{t}</p>)}
+            {outro.map((t) => <p key={t} className={OUTRO}>{inline(t)}</p>)}
             {p.extra?.map((x) => (
               <div key={x.heading} className="flex flex-col gap-[8px] pt-[6px]">
-                <h3 className="font-sans text-[18px] font-semibold leading-[1.3] text-heading lg:text-[20px]">{x.heading}</h3>
-                {x.body?.map((t) => <p key={t} className={OUTRO}>{t}</p>)}
+                <h3 className="font-sans text-[18px] font-semibold leading-[1.3] text-heading lg:text-[20px]">{inline(x.heading)}</h3>
+                {x.body?.map((t) => <p key={t} className={OUTRO}>{inline(t)}</p>)}
                 {x.items && x.items.length > 0 && (
                   <ul className="flex flex-col gap-[2px]">
                     {x.items.map((it) => (
                       <li key={it.label} className={OUTRO}>
-                        <strong className="font-medium text-ink">{it.label}</strong> {it.text}
+                        <strong className="font-medium text-ink">{inline(it.label)}</strong> {inline(it.text)}
                       </li>
                     ))}
                   </ul>
@@ -106,7 +107,7 @@ export function ServiceProcess({
                 {x.cta && (
                   <div className="pt-[4px]">
                     <Btn href={x.cta.href} variant="colored" external={x.cta.external} className="max-lg:w-full max-lg:justify-center">
-                      {x.cta.label}
+                      {plain(x.cta.label)}
                     </Btn>
                   </div>
                 )}

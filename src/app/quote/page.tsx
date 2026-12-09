@@ -10,6 +10,7 @@ import { ServicesCta } from '@/components/sections/services/ServicesCta'
 import { QUOTE_PAGE } from '@/data/contact'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Get a Quote — /quote/ (29 Sep 2026).
@@ -44,6 +45,7 @@ const CTA_H = 456
 const FOOTER_TOP = CTA_TOP + CTA_H
 
 export default async function QuotePage() {
+  setPagePath('/quote/')
   const { QUOTE_PAGE: PAGE, FAQ, CTA } = await content('contact')
   return (
     <Canvas height={FOOTER_TOP + FOOTER_H}>

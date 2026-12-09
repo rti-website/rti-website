@@ -7,6 +7,7 @@ import { BarForm } from '@/components/client/BarForm'
 import { mapEmbed, type Facility } from '@/data/facilities'
 import type { Finder } from '@/data/locations'
 import { path, outboundRel } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * The locator on /all-locations/ — the search bar (Figma 6377:975) and the
@@ -117,7 +118,7 @@ export function LocationFinder({ finder: FINDER, facilities: FACILITIES }: {
         width={680}
         glyph="search"
         label={s.label}
-        placeholder={s.placeholder}
+        placeholder={plain(s.placeholder)}
         button={state.kind === 'loading' ? s.searching : s.button}
         type="search"
         name="location-search"
@@ -146,7 +147,7 @@ export function LocationFinder({ finder: FINDER, facilities: FACILITIES }: {
               <button key={p.label} type="button" aria-pressed={on} onClick={() => setShown(slug)}
                 className={`btn-pop flex h-[34px] items-center gap-[6px] whitespace-nowrap rounded-full px-[14px] font-sans text-[13px] font-medium leading-none transition-colors ${on ? 'bg-brand text-white' : 'text-heading hover:bg-brand-soft'}`}>
                 <svg viewBox="0 0 36 36" className={`size-[14px] ${on ? 'fill-white' : 'fill-brand'}`} aria-hidden="true"><path d={PIN_36} /></svg>
-                {p.label}
+                {plain(p.label)}
               </button>
             )
           })}
@@ -156,7 +157,7 @@ export function LocationFinder({ finder: FINDER, facilities: FACILITIES }: {
         <iframe
           key={shownF.slug}
           src={mapEmbed(shownF.address, 12)}
-          title={`Map of ${shownF.name}, ${shownF.address}`}
+          title={plain(`Map of ${shownF.name}, ${shownF.address}`)}
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
           className="absolute inset-0 size-full border-0"
@@ -167,17 +168,17 @@ export function LocationFinder({ finder: FINDER, facilities: FACILITIES }: {
         {state.kind !== 'idle' && (
           <div data-finder-result className="absolute inset-x-[12px] bottom-[12px] rounded-[12px] border border-[#e6e6e6] bg-white p-[16px] shadow-[0px_8px_24px_rgba(15,23,42,0.10)] lg:inset-x-auto lg:right-[24px] lg:top-[24px] lg:bottom-auto lg:w-[440px] lg:p-[24px]">
             {state.kind === 'loading' && (
-              <p className="font-roboto text-[14px] text-muted">{FINDER.result.searching}</p>
+              <p className="font-roboto text-[14px] text-muted">{inline(FINDER.result.searching)}</p>
             )}
 
             {state.kind === 'error' && (
-              <p role="alert" className="font-roboto text-[14px] leading-[1.5] text-[#b42318]">{state.message}</p>
+              <p role="alert" className="font-roboto text-[14px] leading-[1.5] text-[#b42318]">{inline(state.message)}</p>
             )}
 
             {state.kind === 'notFound' && (
               <>
                 <p className="font-roboto text-[14px] leading-[1.5] text-muted">
-                  {FINDER.result.notFound.replace('{q}', state.q)}
+                  {inline(FINDER.result.notFound.replace('{q}', state.q))}
                 </p>
                 <ClearButton label={FINDER.result.clear} onClick={() => clear(document.querySelector<HTMLFormElement>('form:has(#location-search)'))} />
               </>
@@ -192,30 +193,30 @@ export function LocationFinder({ finder: FINDER, facilities: FACILITIES }: {
               return (
                 <>
                   <p className="font-roboto text-[11px] font-bold uppercase tracking-[0.6px] text-accent">
-                    {FINDER.result.nearestTo} {state.label}
+                    {inline(FINDER.result.nearestTo)} {inline(state.label)}
                   </p>
                   <p className="mt-[4px] font-sans text-[18px] font-semibold leading-[1.3] text-heading lg:text-[20px]">
-                    {f.name} <span className="font-roboto text-[14px] font-normal text-muted">· {FINDER.result.about} {first.miles} {FINDER.result.miles}</span>
+                    {inline(f.name)} <span className="font-roboto text-[14px] font-normal text-muted">· {inline(FINDER.result.about)} {first.miles} {inline(FINDER.result.miles)}</span>
                   </p>
-                  <p className="mt-[6px] font-poppins text-[13.5px] leading-[1.5] text-[#4d4d4d] max-lg:hidden">{f.address}</p>
+                  <p className="mt-[6px] font-poppins text-[13.5px] leading-[1.5] text-[#4d4d4d] max-lg:hidden">{inline(f.address)}</p>
                   <p className="font-poppins text-[13.5px] leading-[1.5] text-[#4d4d4d] max-lg:hidden">
-                    <a href={`tel:${f.phone.replace(/[^+\d]/g, '')}`} className="hover:text-brand">{f.phone}</a> · {f.hoursShort}
+                    <a href={`tel:${f.phone.replace(/[^+\d]/g, '')}`} className="hover:text-brand">{plain(f.phone)}</a> · {inline(f.hoursShort)}
                   </p>
 
                   <div className="mt-[12px] flex flex-col gap-[8px] lg:mt-[16px] lg:flex-row lg:gap-[10px]">
                     <Link href={f.url} className="btn-pop inline-flex h-[42px] items-center justify-center gap-[8px] rounded-[8px] border border-brand bg-brand px-[18px] font-roboto text-[14px] font-medium text-white hover:bg-brand/90">
-                      {FINDER.result.details}
+                      {plain(FINDER.result.details)}
                       <Image src="/images/icons/arrow-white.svg" alt="" width={18} height={14} className="h-[12px] w-[15px]" />
                     </Link>
                     <a href={directions} target="_blank" rel={outboundRel(directions)} className="btn-pop inline-flex h-[42px] items-center justify-center gap-[8px] rounded-[8px] border border-brand px-[18px] font-roboto text-[14px] font-medium text-brand hover:bg-brand-soft">
-                      {FINDER.result.directions}
+                      {plain(FINDER.result.directions)}
                       <Image src="/images/icons/arrow-teal.svg" alt="" width={18} height={14} className="h-[12px] w-[15px]" />
                     </a>
                   </div>
 
                   {otherF && other && (
                     <p className="mt-[12px] font-roboto text-[12.5px] leading-[1.5] text-muted max-lg:hidden">
-                      {FINDER.result.also} <Link href={otherF.url} className="underline underline-offset-2 hover:text-brand">{otherF.name}</Link> · {other.miles} {FINDER.result.miles}
+                      {inline(FINDER.result.also)} <Link href={otherF.url} className="underline underline-offset-2 hover:text-brand">{plain(otherF.name)}</Link> · {other.miles} {inline(FINDER.result.miles)}
                     </p>
                   )}
                   <ClearButton label={FINDER.result.clear} onClick={() => clear(document.querySelector<HTMLFormElement>('form:has(#location-search)'))} />
@@ -236,8 +237,8 @@ function ClearButton({ onClick, label }: { onClick: () => void; label: string })
       type="button"
       onClick={onClick}
       className="absolute right-[12px] top-[12px] grid size-[28px] place-items-center rounded-full text-muted transition-colors hover:bg-mist hover:text-heading lg:right-[16px] lg:top-[16px]"
-      aria-label={label}
-      title={label}
+      aria-label={plain(label)}
+      title={plain(label)}
     >
       <svg viewBox="0 0 16 16" className="size-[14px] fill-current" aria-hidden="true">
         <path d="M3.3 2.2 8 6.9l4.7-4.7 1.1 1.1L9.1 8l4.7 4.7-1.1 1.1L8 9.1l-4.7 4.7-1.1-1.1L6.9 8 2.2 3.3l1.1-1.1Z" />

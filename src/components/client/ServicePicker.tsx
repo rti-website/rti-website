@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import { useEffect, useId, useRef, useState } from 'react'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * "What would you like to recycle?" — several at once, and anything else in
@@ -116,7 +117,7 @@ export function ServicePicker({
         {!focused && value.length > 0 && (
           <button type="button" tabIndex={-1} onMouseDown={(e) => { e.preventDefault(); input.current?.focus() }}
             className="flex min-w-0 flex-1 items-center gap-[8px] text-left font-poppins text-[14px] text-ink">
-            <span className="truncate">{value.join(SERVICE_SEPARATOR)}</span>
+            <span className="truncate">{plain(value.join(SERVICE_SEPARATOR))}</span>
             {value.length > 1 && (
               <span className="shrink-0 rounded-full bg-brand-soft px-[8px] py-[2px] font-roboto text-[12px] font-medium text-brand">{value.length}</span>
             )}
@@ -124,8 +125,8 @@ export function ServicePicker({
         )}
         {focused && value.map((v) => (
           <span key={v} className="inline-flex h-[30px] shrink-0 items-center gap-[4px] whitespace-nowrap rounded-full bg-brand-soft pl-[12px] pr-[6px] font-roboto text-[13px] text-heading">
-            {v}
-            <button type="button" aria-label={`Remove ${v}`} onClick={() => remove(v)}
+            {inline(v)}
+            <button type="button" aria-label={plain(`Remove ${v}`)} onClick={() => remove(v)}
               className="grid size-[20px] place-items-center rounded-full text-[15px] leading-none text-muted hover:bg-white hover:text-heading">
               &times;
             </button>
@@ -145,7 +146,7 @@ export function ServicePicker({
           autoComplete="off"
           maxLength={80}
           value={query}
-          placeholder={value.length ? 'Add more' : placeholder}
+          placeholder={plain(value.length ? 'Add more' : placeholder)}
           onChange={(e) => { setQuery(e.target.value); setOpen(true); setActive(-1) }}
           onFocus={() => { setOpen(true); setFocused(true) }}
           onKeyDown={onKeyDown}
@@ -181,7 +182,7 @@ export function ServicePicker({
                     {on && <svg viewBox="0 0 12 12" className="size-[10px] fill-none stroke-white stroke-[2]"><path d="M2 6.2 4.8 9 10 3" /></svg>}
                   </span>
                 )}
-                <span>{r.custom ? <>Add &ldquo;<span className="font-medium text-heading">{r.label}</span>&rdquo;</> : r.label}</span>
+                <span>{r.custom ? <>Add &ldquo;<span className="font-medium text-heading">{inline(r.label)}</span>&rdquo;</> : r.label}</span>
               </li>
             )
           })}

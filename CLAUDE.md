@@ -106,6 +106,21 @@ Instead each page declares its exact URL in frontmatter, and
 3. Run `npm run build`. If the URL does not appear in the prerender manifest,
    `scripts/check-static.mjs` fails the build and names the file.
 
+### Explicit routes: say which page you are (9 Dec 2026)
+
+A page route's default export starts with `setPagePath('/its-url/')` (dynamic
+routes right after `await params`). It is how a block a writer changed for one
+page only (Admin -> Pages, "This page only") shows on that page and no other.
+`tests/page-scope.test.ts` fails if a page.tsx leaves it out.
+
+### Page copy in components: `inline()` (9 Dec 2026)
+
+Print a line of editable copy as `{inline(text)}` (from
+`src/components/ui/Inline.tsx`), so a link the writer added in the admin
+(`[words](/page/)`) shows as a link. Inside a link or a button, and in `alt`,
+`title`, `aria-label` and `placeholder`, use `plain(text)` instead. A line with
+no link is returned unchanged, so this never alters a page by itself.
+
 ## Adding a redirect
 
 1. Add the row to `data/url-map.csv` with `action=301` and a `new_url`.

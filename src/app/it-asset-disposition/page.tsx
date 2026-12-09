@@ -10,6 +10,7 @@ import {
 import { SEO } from '@/data/itad'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * IT Asset Disposition — Figma 6778:2946 (desktop) / 6778:3335 (mobile).
@@ -61,6 +62,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function ItadPage() {
+  setPagePath('/it-asset-disposition/')
   const { HERO } = await content('itad')
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>

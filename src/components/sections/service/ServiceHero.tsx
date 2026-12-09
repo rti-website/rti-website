@@ -3,6 +3,7 @@ import { Box, Section } from '@/components/design/Frame'
 import { Btn } from '@/components/ui/Bits'
 import { InteriorHeroArt, type HeroFill, type HeroTone, type HeroWashes } from '@/components/ui/InteriorHeroArt'
 import { HeroPanels } from '@/components/ui/HeroPanels'
+import { inline, plain } from '@/components/ui/Inline'
 
 export type Crumb = { label: string; href: string | null }
 
@@ -131,8 +132,8 @@ export function ServiceHero({
               <li key={c.label} className="flex items-center gap-[13px]">
                 {i > 0 && <span aria-hidden="true" className="text-white/50">/</span>}
                 {c.href
-                  ? <Link href={c.href} className="text-white/50 hover:text-white">{c.label}</Link>
-                  : <span aria-current="page" className="text-white">{c.label}</span>}
+                  ? <Link href={c.href} className="text-white/50 hover:text-white">{plain(c.label)}</Link>
+                  : <span aria-current="page" className="text-white">{inline(c.label)}</span>}
               </li>
             ))}
           </ol>
@@ -143,7 +144,7 @@ export function ServiceHero({
           : 'text-[28px] leading-[1.18] lg:text-[60px] lg:leading-[70px] lg:tracking-[-1.5px]'}`}>
           {h1.includes('\n')
             ? h1.split('\n').map((line, i, all) => (
-              <span key={i}>{line}{i < all.length - 1 && <>{' '}<br /></>}</span>
+              <span key={i}>{inline(line)}{i < all.length - 1 && <>{' '}<br /></>}</span>
             ))
             : h1}
         </h1>
@@ -163,7 +164,7 @@ export function ServiceHero({
           : `w-full text-center font-roboto text-[15px] leading-[1.5] text-white/70 lg:text-left lg:text-[18px] lg:leading-[27px] lg:text-balance ${typeof lead === 'string' && lead.length > 200 ? 'lg:w-[1100px] lg:max-w-none' : 'lg:w-auto'}`}>
           {typeof lead === 'string' && lead.includes('\n')
             ? lead.split('\n').map((line, i, all) => (
-              <span key={i}>{line}{i < all.length - 1 && <>{' '}<br className="max-lg:hidden" /></>}</span>
+              <span key={i}>{inline(line)}{i < all.length - 1 && <>{' '}<br className="max-lg:hidden" /></>}</span>
             ))
             : lead}
         </p>
@@ -177,7 +178,7 @@ export function ServiceHero({
                 variant="white"
                 className="border border-white/60 max-lg:w-full max-lg:justify-center"
               >
-                {pickupCta.label}
+                {plain(pickupCta.label)}
               </Btn>
             )}
             {cta && (
@@ -187,7 +188,7 @@ export function ServiceHero({
                 external={cta.external}
                 className={`max-lg:w-full max-lg:justify-center ${ctaFill === 'whiteFill' ? 'border border-white backdrop-blur-[4px]' : ''}`}
               >
-                {cta.label}
+                {plain(cta.label)}
               </Btn>
             )}
             {secondaryCta && (
@@ -198,7 +199,7 @@ export function ServiceHero({
                 external={secondaryCta.external}
                 className="border border-white/60 max-lg:w-full max-lg:justify-center"
               >
-                {secondaryCta.label}
+                {plain(secondaryCta.label)}
               </Btn>
             )}
           </div>

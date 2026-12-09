@@ -1008,3 +1008,44 @@ textarea.a-inp { height: auto; padding: 9px 11px; resize: vertical; line-height:
 @keyframes a-pgflash { 0%, 30% { box-shadow: 0 0 0 3px var(--a-brand); background: var(--a-warn-soft); } 100% { box-shadow: 0 0 0 0 transparent; background: transparent; } }
 .a-pgelse { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .a-pgover { color: var(--a-warn); font-weight: 600; }
+
+/* ------------------- Pages editor, 9 Dec 2026: links in copy, one page only */
+.a-pgtools { margin-left: auto; display: inline-flex; gap: 4px; }
+.a-pgtool {
+  display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border: 1px solid var(--rule);
+  border-radius: 6px; background: var(--ground); color: var(--a-brand); font: 600 11.5px/1 var(--a-sans); cursor: pointer;
+}
+.a-pgtool:hover { border-color: var(--a-brand); background: var(--a-brand-soft); }
+.a-pglinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.a-pglink {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 8px; border-radius: 999px;
+  background: var(--a-brand-soft); color: var(--a-brand-deep); font-size: 12px;
+}
+.a-pglink.bad { background: var(--a-stop-soft); color: var(--a-stop); }
+.a-pglinkw { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.a-pglinku { font-size: 11px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.a-linkbtn { border: 0; background: none; padding: 0; color: var(--a-brand); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.a-linkbtn:hover { color: var(--a-brand-deep); }
+.a-pglinkprev { color: var(--a-brand); text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+.a-pgpicker ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 260px; overflow: auto; border: 1px solid var(--rule); border-radius: 8px; }
+.a-pgpicker li > .a-hint { display: block; padding: 8px 10px; }
+.a-pgpicker li button {
+  display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 10px;
+  border: 0; border-bottom: 1px solid var(--rule-soft); background: none; text-align: left; font: inherit; cursor: pointer;
+}
+.a-pgpicker li button:hover, .a-pgpicker li button.on { background: var(--a-brand-soft); }
+.a-pgpickt { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--a-ink); }
+.a-pill.sm { font-size: 10px; padding: 1px 6px; }
+.a-pgscope { border: 1px solid var(--rule); border-radius: 10px; padding: 10px; margin-bottom: 14px; background: var(--panel-2); }
+.a-pgscope .a-hint { margin: 8px 2px 0; line-height: 1.5; }
+.a-pgscopeseg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.a-pgscopeseg button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; min-width: 0;
+  border: 1px solid var(--rule); border-radius: 8px; background: var(--ground); text-align: left; cursor: pointer; font: inherit;
+}
+.a-pgscopeseg button b { font: 600 13px/1.2 var(--a-sans); color: var(--a-ink); }
+.a-pgscopeseg button span { font-size: 11.5px; color: var(--a-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.a-pgscopeseg button.on { border-color: var(--a-brand); box-shadow: 0 0 0 1px var(--a-brand) inset; background: var(--a-brand-soft); }
+.a-pgscopeseg button.on b { color: var(--a-brand-deep); }
+.a-pgonlypill { background: var(--a-brand-soft); color: var(--a-brand-deep); }
+.a-pgonlytag { display: block; margin-top: 3px; color: var(--a-brand); }

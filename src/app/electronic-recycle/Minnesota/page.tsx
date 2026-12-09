@@ -4,6 +4,7 @@ import { LandingServicePage } from '@/components/sections/locations/LandingServi
 import { landingDocKey } from '@/data/landing-pages'
 import type { LandingPage } from '@/data/local-pages/types'
 import { LANDING_MINNESOTA_ELECTRONIC_RECYCLE as PAGE } from '@/data/landing-pages/minnesota-electronic-recycle'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * electronic-recycle/Minnesota: "Electronics Recycling in Minnesota", a landing page for Google Ads only (Asim, 30 Sep 2026). Replaces the ad page of 24 Sep 2026 at this URL (its SEO title and description kept).
@@ -19,5 +20,6 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function Page() {
+  setPagePath('/electronic-recycle/Minnesota/')
   return <LandingServicePage page={(await content(landingDocKey(PAGE))) as LandingPage} />
 }

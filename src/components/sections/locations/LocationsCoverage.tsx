@@ -2,6 +2,7 @@ import { Section } from '@/components/design/Frame'
 import { Eyebrow } from '@/components/ui/Bits'
 import { FactsCard } from '@/components/ui/FactsCard'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Coverage note — Figma 6377:968. The same two-column shape as the About Us
@@ -22,13 +23,13 @@ export async function LocationsCoverage({ top, height }: { top: number; height: 
       {/* One row at lg, two items in the section's own column below it. */}
       <div className="flex w-[1282px] items-start gap-[80px] max-lg:contents">
         <div className="flex w-full flex-col items-center gap-[24px] text-center lg:w-[700px] lg:shrink-0 lg:items-start lg:gap-[20px] lg:text-left">
-          <Eyebrow>{COVERAGE.eyebrow}</Eyebrow>
-          <h2 className="font-sans text-[24px] font-semibold leading-[1.28] text-heading lg:text-[36px] lg:leading-[1.2]">{COVERAGE.heading}</h2>
+          <Eyebrow>{inline(COVERAGE.eyebrow)}</Eyebrow>
+          <h2 className="font-sans text-[24px] font-semibold leading-[1.28] text-heading lg:text-[36px] lg:leading-[1.2]">{inline(COVERAGE.heading)}</h2>
           {COVERAGE.body.map((p) => (
-            <p key={p} className="font-roboto text-[16px] leading-[1.6] text-muted max-lg:hidden">{p}</p>
+            <p key={p} className="font-roboto text-[16px] leading-[1.6] text-muted max-lg:hidden">{inline(p)}</p>
           ))}
           {COVERAGE.bodyMobile.map((p) => (
-            <p key={p} className="font-roboto text-[14.5px] leading-[1.6] text-muted lg:hidden">{p}</p>
+            <p key={p} className="font-roboto text-[14.5px] leading-[1.6] text-muted lg:hidden">{inline(p)}</p>
           ))}
         </div>
         {/*
@@ -42,7 +43,7 @@ export async function LocationsCoverage({ top, height }: { top: number; height: 
           max-lg:[&>div]:w-full! max-lg:[&>div]:gap-[14px]! max-lg:[&>div>p]:text-[17px]! max-lg:[&_ul]:gap-[14px]!
           max-lg:[&_li]:items-start! max-lg:[&_li]:gap-[10px]! max-lg:[&_li>span:first-child]:mt-[7px]! max-lg:[&_li>span:first-child]:size-[6px]!
           max-lg:[&_li>span:last-child]:w-auto! max-lg:[&_li>span:last-child]:min-w-0! max-lg:[&_li>span:last-child]:flex-1! max-lg:[&_li>span:last-child]:text-[13.5px]! max-lg:[&_li>span:last-child]:leading-[1.5]!">
-          <FactsCard title={COVERAGE.cardTitle} items={COVERAGE.card} />
+          <FactsCard title={plain(COVERAGE.cardTitle)} items={COVERAGE.card} />
         </div>
       </div>
     </Section>

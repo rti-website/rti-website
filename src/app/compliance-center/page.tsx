@@ -11,6 +11,7 @@ import { ComplianceDownloads } from '@/components/sections/compliance/Compliance
 import { SEO } from '@/data/compliance-center'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Compliance Center — a 1:1 build of Figma frame 6382:6227, and of 6638:8303
@@ -74,6 +75,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function ComplianceCenterPage() {
+  setPagePath('/compliance-center/')
   const { HERO } = await content('compliance-center')
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>

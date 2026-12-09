@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { CONTACT_FORM_HREF } from '@/lib/urls'
+import { plain } from '@/components/ui/Inline'
 
 /**
  * "Don't See Your Item?" email capture.
@@ -133,7 +134,7 @@ export function ConnectForm({
           id={id}
           name="email"
           type="email"
-          placeholder={placeholder}
+          placeholder={plain(placeholder)}
           className={`size-full bg-transparent px-[16px] py-[12px] pr-[52px] font-inter text-[16px] outline-none ${t.text}`}
         />
         <Image
@@ -149,7 +150,7 @@ export function ConnectForm({
         type="submit"
         className={`btn-pop flex h-[50px] w-full items-center justify-center gap-[8.008px] rounded-[8px] px-[28.029px] font-roboto text-[15.016px] font-medium leading-[22.523px] tracking-[-0.0801px] backdrop-blur-[4.004px] lg:w-auto ${stacked ? '' : 'lg:min-w-px lg:flex-1'} ${t.button}`}
       >
-        <span className="whitespace-nowrap">{cta}</span>
+        <span className="whitespace-nowrap">{plain(cta)}</span>
         <Image src={t.arrow} alt="" width={18} height={14} className="h-[14.252px] w-[18.213px] shrink-0" />
       </button>
     </form>

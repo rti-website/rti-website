@@ -1,6 +1,7 @@
 import { Section } from '@/components/design/Frame'
 import { ConnectForm } from '@/components/client/ConnectForm'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * "Don't See Your Item? Reach out to Us!" — Figma 6166:2746.
@@ -28,14 +29,14 @@ export async function ServicesEnquiry({ top = 2574.83 }: { top?: number } = {}) 
       <div className="flex w-full flex-col gap-[20px] rounded-[20px] bg-brand px-[24px] py-[32px] lg:h-full lg:gap-[10px] lg:px-[57px] lg:py-[35px]">
         <div className="flex w-full flex-col gap-[20px] lg:flex-row lg:items-center lg:gap-[10px]">
           <h2 className="w-full text-center font-sans text-[26px] font-semibold leading-[1.2] text-white lg:flex lg:h-[71px] lg:w-[391px] lg:shrink-0 lg:items-center lg:justify-center lg:text-[40px] lg:leading-none">
-            {SERVICES_ENQUIRY.heading}
+            {inline(SERVICES_ENQUIRY.heading)}
           </h2>
           <p className="font-inter text-[15px] leading-[24.239px] text-white/80 lg:shrink-0 lg:whitespace-nowrap lg:text-[16px]">
-            {SERVICES_ENQUIRY.sub}
+            {inline(SERVICES_ENQUIRY.sub)}
           </p>
         </div>
 
-        <ConnectForm placeholder={SERVICES_ENQUIRY.placeholder} cta={SERVICES_ENQUIRY.cta} />
+        <ConnectForm placeholder={plain(SERVICES_ENQUIRY.placeholder)} cta={SERVICES_ENQUIRY.cta} />
       </div>
     </Section>
   )

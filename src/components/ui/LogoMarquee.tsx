@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { outboundRel } from '@/lib/urls'
+import { plain } from '@/components/ui/Inline'
 
 export type Logo = {
   src: string
@@ -124,7 +125,7 @@ function Mark({ logo: l, duplicate }: { logo: Logo; duplicate: boolean }) {
   const img = (
     <Image
       src={l.src}
-      alt={duplicate ? '' : (l.name ?? 'Certification')}
+      alt={plain(duplicate ? '' : (l.name ?? 'Certification'))}
       unoptimized
       width={Math.round(l.w)}
       height={Math.round(l.h)}
@@ -139,7 +140,7 @@ function Mark({ logo: l, duplicate }: { logo: Logo; duplicate: boolean }) {
       target="_blank"
       rel={outboundRel(l.href)}
       tabIndex={duplicate ? -1 : undefined}
-      aria-label={duplicate ? undefined : `${l.name ?? 'Certification'}, verify this certification (opens in a new tab)`}
+      aria-label={plain(duplicate ? undefined : `${l.name ?? 'Certification'}, verify this certification (opens in a new tab)`)}
       className="inline-flex items-center rounded-[4px] transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
     >
       {img}

@@ -14,6 +14,7 @@ import { MailInBand } from '@/components/sections/MailInBand'
 import { Testimonials } from '@/components/sections/Testimonials'
 import { CaseStudies } from '@/components/sections/CaseStudies'
 import { FaqCtaFooter } from '@/components/sections/FaqCtaFooter'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Homepage — a 1:1 build of Figma frame 6023:3801 (1920 x 10391).
@@ -49,6 +50,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default function HomePage() {
+  setPagePath('/')
   return (
     /* 10391 is the frame's height with its 681px footer; `681 - FOOTER_H`
        trades that for the built footer. It was a literal 60 (681 - 621) until

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { BarForm } from '@/components/client/BarForm'
 import type { BlogNewsletterText } from '@/data/blog'
 import { path } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Blog newsletter sign-up — Figma 6385:1337, the shared BarForm at 560 wide.
@@ -29,7 +30,7 @@ export function BlogNewsletterForm({ text: NEWSLETTER }: { text: BlogNewsletterT
   if (state === 'sent') {
     return (
       <p role="status" className="font-roboto text-[15px] leading-[24px] text-brand">
-        {NEWSLETTER.sent}
+        {inline(NEWSLETTER.sent)}
       </p>
     )
   }
@@ -50,7 +51,7 @@ export function BlogNewsletterForm({ text: NEWSLETTER }: { text: BlogNewsletterT
         iconSize={18}
         textSize={14.5}
         label={NEWSLETTER.label}
-        placeholder={NEWSLETTER.placeholder}
+        placeholder={plain(NEWSLETTER.placeholder)}
         button={NEWSLETTER.button}
         type="email"
         name="blog-newsletter-email"
@@ -87,7 +88,7 @@ export function BlogNewsletterForm({ text: NEWSLETTER }: { text: BlogNewsletterT
         }}
       />
       {error && (
-        <p role="alert" className="text-center font-roboto text-[13px] leading-[19px] text-[#b42318]">{error}</p>
+        <p role="alert" className="text-center font-roboto text-[13px] leading-[19px] text-[#b42318]">{inline(error)}</p>
       )}
     </div>
   )

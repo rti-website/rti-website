@@ -2,6 +2,7 @@ import { pageMetadata } from '@/lib/page-meta'
 import { StateHubPage } from '@/components/sections/locations/StateHubPage'
 import { TENNESSEE_HUB } from '@/data/state-hubs'
 import { content } from '@/lib/page-content'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * /tennessee/ (until 3 Nov 2026 /tennessee-recycling/; that URL is deleted, no redirect) — the Tennessee state hub (14 Oct 2026), the Minnesota and
@@ -15,6 +16,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function TennesseeHubPage() {
+  setPagePath('/tennessee/')
   const f = await content('hub/tennessee')
   return <StateHubPage f={f} layout={LAYOUT} />
 }

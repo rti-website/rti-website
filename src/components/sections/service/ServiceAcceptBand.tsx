@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Section } from '@/components/design/Frame'
 import { outboundRel } from '@/lib/urls'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * "What We Accept" — Figma 6142:2067, inside frame 6142:2048.
@@ -98,12 +99,12 @@ export function ServiceAcceptBand({
           on one line with room to spare. The `text-center` keeps the shorter
           service-page headings sitting exactly where 829px centred them. */}
       <h2 className="w-full text-center font-sans text-[24px] font-semibold leading-[1.2] text-black lg:flex lg:min-h-[75px] lg:w-full lg:items-center lg:justify-center lg:text-center lg:text-[40px] lg:leading-[1.15]">
-        {heading}
+        {inline(heading)}
       </h2>
 
       {(Array.isArray(intro) ? intro : intro ? [intro] : []).map((p) => (
         <p key={p} className="w-full text-center font-roboto text-[15px] leading-[1.5] text-muted lg:w-[942px] lg:text-center lg:text-[17.018px] lg:leading-[27.654px]">
-          {p}
+          {inline(p)}
         </p>
       ))}
 
@@ -124,7 +125,7 @@ export function ServiceAcceptBand({
               first row rather than the section's 30. */}
           {itemsHeading && (
             <h3 className="w-full font-sans text-[18px] font-semibold leading-[1.3] text-heading lg:px-[24px] lg:text-[22px]">
-              {itemsHeading}
+              {inline(itemsHeading)}
             </h3>
           )}
           {items.map((item, i) => (
@@ -139,7 +140,7 @@ export function ServiceAcceptBand({
 
       {outro && (
         <p className="w-full text-center font-roboto text-[15px] leading-[1.5] text-muted lg:w-[942px] lg:text-center lg:text-[17.018px] lg:leading-[27.654px]">
-          {outro}
+          {inline(outro)}
         </p>
       )}
     </Section>
@@ -162,11 +163,11 @@ function Row({ item }: { item: { label: string; text: string; href?: string; ext
       <Tick />
       <span className="flex min-w-px flex-1 flex-col gap-[5px]">
         <span className="font-sans text-[14px] font-semibold leading-[1.22] text-heading lg:text-[18px]">
-          {item.label}
+          {inline(item.label)}
         </span>
         {item.text && (
           <span className="font-roboto text-[15px] leading-[1.4] text-muted lg:text-[16px] lg:leading-[27.654px]">
-            {item.text}
+            {inline(item.text)}
           </span>
         )}
       </span>

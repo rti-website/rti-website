@@ -3,6 +3,7 @@ import { Section } from '@/components/design/Frame'
 import { Eyebrow, Lead } from '@/components/ui/Bits'
 import { href } from '@/lib/urls'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * "<Service> Near You" — the service hub linking out to every PUBLISHED
@@ -35,21 +36,21 @@ export async function ServiceLocationsBand({ top, height, title, places }: { top
     <Section top={top} height={height} label="locations-near-you"
       className="flex flex-col items-center gap-[24px] bg-white px-[20px] py-[44px] lg:gap-[32px] lg:px-0 lg:pb-[110px] lg:pt-0">
       <div className="flex w-full flex-col items-center gap-[12px] text-center lg:w-[820px] lg:gap-[10px]">
-        <Eyebrow>{nearYou.eyebrow}</Eyebrow>
-        <h2 className="font-sans text-[26px] font-semibold leading-[32px] text-black lg:text-[40px] lg:leading-[48px]">{title}</h2>
-        <Lead>{nearYou.lead}</Lead>
+        <Eyebrow>{inline(nearYou.eyebrow)}</Eyebrow>
+        <h2 className="font-sans text-[26px] font-semibold leading-[32px] text-black lg:text-[40px] lg:leading-[48px]">{inline(title)}</h2>
+        <Lead>{inline(nearYou.lead)}</Lead>
       </div>
       <ul className="flex w-full flex-wrap justify-center gap-[10px] lg:w-[1282px] lg:gap-[12px]">
         {places.map((p) => (
           <li key={p.href}>
             <Link href={href(p.href)}
               className="btn-pop flex h-[44px] items-center gap-[8px] rounded-full border border-brand bg-white px-[18px] font-roboto text-[15px] font-medium text-brand hover:bg-[#eaf4f5] lg:h-[48px] lg:px-[22px] lg:text-[16px]">
-              {p.name} <span aria-hidden="true">&rarr;</span>
+              {plain(p.name)} <span aria-hidden="true">&rarr;</span>
             </Link>
           </li>
         ))}
       </ul>
-      <Link href={href('/all-locations/')} className="font-roboto text-[15px] text-brand underline underline-offset-2">{nearYou.allLocations}</Link>
+      <Link href={href('/all-locations/')} className="font-roboto text-[15px] text-brand underline underline-offset-2">{plain(nearYou.allLocations)}</Link>
     </Section>
   )
 }

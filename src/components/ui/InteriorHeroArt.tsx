@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { Box } from '@/components/design/Frame'
+import { plain } from '@/components/ui/Inline'
 
 /**
  * The art behind every interior page hero.
@@ -165,7 +166,7 @@ export function InteriorHeroArt({
       <Box x={0} y={fillBox?.y ?? 0} w={1920} h={fillBox?.h ?? 470} fill className={ph ? 'max-lg:hidden' : ''}>
         <Image
           src={photo}
-          alt={alt}
+          alt={plain(alt)}
           fill
           priority
           unoptimized={external}
@@ -199,7 +200,7 @@ export function InteriorHeroArt({
         <div aria-hidden="true" className="absolute inset-0 overflow-hidden [container-type:size] lg:hidden">
           {ph.under && tone !== 'teal' && <div className="absolute inset-0" style={{ backgroundImage: NAVY(0.6) }} />}
           <div className="absolute" style={{ left: q(ph.x), top: q(ph.y), width: q(ph.w), height: q(ph.h) }}>
-            <Image src={photo} alt={alt} fill priority unoptimized={external} sizes="(width < 64rem) 200vw, 1px" className="object-cover"
+            <Image src={photo} alt={plain(alt)} fill priority unoptimized={external} sizes="(width < 64rem) 200vw, 1px" className="object-cover"
               style={fillBox?.opacity !== undefined ? { opacity: fillBox.opacity } : undefined} />
             {fillBox?.overlay && <div className="absolute inset-0" style={{ backgroundImage: fillBox.overlay }} />}
           </div>

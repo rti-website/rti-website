@@ -1,4 +1,5 @@
 import type { ContentEntry } from '@/lib/content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Service template.
@@ -19,7 +20,7 @@ export function ServiceTemplate({
 }) {
   return (
     <main>
-      <h1>{entry.h1}</h1>
+      <h1>{inline(entry.h1)}</h1>
       <article>{children}</article>
     </main>
   )

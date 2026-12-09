@@ -11,6 +11,7 @@ import { MobileNav } from '@/components/client/MobileNav'
 import { PICKUP_HREF, QUOTE_HREF, href } from '@/lib/urls'
 import { blogMenuColumns } from '@/lib/blog-index'
 import { HEADER_H } from '@/lib/layout'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Header — Figma 6107:2737 for the bar itself, and the "MainMenu Module 2"
@@ -78,10 +79,10 @@ export async function Header({ quoteOnly = false, quoteHref = QUOTE_HREF }: { qu
             renders this same bar, and two hardcoded copies drift. */}
         <Box x={319} y={0} h={41} className="flex items-center">
           <p className="font-roboto text-[12px] leading-[14px] text-white">
-            {TOP_BAR.announce.text}
+            {inline(TOP_BAR.announce.text)}
           </p>
           <Link href={TOP_BAR.announce.href} className="ml-[10px] font-roboto text-[12px] leading-[14px] text-white underline-offset-2 hover:underline">
-            {TOP_BAR.announce.cta}
+            {plain(TOP_BAR.announce.cta)}
           </Link>
         </Box>
 
@@ -105,15 +106,15 @@ export async function Header({ quoteOnly = false, quoteHref = QUOTE_HREF }: { qu
             width — padding sets it. */}
         <div className="absolute right-[319px] top-0 flex h-[41px] items-center gap-[30px]">
           <Link href={TOP_BAR.dropOff.href} className="font-roboto text-[12px] leading-[14px] text-white hover:underline">
-            {TOP_BAR.dropOff.label}
+            {plain(TOP_BAR.dropOff.label)}
           </Link>
-          <a href={TOP_BAR.phoneMn.tel} className="font-roboto text-[12px] leading-[14px] text-white hover:underline">{TOP_BAR.phoneMn.label}</a>
-          <a href={TOP_BAR.phoneWi.tel} className="font-roboto text-[12px] leading-[14px] text-white hover:underline">{TOP_BAR.phoneWi.label}</a>
+          <a href={TOP_BAR.phoneMn.tel} className="font-roboto text-[12px] leading-[14px] text-white hover:underline">{plain(TOP_BAR.phoneMn.label)}</a>
+          <a href={TOP_BAR.phoneWi.tel} className="font-roboto text-[12px] leading-[14px] text-white hover:underline">{plain(TOP_BAR.phoneWi.label)}</a>
           <Link
             href={topBar.contact.href}
             className="btn-pop flex h-[26.5px] items-center rounded-[2.426px] border-[0.606px] border-brand bg-white px-[19.406px] font-sans text-[12.129px] font-semibold leading-[12.129px] tracking-[0.2426px] text-brand"
           >
-            {topBar.contact.label}
+            {plain(topBar.contact.label)}
           </Link>
         </div>
       </Box>

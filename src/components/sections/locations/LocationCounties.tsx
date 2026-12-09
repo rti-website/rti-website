@@ -5,6 +5,7 @@ import { COUNTIES_DELTA_VAR } from '@/lib/layout'
 import { countyCards } from '@/data/county-pages/directory'
 import type { Facility } from '@/data/facilities'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * "Counties We Serve" — Figma 7079:6388 in 6744:8392 (phone 7079:6460 in
@@ -40,10 +41,10 @@ export async function LocationCounties({ top, f }: { top: number; f: Facility })
     <Section top={top} height={`calc(${countiesHeight(cards.length)}px + var(${COUNTIES_DELTA_VAR}, 0px))`} label="7079:6388"
       className="flex flex-col items-center gap-[24px] bg-white px-[20px] py-[44px] lg:gap-[44px] lg:px-0 lg:py-[90px]">
       <div id="counties-we-serve" className="flex w-full scroll-mt-[140px] flex-col items-center gap-[10px] text-center lg:w-[780px]">
-        <Eyebrow>{copy.eyebrow}</Eyebrow>
-        <h2 className="font-sans text-[24px] font-semibold leading-[28px] text-black lg:text-[36px] lg:leading-[normal]">{copy.heading}</h2>
+        <Eyebrow>{inline(copy.eyebrow)}</Eyebrow>
+        <h2 className="font-sans text-[24px] font-semibold leading-[28px] text-black lg:text-[36px] lg:leading-[normal]">{inline(copy.heading)}</h2>
         <p className="mt-[14px] font-roboto text-[15px] leading-[22px] text-[#7e7e7e] lg:mt-0 lg:w-[674px] lg:text-[16px] lg:leading-[normal]">
-          {copy.lead.replace('{state}', state)}
+          {inline(copy.lead.replace('{state}', state))}
         </p>
       </div>
       <CountyCards cards={cards} more={copy.more} />

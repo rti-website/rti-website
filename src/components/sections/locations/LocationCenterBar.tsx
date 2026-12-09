@@ -6,6 +6,7 @@ import type { Facility } from '@/data/facilities'
 import { content } from '@/lib/page-content'
 import type { QuickInfoItem } from '@/components/sections/locations/LocationQuickInfo'
 import { outboundRel } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * "Our Wisconsin Recycling Center" — Figma 6744:8794 on the Wisconsin
@@ -54,20 +55,20 @@ export async function LocationCenterBar({ top, height, f }: {
               <svg viewBox="0 0 16 16" className="size-[17px] fill-brand lg:size-[18px]" aria-hidden="true"><path d={GLYPHS.pin} /></svg>
             </span>
             <div className="flex min-w-px flex-col gap-[2px] leading-normal">
-              <p className="font-roboto text-[12px] text-muted">{c.eyebrow}</p>
+              <p className="font-roboto text-[12px] text-muted">{inline(c.eyebrow)}</p>
               <Link href={c.href} className="font-sans text-[17px] font-medium text-brand underline decoration-from-font underline-offset-2 hover:text-brand/80 lg:text-[18px]">
-                {c.name}
+                {plain(c.name)}
               </Link>
             </div>
           </div>
 
           <div className="flex flex-col gap-[10px] lg:shrink-0 lg:flex-row lg:gap-[14px]">
             <Link href={c.href} className={`${BTN} border border-brand bg-brand text-white hover:bg-brand/90`}>
-              <span className="whitespace-nowrap">{c.primary}</span>
+              <span className="whitespace-nowrap">{plain(c.primary)}</span>
               <Image src="/images/icons/arrow-white.svg" alt="" width={18} height={14} className="h-[14.252px] w-[18.213px] shrink-0" />
             </Link>
             <a href={f.mapsHref} target="_blank" rel={outboundRel(f.mapsHref)} className={`${BTN} border border-brand bg-transparent text-brand hover:bg-brand-soft`}>
-              <span className="whitespace-nowrap">{c.secondary}</span>
+              <span className="whitespace-nowrap">{plain(c.secondary)}</span>
               <Image src="/images/icons/arrow-teal.svg" alt="" width={18} height={14} className="h-[14.252px] w-[18.213px] shrink-0" />
             </a>
           </div>
@@ -82,8 +83,8 @@ export async function LocationCenterBar({ top, height, f }: {
                   <svg viewBox="0 0 16 16" className="size-[16px] fill-brand" aria-hidden="true"><path d={GLYPHS[it.glyph]} /></svg>
                 </span>
                 <span className="flex min-w-px flex-col gap-[2px]">
-                  <span className="font-roboto text-[12px] uppercase leading-normal text-muted">{it.label}</span>
-                  <span className="font-sans text-[14.5px] font-medium leading-normal text-heading">{it.value}</span>
+                  <span className="font-roboto text-[12px] uppercase leading-normal text-muted">{inline(it.label)}</span>
+                  <span className="font-sans text-[14.5px] font-medium leading-normal text-heading">{inline(it.value)}</span>
                 </span>
               </>
             )

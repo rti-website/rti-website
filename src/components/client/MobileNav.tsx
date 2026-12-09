@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { NavEntry } from '@/components/client/HeaderNav'
 import { outboundRel } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * The phone header and its drawer — Figma BVtf2AOuUOcYbiMIlcKmbC, the
@@ -113,9 +114,9 @@ export function MobileNav({
       <div className="flex items-center justify-between gap-[10px] bg-brand px-[16px] py-[10px]">
         {/* TODO(content): lorem ipsum in the Figma file, exactly as the desktop
             announcement bar carries it. One line here — the strip is 36 tall. */}
-        <p className="truncate font-roboto text-[12px] leading-[16px] text-white">{announce.text}</p>
+        <p className="truncate font-roboto text-[12px] leading-[16px] text-white">{inline(announce.text)}</p>
         <Link href={announce.href} className="shrink-0 font-roboto text-[12px] capitalize leading-[16px] text-white underline-offset-2 hover:underline">
-          {announce.cta}
+          {plain(announce.cta)}
         </Link>
       </div>
 
@@ -140,7 +141,7 @@ export function MobileNav({
           href={pickupHref}
           className="btn-pop flex h-[24px] min-w-[93px] shrink-0 items-center justify-center whitespace-nowrap rounded-[4px] px-[8px] border border-brand bg-brand font-roboto text-[10px] font-medium leading-[22.523px] tracking-[-0.0801px] text-white backdrop-blur-[4.004px] [word-spacing:1px]"
         >
-          {labels.pickup}
+          {plain(labels.pickup)}
         </Link>
         <button
           type="button"
@@ -215,7 +216,7 @@ export function MobileNav({
             if (!entry.menu) {
               return (
                 <Link key={entry.label} href={entry.href} onClick={() => setDrawer(false)} className={rowClass}>
-                  <span className={`${labelClass} capitalize tracking-[0.32px]`}>{entry.label}</span>
+                  <span className={`${labelClass} capitalize tracking-[0.32px]`}>{plain(entry.label)}</span>
                 </Link>
               )
             }
@@ -244,7 +245,7 @@ export function MobileNav({
                     onClick={() => setDrawer(false)}
                     className={`${labelClass} flex-1 py-[16px] pl-[16px] pr-[8px]`}
                   >
-                    {entry.label}
+                    {plain(entry.label)}
                   </Link>
                   {/* 44 wide with 1px of margin puts the 14px chevron exactly
                       16px off the edge, where the frame draws it. */}
@@ -253,7 +254,7 @@ export function MobileNav({
                     onClick={() => setOpen(on ? null : entry.label)}
                     aria-expanded={on}
                     aria-controls={`${panelId}-${entry.label}`}
-                    aria-label={`${on ? 'Hide' : 'Show'} ${entry.label} links`}
+                    aria-label={plain(`${on ? 'Hide' : 'Show'} ${entry.label} links`)}
                     className="mr-[1px] grid size-[44px] shrink-0 cursor-pointer place-items-center"
                   >
                     <Chevron open={on} />
@@ -273,7 +274,7 @@ export function MobileNav({
                           onClick={() => setDrawer(false)}
                           className="flex items-center justify-between px-[20px] pb-[8px] pt-[12px]"
                         >
-                          <span className="font-sans text-[15px] font-semibold capitalize leading-normal text-ink">{col.heading}</span>
+                          <span className="font-sans text-[15px] font-semibold capitalize leading-normal text-ink">{plain(col.heading)}</span>
                           <GroupArrow />
                         </Link>
                       )}
@@ -281,7 +282,7 @@ export function MobileNav({
                       {/* About and Blogs put a blurb where Services puts rows. */}
                       {col.blurb && (
                         <div className="px-[20px] pb-[8px]">
-                          <p className="font-roboto text-[13px] leading-[19px] text-muted">{col.blurb}</p>
+                          <p className="font-roboto text-[13px] leading-[19px] text-muted">{inline(col.blurb)}</p>
                         </div>
                       )}
 
@@ -305,9 +306,9 @@ export function MobileNav({
 
                         const body = (
                           <span className="flex min-w-px flex-1 flex-col gap-[2px]">
-                            <span className="font-sans text-[14px] font-medium capitalize leading-normal text-ink">{item.title}</span>
+                            <span className="font-sans text-[14px] font-medium capitalize leading-normal text-ink">{inline(item.title)}</span>
                             {item.desc && (
-                              <span className="font-roboto text-[12.5px] leading-[20px] text-muted">{item.desc}</span>
+                              <span className="font-roboto text-[12.5px] leading-[20px] text-muted">{inline(item.desc)}</span>
                             )}
                           </span>
                         )
@@ -370,23 +371,23 @@ export function MobileNav({
               href={quoteHref} onClick={() => setDrawer(false)}
               className="flex h-[44px] flex-1 items-center justify-center rounded-[2.426px] border-[0.606px] border-brand bg-white px-[19.406px] text-center font-sans text-[12.129px] font-semibold capitalize leading-[12.129px] tracking-[0.2426px] text-brand"
             >
-              {labels.quote}
+              {plain(labels.quote)}
             </Link>
             <Link
               href={topBar.contact.href} onClick={() => setDrawer(false)}
               className="flex h-[44px] flex-1 items-center justify-center rounded-[2.426px] border-[0.606px] border-ink px-[19.406px] text-center font-sans text-[12.129px] font-semibold leading-[12.129px] tracking-[0.2426px] text-ink"
             >
-              {topBar.contact.label}
+              {plain(topBar.contact.label)}
             </Link>
           </div>
 
           <div className="flex flex-col gap-[8px]">
             <Link href={topBar.dropOff.href} onClick={() => setDrawer(false)} className="font-roboto text-[14px] leading-[14px] text-brand">
-              {topBar.dropOff.label}
+              {plain(topBar.dropOff.label)}
             </Link>
             <div className="flex items-start gap-[16px]">
-              <a href={topBar.phoneMn.tel} className="font-roboto text-[14px] leading-[14px] text-muted">{topBar.phoneMn.label}</a>
-              <a href={topBar.phoneWi.tel} className="font-roboto text-[14px] leading-[14px] text-muted">{topBar.phoneWi.label}</a>
+              <a href={topBar.phoneMn.tel} className="font-roboto text-[14px] leading-[14px] text-muted">{plain(topBar.phoneMn.label)}</a>
+              <a href={topBar.phoneWi.tel} className="font-roboto text-[14px] leading-[14px] text-muted">{plain(topBar.phoneWi.label)}</a>
             </div>
           </div>
         </div>

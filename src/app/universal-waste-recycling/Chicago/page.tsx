@@ -4,6 +4,7 @@ import { LandingServicePage } from '@/components/sections/locations/LandingServi
 import { landingDocKey } from '@/data/landing-pages'
 import type { LandingPage } from '@/data/local-pages/types'
 import { LANDING_CHICAGO_UNIVERSAL_WASTE as PAGE } from '@/data/landing-pages/chicago-universal-waste-recycling'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * universal-waste-recycling/Chicago: "Universal Waste Recycling in Chicago", a landing page for Google Ads only (management, 29 Oct 2026).
@@ -19,5 +20,6 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function Page() {
+  setPagePath('/universal-waste-recycling/Chicago/')
   return <LandingServicePage page={(await content(landingDocKey(PAGE))) as LandingPage} />
 }

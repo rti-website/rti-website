@@ -5,6 +5,7 @@ import { GLYPHS } from '@/components/ui/Glyph'
 import { facilitiesOf, type Facility } from '@/data/facilities'
 import { content } from '@/lib/page-content'
 import { outboundRel } from '@/lib/urls'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * "Licensed Facilities Ready to Serve You" — Figma 6743:2450 on /all-locations/,
@@ -44,9 +45,9 @@ export async function LocationCards({ top, height }: { top: number; height: numb
       className="flex flex-col items-center gap-[28px] bg-[#fcfcfc] px-[20px] py-[44px] lg:gap-[44px] lg:px-0 lg:pb-[100px] lg:pt-[90px]"
     >
       <div className="flex w-full flex-col items-center gap-[10px] text-center lg:w-[780px]">
-        <Eyebrow>{HUB_CARDS.eyebrow}</Eyebrow>
-        <h2 className="font-sans text-[24px] font-semibold leading-[1.25] text-black lg:text-[38px] lg:leading-[1.3]">{HUB_CARDS.heading}</h2>
-        <Lead className="max-lg:hidden">{HUB_CARDS.lead}</Lead>
+        <Eyebrow>{inline(HUB_CARDS.eyebrow)}</Eyebrow>
+        <h2 className="font-sans text-[24px] font-semibold leading-[1.25] text-black lg:text-[38px] lg:leading-[1.3]">{inline(HUB_CARDS.heading)}</h2>
+        <Lead className="max-lg:hidden">{inline(HUB_CARDS.lead)}</Lead>
       </div>
 
       {/* `items-stretch`, not the frame's `items-start`: Figma draws the two
@@ -82,7 +83,7 @@ function Card({ f, labels: HUB_CARDS }: { f: Facility; labels: { primary: string
               used to drop under both; Asim, 24 Sep 2026: "in the mobile
               version move the icons to the right side … place this [pin]
               icon on the left as it is and move the R2v3 to the right". */}
-          <h3 className="ml-[12px] mr-auto min-w-px font-sans text-[20px] font-semibold leading-[25px] text-white lg:ml-[16px] lg:text-[22px] lg:leading-normal">{f.name}</h3>
+          <h3 className="ml-[12px] mr-auto min-w-px font-sans text-[20px] font-semibold leading-[25px] text-white lg:ml-[16px] lg:text-[22px] lg:leading-normal">{inline(f.name)}</h3>
           <BadgeLogo f={f} />
         </div>
       </div>
@@ -94,7 +95,7 @@ function Card({ f, labels: HUB_CARDS }: { f: Facility; labels: { primary: string
           const inner = (
             <>
               <svg viewBox="0 0 16 16" className="size-[16px] shrink-0 fill-brand lg:size-[18px]" aria-hidden="true"><path d={GLYPHS[r.glyph]} /></svg>
-              <span className="min-w-px font-poppins text-[12.5px] leading-[19px] text-[#4d4d4d] lg:text-[14px] lg:leading-normal">{r.text}</span>
+              <span className="min-w-px font-poppins text-[12.5px] leading-[19px] text-[#4d4d4d] lg:text-[14px] lg:leading-normal">{inline(r.text)}</span>
             </>
           )
           return r.href
@@ -105,8 +106,8 @@ function Card({ f, labels: HUB_CARDS }: { f: Facility; labels: { primary: string
         <span className="h-px w-full bg-[#ebebeb] max-lg:hidden" aria-hidden="true" />
 
         <div className="mt-auto flex flex-col gap-[10px] pt-[4px] lg:flex-row lg:gap-[12px] lg:pt-[6px]">
-          <Btn href={f.url} variant="colored" className="w-full justify-center max-lg:h-[44px] lg:w-auto">{HUB_CARDS.primary}</Btn>
-          <Btn href={f.mapsHref} variant="bordered" external className="w-full justify-center max-lg:h-[44px] lg:w-auto">{HUB_CARDS.secondary}</Btn>
+          <Btn href={f.url} variant="colored" className="w-full justify-center max-lg:h-[44px] lg:w-auto">{plain(HUB_CARDS.primary)}</Btn>
+          <Btn href={f.mapsHref} variant="bordered" external className="w-full justify-center max-lg:h-[44px] lg:w-auto">{plain(HUB_CARDS.secondary)}</Btn>
         </div>
       </div>
     </article>
@@ -131,15 +132,15 @@ function BadgeLogo({ f }: { f: Facility }) {
      its own white ground (`disc`, the old NAID badge) keeps its white disc. */
   const body = l.disc ? (
     <span className="grid size-[44px] place-items-center overflow-hidden rounded-full bg-white lg:size-[56px]">
-      <Image src={l.src} alt={l.href ? '' : l.alt} width={l.w * 2} height={l.h * 2} unoptimized className="size-[80%] object-contain" />
+      <Image src={l.src} alt={plain(l.href ? '' : l.alt)} width={l.w * 2} height={l.h * 2} unoptimized className="size-[80%] object-contain" />
     </span>
   ) : (
-    <Image src={l.src} alt={l.href ? '' : l.alt} width={90} height={94} unoptimized
+    <Image src={l.src} alt={plain(l.href ? '' : l.alt)} width={90} height={94} unoptimized
       className="h-[40px] w-[39px] object-contain lg:h-[46.46px] lg:w-[44.602px]" />
   )
   return l.href ? (
     <a href={l.href} target="_blank" rel={outboundRel(l.href)}
-      aria-label={`${l.alt}, see ${f.name} in the R2 certified facility directory (opens in a new tab)`}
+      aria-label={plain(`${l.alt}, see ${f.name} in the R2 certified facility directory (opens in a new tab)`)}
       className="btn-pop grid min-h-[44px] min-w-[44px] shrink-0 place-items-center transition-opacity hover:opacity-80">
       {body}
     </a>

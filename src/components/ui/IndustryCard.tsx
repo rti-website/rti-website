@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * One industry card — Figma component 6040:18309 and its variants (desktop),
@@ -112,13 +113,13 @@ export function IndustryCard({ ind, reveal = false, more = 'Learn More', small =
         style={{ backgroundImage: 'linear-gradient(to bottom, rgba(10,15,12,0) 31.25%, rgba(10,15,12,0.7) 77.885%)' }}
       />
       <h3 className={`absolute bottom-[10px] left-[12px] right-[12px] font-sans text-[15px] font-bold leading-[22px] text-white transition-[translate] lg:bottom-auto lg:left-[25px] lg:right-auto lg:w-[253px] ${small ? 'max-lg:text-[13px] max-lg:leading-[1.2] lg:text-[19px]' : 'lg:text-[24px]'} lg:leading-[32px] ${twoLine ? 'lg:top-[131px] lg:group-hover:-translate-y-[112px] lg:group-focus-visible:-translate-y-[112px]' : 'lg:top-[163px] lg:group-hover:-translate-y-[142px] lg:group-focus-visible:-translate-y-[142px]'} ${EASE}`}>
-        {ind.t}
+        {inline(ind.t)}
       </h3>
       <p className={`absolute left-[25px] ${twoLine ? 'top-[92px]' : 'top-[66px]'} hidden w-[275px] translate-x-[300px] translate-y-[12px] font-roboto text-[14px] leading-[18px] text-white/80 transition-[translate,color] group-hover:translate-x-0 group-hover:translate-y-0 group-hover:text-[rgba(186,186,186,0.8)] group-focus-visible:translate-x-0 group-focus-visible:translate-y-0 group-focus-visible:text-[rgba(186,186,186,0.8)] lg:block ${EASE}`}>
-        {ind.b}
+        {inline(ind.b)}
       </p>
       <span aria-hidden="true" className={`absolute left-[20px] right-[22px] top-[186px] hidden h-[16px] translate-y-[40px] items-center justify-between transition-[translate] group-hover:translate-y-0 group-focus-visible:translate-y-0 lg:flex ${EASE}`}>
-        <span className="font-mono text-[14px] font-medium leading-[15.95px] text-white">{more}</span>
+        <span className="font-mono text-[14px] font-medium leading-[15.95px] text-white">{inline(more)}</span>
         <Image src="/images/icons/arrow-white.svg" alt="" width={20} height={16} className="h-[15.66px] w-[20px]" />
       </span>
     </article>
@@ -134,8 +135,8 @@ export function IndustryCard({ ind, reveal = false, more = 'Learn More', small =
         style={{ backgroundImage: 'linear-gradient(to bottom, rgba(10,15,12,0) 31.25%, rgba(10,15,12,0.88) 77.885%)' }}
       />
       <div className="absolute bottom-[10px] left-[12px] right-[12px] flex flex-col gap-[9px] lg:bottom-auto lg:left-[25px] lg:right-auto lg:top-[102px] lg:w-[275px]">
-        <h3 className="font-sans text-[15px] font-bold leading-[22px] text-white lg:text-[20px] lg:leading-[1.35]">{ind.t}</h3>
-        <p className="hidden font-roboto text-[14px] leading-[18px] text-white/80 lg:block">{ind.b}</p>
+        <h3 className="font-sans text-[15px] font-bold leading-[22px] text-white lg:text-[20px] lg:leading-[1.35]">{inline(ind.t)}</h3>
+        <p className="hidden font-roboto text-[14px] leading-[18px] text-white/80 lg:block">{inline(ind.b)}</p>
       </div>
     </article>
   )

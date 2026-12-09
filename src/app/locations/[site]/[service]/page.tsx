@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { ServiceLocationPage } from '@/components/sections/locations/ServiceLocation'
 import { isPartnerHub, loadLocations } from '@/lib/service-locations'
 import { findServicePage, servicePageMetadata } from '@/lib/service-location-route'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * /locations/<site>/<service>/ — e.g. /locations/phoenix-az/battery-recycling/
@@ -24,6 +25,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function LocationServicePage({ params }: Props) {
   const { site, service } = await params
+  setPagePath(`/locations/${site}/${service}/`)
   const found = await findServicePage(site, service, true)
   if (!found) notFound()
   return <ServiceLocationPage {...found} />

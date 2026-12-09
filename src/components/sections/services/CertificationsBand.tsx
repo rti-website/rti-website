@@ -2,6 +2,7 @@ import { Section } from '@/components/design/Frame'
 import { Eyebrow } from '@/components/ui/Bits'
 import { LogoMarquee } from '@/components/ui/LogoMarquee'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Certifications band — Figma 6142:1622 on /services/, 6173:2828 on the
@@ -49,9 +50,9 @@ export async function CertificationsBand({
       className="flex flex-col items-center justify-center gap-[16px] bg-white px-[20px] py-[48px] lg:gap-[30px] lg:px-[330px] lg:py-0"
     >
       <div className="flex w-full flex-col items-center gap-[16px] lg:w-[829px] lg:gap-[6px]">
-        <Eyebrow>{CERT_COPY.eyebrow}</Eyebrow>
+        <Eyebrow>{inline(CERT_COPY.eyebrow)}</Eyebrow>
         <h2 className="w-full text-center font-sans text-[26px] font-semibold leading-[32px] text-black lg:flex lg:h-[75px] lg:items-center lg:justify-center lg:text-[40px] lg:leading-none">
-          {CERT_COPY.title}
+          {inline(CERT_COPY.title)}
         </h2>
       </div>
 
@@ -70,7 +71,7 @@ export async function CertificationsBand({
           frame's paragraph was and what the band's 299 height is sized for.
           The airbag page's own long paragraph keeps its measured height. */}
       <p className={`w-full text-center font-roboto text-[15px] leading-[22px] text-muted order-2 lg:w-[830px] lg:text-balance lg:text-[17.018px] lg:leading-[27.654px] ${!body || body === CERT_COPY.body ? 'max-lg:hidden' : ''}`}>
-        {body ?? CERT_COPY.body}
+        {inline(body ?? CERT_COPY.body)}
       </p>
     </Section>
   )

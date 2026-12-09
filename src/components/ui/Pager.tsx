@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { href } from '@/lib/urls'
 import { content } from '@/lib/page-content'
+import { plain } from '@/components/ui/Inline'
 
 /**
  * Numbered pagination for the blog index.
@@ -60,7 +61,7 @@ export async function Pager({
       className="flex h-[44px] items-center gap-[10px] max-lg:h-auto max-lg:w-full max-lg:flex-wrap max-lg:justify-center"
     >
       {page > 1 && (
-        <Link href={href(pathFor(page - 1))} rel="prev" className={STEP}>&larr;&nbsp;{LIST_TEXT.previous}</Link>
+        <Link href={href(pathFor(page - 1))} rel="prev" className={STEP}>&larr;&nbsp;{plain(LIST_TEXT.previous)}</Link>
       )}
 
       {window_(page, count).map((n, i) =>
@@ -71,7 +72,7 @@ export async function Pager({
           <Link
             key={n}
             href={href(pathFor(n))}
-            aria-label={`Page ${n}`}
+            aria-label={plain(`Page ${n}`)}
             aria-current={n === page ? 'page' : undefined}
             className={`${PILL} ${n === page ? CURRENT : OTHER}`}
           >
@@ -81,7 +82,7 @@ export async function Pager({
       )}
 
       {page < count && (
-        <Link href={href(pathFor(page + 1))} rel="next" className={STEP}>{LIST_TEXT.next}&nbsp;&rarr;</Link>
+        <Link href={href(pathFor(page + 1))} rel="next" className={STEP}>{plain(LIST_TEXT.next)}&nbsp;&rarr;</Link>
       )}
     </nav>
   )

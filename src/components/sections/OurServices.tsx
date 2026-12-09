@@ -4,6 +4,7 @@ import { Eyebrow, Lead, Title } from '@/components/ui/Bits'
 import { ServiceTabs } from '@/components/client/ServiceTabs'
 import { serviceCards, serviceTabs } from '@/data/home'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Our Services — Figma 6532:2049. 1282 x 1133 at x319.
@@ -59,10 +60,10 @@ export async function OurServices() {
     >
       <div className="flex w-full flex-col items-center gap-[20px] lg:gap-[48px]">
         <div className="flex w-full flex-col items-center gap-[20px] lg:w-[829px] lg:gap-[6px]">
-          <Eyebrow>{HOME_SERVICES.eyebrow}</Eyebrow>
-          <Title className="text-center">{HOME_SERVICES.title}</Title>
+          <Eyebrow>{inline(HOME_SERVICES.eyebrow)}</Eyebrow>
+          <Title className="text-center">{inline(HOME_SERVICES.title)}</Title>
           <Lead className="text-center">
-            {HOME_SERVICES.lead}
+            {inline(HOME_SERVICES.lead)}
           </Lead>
         </div>
 

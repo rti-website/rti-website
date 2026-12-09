@@ -10,6 +10,7 @@ import { ServicesCta } from '@/components/sections/services/ServicesCta'
 import { LIVE_SEO } from '@/data/contact'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Contact Us — a 1:1 build of Figma frame 6365:1082.
@@ -70,6 +71,7 @@ const CTA_H = 456
 const FOOTER_TOP = CTA_TOP + CTA_H
 
 export default async function ContactPage() {
+  setPagePath('/contact-us/')
   const { CTA, FAQ, HERO } = await content('contact')
   return (
     <Canvas height={FOOTER_TOP + FOOTER_H}>

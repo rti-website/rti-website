@@ -2,6 +2,7 @@ import { ServiceDetailPage } from '@/components/sections/service/ServiceDetailPa
 import { pageMetadata } from '@/lib/page-meta'
 import { content } from '@/lib/page-content'
 import { CONTENT } from '@/data/electronics-recycling-kit'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Electronics Recycling Kit — the shared "Service Details" frame (6142:2048)
@@ -19,6 +20,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function Page() {
+  setPagePath('/electronics-recycling-kit/')
   // The copy with the admin's edits (Admin -> Pages); metadata above stays on the static import.
   const { CONTENT: copy } = await content('electronics-recycling-kit')
   return <ServiceDetailPage content={copy} layout={{ intro: 704, process: 918, audience: 451 }} />

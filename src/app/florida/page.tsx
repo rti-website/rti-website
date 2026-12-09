@@ -2,6 +2,7 @@ import { pageMetadata } from '@/lib/page-meta'
 import { StateHubPage } from '@/components/sections/locations/StateHubPage'
 import { FLORIDA_HUB } from '@/data/state-hubs'
 import { content } from '@/lib/page-content'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * /florida/ (until 4 Nov 2026 /florida-recycling/; that URL is deleted, no redirect) — the Florida state hub (14 Oct 2026), the Minnesota and
@@ -15,6 +16,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function FloridaHubPage() {
+  setPagePath('/florida/')
   const f = await content('hub/florida')
   return <StateHubPage f={f} layout={LAYOUT} />
 }

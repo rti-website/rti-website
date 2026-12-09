@@ -13,6 +13,7 @@ import { CTA_H, ClosingCta } from '@/components/sections/ClosingCta'
 import { LIVE_SEO } from '@/data/about'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * About Us — a 1:1 build of Figma frame 6371:3478.
@@ -67,6 +68,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function AboutPage() {
+  setPagePath('/about-us-commercial-recycling-solutions/')
   const { CTA, HERO } = await content('about')
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>

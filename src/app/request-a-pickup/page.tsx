@@ -8,6 +8,7 @@ import { ContactSection } from '@/components/sections/ContactSection'
 import { PICKUP_PAGE } from '@/data/contact'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Schedule a Pickup — /request-a-pickup/ (29 Sep 2026).
@@ -36,6 +37,7 @@ const FORM_H = 1466 // the business notice on top makes this column ~120 taller 
 const FOOTER_TOP = FORM_TOP + FORM_H
 
 export default async function PickupPage() {
+  setPagePath('/request-a-pickup/')
   const { PICKUP_PAGE: PAGE } = await content('contact')
   return (
     <Canvas height={FOOTER_TOP + FOOTER_H}>

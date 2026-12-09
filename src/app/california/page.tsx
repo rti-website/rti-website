@@ -2,6 +2,7 @@ import { pageMetadata } from '@/lib/page-meta'
 import { StateHubPage } from '@/components/sections/locations/StateHubPage'
 import { CALIFORNIA_HUB } from '@/data/state-hubs'
 import { content } from '@/lib/page-content'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * /california/ (until 4 Nov 2026 /california-recycling/; that URL is deleted, no redirect) — the California state hub (14 Oct 2026), the Minnesota and
@@ -15,6 +16,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function CaliforniaHubPage() {
+  setPagePath('/california/')
   const f = await content('hub/california')
   return <StateHubPage f={f} layout={LAYOUT} />
 }

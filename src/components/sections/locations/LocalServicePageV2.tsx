@@ -3,6 +3,7 @@ import { LineIcon } from '@/components/ui/LineIcon'
 import { HeroBtn, Faq, Cta, Band as OldBand } from '@/components/sections/locations/LocalServicePage'
 import { href, outboundRel } from '@/lib/urls'
 import type { DocBlock, LineIconItem, LocalBand, LocalPage, Link as L } from '@/data/local-pages/types'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * THE 4 NOV 2026 LOCATION SERVICE DESIGN — "RTI Location Service Page New
@@ -59,12 +60,12 @@ export function Rich({ text, light = false, soft = false }: { text: string; ligh
   for (const m of text.matchAll(INLINE)) {
     if (m.index! > last) out.push(text.slice(last, m.index))
     const k = m.index
-    if (m[3] !== undefined) out.push(<strong key={k} className={light ? 'font-bold text-white' : 'font-bold text-[#132119]'}>{m[3]}</strong>)
-    else if (m[4] !== undefined) out.push(<a key={k} href={`tel:+1${m[4].replace(/\D/g, '')}`} className={`${cls} whitespace-nowrap`}>{m[4]}</a>)
-    else if (m[5] !== undefined) out.push(<a key={k} href={`mailto:${m[5]}`} className={cls}>{m[5]}</a>)
-    else if (m[2]!.startsWith('/')) out.push(<Link key={k} href={m[2]!} className={linkCls}>{m[1]}</Link>)
-    else if (/^(tel|mailto):/.test(m[2]!)) out.push(<a key={k} href={m[2]} className={cls}>{m[1]}</a>)
-    else out.push(<a key={k} href={m[2]} target="_blank" rel={outboundRel(m[2]!)} className={linkCls}>{m[1]}</a>)
+    if (m[3] !== undefined) out.push(<strong key={k} className={light ? 'font-bold text-white' : 'font-bold text-[#132119]'}>{inline(m[3])}</strong>)
+    else if (m[4] !== undefined) out.push(<a key={k} href={`tel:+1${m[4].replace(/\D/g, '')}`} className={`${cls} whitespace-nowrap`}>{plain(m[4])}</a>)
+    else if (m[5] !== undefined) out.push(<a key={k} href={`mailto:${m[5]}`} className={cls}>{plain(m[5])}</a>)
+    else if (m[2]!.startsWith('/')) out.push(<Link key={k} href={m[2]!} className={linkCls}>{plain(m[1])}</Link>)
+    else if (/^(tel|mailto):/.test(m[2]!)) out.push(<a key={k} href={m[2]} className={cls}>{plain(m[1])}</a>)
+    else out.push(<a key={k} href={m[2]} target="_blank" rel={outboundRel(m[2]!)} className={linkCls}>{plain(m[1])}</a>)
     last = m.index! + m[0].length
   }
   if (last < text.length) out.push(text.slice(last))
@@ -88,11 +89,11 @@ function Hero({ page }: { page: LocalPage }) {
           <ol className="flex flex-wrap items-center gap-x-[6px] font-roboto text-[13px] font-bold leading-[19px] text-white/80">
             <li><Link href={href('/')} className="hover:text-white hover:underline">Home</Link></li>
             <li aria-hidden="true">›</li>
-            <li aria-current="page">{h.crumb}</li>
+            <li aria-current="page">{inline(h.crumb)}</li>
           </ol>
         </nav>
         <div className="flex w-full flex-col gap-[20px] lg:w-[1120px]">
-          <h1 className="font-sans text-[30px] font-semibold leading-[1.2] text-white lg:text-[60px]">{h.h1}</h1>
+          <h1 className="font-sans text-[30px] font-semibold leading-[1.2] text-white lg:text-[60px]">{inline(h.h1)}</h1>
           <div className="flex flex-col gap-[12px] font-roboto text-[16px] leading-[1.4] text-white/[0.88] lg:text-[18px]">
             {h.body.map((t) => <p key={t}><Rich text={t} light /></p>)}
           </div>
@@ -127,7 +128,7 @@ function Band({ band }: { band: LocalBand }) {
     <section data-figma={band.figma} className={`px-[20px] py-[44px] lg:px-0 ${band.dark ? 'lg:py-[90px]' : 'lg:py-[70px]'} ${bg}`}>
       <div className="mx-auto flex w-full flex-col items-center gap-[24px] lg:w-[1282px] lg:gap-[40px]">
         {band.heading && !split && (
-          <h2 className={`text-center font-sans text-[22px] font-semibold leading-[1.3] lg:text-[32px] ${band.dark ? 'text-white' : 'text-[#132119]'}`}>{band.heading}</h2>
+          <h2 className={`text-center font-sans text-[22px] font-semibold leading-[1.3] lg:text-[32px] ${band.dark ? 'text-white' : 'text-[#132119]'}`}>{inline(band.heading)}</h2>
         )}
         <div className="flex w-full flex-col gap-[20px] lg:gap-[28px]">
           {band.blocks.map((b, i) => <Block key={i} block={b as DocBlock | { kind: 'text'; body: string[] } | { kind: 'h3'; text: string }} dark={!!band.dark} />)}
@@ -152,13 +153,13 @@ function Block({ block: b, dark }: { block: DocBlock | { kind: 'text'; body: str
         </div>
       )
     case 'h3':
-      return <h3 className={`text-center font-sans text-[18px] font-semibold leading-[1.3] lg:text-[22px] ${dark ? 'text-white' : 'text-[#132119]'}`}>{b.text}</h3>
+      return <h3 className={`text-center font-sans text-[18px] font-semibold leading-[1.3] lg:text-[22px] ${dark ? 'text-white' : 'text-[#132119]'}`}>{inline(b.text)}</h3>
     case 'center':
       return <Center block={b} />
     case 'options':
       return (
         <div className="flex w-full flex-col gap-[20px] lg:gap-[32px]">
-          {b.heading && <h3 className="text-center font-sans text-[18px] font-semibold leading-[1.3] text-[#132119] lg:text-[22px]">{b.heading}</h3>}
+          {b.heading && <h3 className="text-center font-sans text-[18px] font-semibold leading-[1.3] text-[#132119] lg:text-[22px]">{inline(b.heading)}</h3>}
           <ul className={`flex w-full flex-col overflow-hidden rounded-[16px] border border-[#e6e6e6] bg-white lg:flex-row ${SHADOW}`}>
             {b.items.map((it, i) => (
               <li key={i} className="flex gap-[16px] border-b border-[#e6e6e6] px-[18px] py-[20px] last:border-b-0 lg:min-w-px lg:flex-1 lg:flex-col lg:items-center lg:gap-[14px] lg:border-b-0 lg:border-r lg:px-[28px] lg:py-[36px] lg:text-center lg:last:border-r-0">
@@ -203,7 +204,7 @@ function Block({ block: b, dark }: { block: DocBlock | { kind: 'text'; body: str
         <ul className="flex w-full flex-wrap justify-center gap-[10px] lg:gap-[12px]">
           {b.links.map((l) => {
             const chip = 'flex items-center gap-[8px] rounded-full border border-[#e6e6e6] bg-white px-[14px] py-[8px] font-sans text-[14px] font-medium leading-[22px] text-[#132119] lg:px-[18px] lg:py-[10px] lg:text-[15px]'
-            const inner = <><span className={`${ICON_BOX} size-[24px] rounded-full`}><LineIcon name="pin" className="size-[13px]" /></span>{l.label}</>
+            const inner = <><span className={`${ICON_BOX} size-[24px] rounded-full`}><LineIcon name="pin" className="size-[13px]" /></span>{inline(l.label)}</>
             // A chip with no href is a place named, not linked (TL, 5 Nov 2026: "Tarrant County" on the Fort Worth pages).
             return (
               <li key={l.label}>
@@ -222,7 +223,7 @@ function Block({ block: b, dark }: { block: DocBlock | { kind: 'text'; body: str
             <li key={i} className={`flex gap-[18px] border-[#e6e6e6] py-[20px] lg:py-[28px] ${i < b.items.length - 1 ? 'border-b' : ''} ${i === b.items.length - 2 && b.items.length % 2 === 0 ? 'lg:border-b-0' : ''}`}>
               <span className={`${ICON_BOX} size-[44px] rounded-[12px] lg:size-[48px]`}><LineIcon name={it.icon} className="size-[20px]" /></span>
               <div className="flex min-w-px flex-1 flex-col gap-[4px]">
-                {it.title && <p className={`${TITLE} text-[17px] lg:text-[18px]`}>{it.title}</p>}
+                {it.title && <p className={`${TITLE} text-[17px] lg:text-[18px]`}>{inline(it.title)}</p>}
                 {it.body && <p className={it.title ? GREY : `${TITLE} text-[16px] font-normal lg:text-[17px]`}><Rich text={it.body} /></p>}
               </div>
             </li>
@@ -242,7 +243,7 @@ function Block({ block: b, dark }: { block: DocBlock | { kind: 'text'; body: str
         <div className={`grid w-full grid-cols-1 gap-[16px] lg:gap-[24px] ${b.items.length === 3 ? 'lg:grid-cols-3' : b.items.length > 1 ? 'lg:grid-cols-2' : ''}`}>
           {b.items.map((it) => (
             <div key={it.title} className={`flex flex-col gap-[12px] rounded-[12px] border-l-4 px-[20px] py-[24px] lg:px-[32px] lg:py-[28px] ${dark ? 'border-[#5fd0c0] bg-white/[0.05]' : `border-brand bg-white ${SHADOW}`}`}>
-              <h3 className={`font-sans text-[18px] font-semibold leading-[1.3] lg:text-[20px] ${dark ? 'text-white' : 'text-[#132119]'}`}>{it.title}</h3>
+              <h3 className={`font-sans text-[18px] font-semibold leading-[1.3] lg:text-[20px] ${dark ? 'text-white' : 'text-[#132119]'}`}>{inline(it.title)}</h3>
               {it.body.map((t) => <p key={t} className={dark ? 'font-roboto text-[15px] leading-[1.65] text-white/75 lg:text-[16px]' : BODY}><Rich text={t} light={dark} /></p>)}
             </div>
           ))}
@@ -270,14 +271,14 @@ function Center({ block: b }: { block: Extract<DocBlock, { kind: 'center' }> }) 
     <div className="flex min-w-px flex-1 gap-[14px] py-[12px] lg:py-[20px]">
       <span className={`${ICON_BOX} size-[44px] rounded-full`}><LineIcon name={rowIcon(r.label)} /></span>
       <div className="flex min-w-px flex-1 flex-col gap-[2px] [word-break:break-word]">
-        <p className="font-sans text-[12.5px] font-bold leading-[1.3] text-brand">{r.label}</p>
+        <p className="font-sans text-[12.5px] font-bold leading-[1.3] text-brand">{inline(r.label)}</p>
         <p className="font-roboto text-[15px] leading-[25px] text-[#132119] lg:text-[16px]"><Rich text={r.value} soft /></p>
       </div>
     </div>
   )
   return (
     <div className="flex w-full flex-col gap-[8px] rounded-[16px] border border-[#e6e6e6] bg-white px-[20px] py-[24px] lg:rounded-[28px] lg:px-[36px] lg:py-[34px]">
-      {b.eyebrow && <p className="font-sans text-[13px] font-bold uppercase leading-[1.3] tracking-[0.04em] text-brand">{b.eyebrow}</p>}
+      {b.eyebrow && <p className="font-sans text-[13px] font-bold uppercase leading-[1.3] tracking-[0.04em] text-brand">{inline(b.eyebrow)}</p>}
       {b.title && <p className="font-sans text-[19px] font-semibold leading-[1.25] text-[#132119] lg:text-[26px]"><Rich text={b.title} soft /></p>}
       <div className="flex w-full flex-col gap-[4px] lg:flex-row lg:gap-[24px]">
         {top.map((r) => <Row key={r.label} r={r} />)}
@@ -323,7 +324,7 @@ function Split({ block: b }: { block: Extract<DocBlock, { kind: 'split' }> }) {
     <div className="flex w-full flex-col gap-[28px] lg:flex-row lg:items-center lg:gap-[64px]">
       <div className="flex w-full flex-col gap-[16px] lg:w-[540px] lg:shrink-0 lg:gap-[18px]">
         <span aria-hidden="true" className="h-[4px] w-[56px] rounded-[2px] bg-brand" />
-        <h2 className="font-sans text-[22px] font-semibold leading-[1.3] text-[#132119] lg:text-[32px]">{b.heading}</h2>
+        <h2 className="font-sans text-[22px] font-semibold leading-[1.3] text-[#132119] lg:text-[32px]">{inline(b.heading)}</h2>
         {intro && <p className="font-roboto text-[16px] leading-[1.65] text-[#474747] lg:text-[18px]"><Rich text={intro} /></p>}
         {more.map((t) => <p key={t} className={BODY}><Rich text={t} /></p>)}
       </div>
@@ -350,7 +351,7 @@ function Timeline({ steps }: { steps: { title?: string; body: string }[] }) {
         <li key={i} className="relative flex gap-[18px] lg:min-w-px lg:flex-1 lg:flex-col lg:items-center lg:gap-[12px] lg:px-[12px] lg:pb-[32px] lg:text-center">
           <span className="grid size-[56px] shrink-0 place-items-center rounded-full border-[8px] border-white bg-brand font-sans text-[17px] font-semibold leading-none text-white shadow-[0_6px_14px_0_rgba(5,130,140,0.25)] lg:text-[20px]">{i + 1}</span>
           <div className="flex min-w-px flex-1 flex-col gap-[6px] pt-[6px] lg:gap-[12px] lg:pt-[6px]">
-            {s.title && <p className={`${TITLE} text-[16px] lg:text-[18px]`}>{s.title}</p>}
+            {s.title && <p className={`${TITLE} text-[16px] lg:text-[18px]`}>{inline(s.title)}</p>}
             <p className={GREY}><Rich text={s.body} /></p>
           </div>
         </li>
@@ -370,7 +371,7 @@ function Option({ block: b }: { block: Extract<DocBlock, { kind: 'option' }> }) 
       : `flex w-full flex-col gap-[16px] rounded-[12px] border-l-4 border-brand bg-white px-[20px] py-[24px] lg:px-[40px] lg:py-[32px] ${SHADOW}`}>
       <div className="flex items-center gap-[14px]">
         <span className={`grid size-[44px] shrink-0 place-items-center rounded-[12px] ${d ? 'bg-white/[0.12] text-white' : 'bg-[#eaf4f5] text-brand'}`}><LineIcon name={b.icon} /></span>
-        <h3 className={`font-sans text-[19px] font-semibold leading-[1.3] lg:text-[22px] ${d ? 'text-white' : 'text-[#132119]'}`}>{b.title}</h3>
+        <h3 className={`font-sans text-[19px] font-semibold leading-[1.3] lg:text-[22px] ${d ? 'text-white' : 'text-[#132119]'}`}>{inline(b.title)}</h3>
       </div>
       {b.body.map((t) => <p key={t} className={text}><Rich text={t} light={d} /></p>)}
       {b.list?.length ? (
@@ -400,7 +401,7 @@ function Option({ block: b }: { block: Extract<DocBlock, { kind: 'option' }> }) 
 function OptBtn({ link, cls }: { link: L; cls: string }) {
   return (
     <Link href={link.href} className={`btn-pop flex items-center justify-center rounded-[8px] px-[28px] py-[14.5px] font-sans text-[15px] font-medium leading-[normal] ${cls}`}>
-      {link.label}
+      {plain(link.label)}
     </Link>
   )
 }

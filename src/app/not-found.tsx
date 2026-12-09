@@ -6,6 +6,7 @@ import { InteriorHeroArt } from '@/components/ui/InteriorHeroArt'
 import { FOOTER_H } from '@/lib/layout'
 import { href } from '@/lib/urls'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * The 404 page.
@@ -40,13 +41,13 @@ export default async function NotFound() {
           <InteriorHeroArt />
           <div className="relative flex h-full flex-col justify-center px-[20px] lg:px-[319px]">
             <span className="font-roboto text-[11.011px] font-bold uppercase leading-[16.517px] tracking-[0.8909px] text-white/50">
-              {t.eyebrow}
+              {inline(t.eyebrow)}
             </span>
             <h1 className="mt-[18px] font-sans text-[32px] font-semibold leading-[40px] text-white lg:text-[60px] lg:leading-[74.7px]">
-              {t.heading}
+              {inline(t.heading)}
             </h1>
             <p className="mt-[14px] w-full font-roboto text-[16px] leading-[24px] text-white/70 lg:w-[620px] lg:text-[20px] lg:leading-[30.031px]">
-              {t.text}
+              {inline(t.text)}
             </p>
           </div>
         </div>
@@ -60,13 +61,13 @@ export default async function NotFound() {
                 className="post-card flex flex-col rounded-[12px] border border-[#e5e5e5] bg-white p-[24px] hover:shadow-[0_10px_28px_rgba(13,39,80,0.18)] lg:p-[29px]"
               >
                 <span className="post-card__title font-sans text-[20px] font-medium leading-[1.3] text-[#132119] transition-colors">
-                  {l.label}
+                  {plain(l.label)}
                 </span>
                 <span className="post-card__date mt-[10px] font-roboto text-[15px] leading-[1.5] text-muted transition-colors">
-                  {l.blurb}
+                  {plain(l.blurb)}
                 </span>
                 <span className="post-card__read mt-auto pt-[18px] font-roboto text-[13px] font-medium text-brand transition-colors">
-                  {t.go} &rarr;
+                  {plain(t.go)} &rarr;
                 </span>
               </Link>
             ))}

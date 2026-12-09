@@ -2,6 +2,7 @@ import { pageMetadata } from '@/lib/page-meta'
 import { StateHubPage } from '@/components/sections/locations/StateHubPage'
 import { TEXAS_HUB } from '@/data/state-hubs'
 import { content } from '@/lib/page-content'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * /texas/ (until 5 Nov 2026 /texas-recycling/; that URL is deleted, no redirect) — the Texas state hub (14 Oct 2026), the Minnesota and
@@ -15,6 +16,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function TexasHubPage() {
+  setPagePath('/texas/')
   const f = await content('hub/texas')
   return <StateHubPage f={f} layout={LAYOUT} />
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { plain } from '@/components/ui/Inline'
 
 /**
  * The body of a blog post: the reading-progress track, the article column and
@@ -217,7 +218,7 @@ export function ArticleBody({
                             : 'font-roboto text-[13.5px] font-medium text-[#212529] lg:text-[14px] lg:font-normal lg:text-[#666]'
                         }`}
                       >
-                        {h.text}
+                        {plain(h.text)}
                       </span>
                     </a>
                   )

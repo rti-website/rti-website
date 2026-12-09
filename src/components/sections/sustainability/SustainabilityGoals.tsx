@@ -2,6 +2,7 @@ import { Section } from '@/components/design/Frame'
 import { Eyebrow } from '@/components/ui/Bits'
 import { Mark } from './SustainabilityMarks'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Where we're headed — Figma 6383:1164. py 100 on white, gap 50: a 780px
@@ -30,9 +31,9 @@ export async function SustainabilityGoals({ top, height }: { top: number; height
       className="flex flex-col items-start gap-[24px] bg-white px-[20px] py-[48px] lg:items-center lg:gap-[50px] lg:px-0 lg:py-[100px]">
       {/* Heading block — 6383:1236 / 6638:10516..10519 */}
       <div className="flex w-full flex-col items-center gap-[24px] text-center lg:w-[780px] lg:items-center lg:gap-[10px] lg:text-center">
-        <Eyebrow>{GOALS.eyebrow}</Eyebrow>
-        <h2 className="w-full font-sans text-[26px] font-semibold leading-[32px] text-black lg:w-[780px] lg:text-[40px] lg:leading-[1.3]">{GOALS.heading}</h2>
-        <p className="w-full font-roboto text-[16px] leading-[24px] text-muted lg:w-[780px] lg:text-[17px] lg:leading-[1.175]">{GOALS.lead}</p>
+        <Eyebrow>{inline(GOALS.eyebrow)}</Eyebrow>
+        <h2 className="w-full font-sans text-[26px] font-semibold leading-[32px] text-black lg:w-[780px] lg:text-[40px] lg:leading-[1.3]">{inline(GOALS.heading)}</h2>
+        <p className="w-full font-roboto text-[16px] leading-[24px] text-muted lg:w-[780px] lg:text-[17px] lg:leading-[1.175]">{inline(GOALS.lead)}</p>
       </div>
 
       {/* Cards — 6383:1241 / 6638:10520 */}
@@ -43,8 +44,8 @@ export async function SustainabilityGoals({ top, height }: { top: number; height
             <span className="grid size-[44px] shrink-0 place-items-center rounded-full bg-brand fill-white">
               <Mark glyph={c.glyph} size={20} />
             </span>
-            <h3 className="w-full font-sans text-[19px] font-medium leading-[25px] text-heading lg:w-[246px] lg:text-[17px] lg:leading-[1.3]">{c.title}</h3>
-            <p className="w-full font-roboto text-[14px] leading-[21px] text-muted lg:w-[246px] lg:leading-[1.55]">{c.body}</p>
+            <h3 className="w-full font-sans text-[19px] font-medium leading-[25px] text-heading lg:w-[246px] lg:text-[17px] lg:leading-[1.3]">{inline(c.title)}</h3>
+            <p className="w-full font-roboto text-[14px] leading-[21px] text-muted lg:w-[246px] lg:leading-[1.55]">{inline(c.body)}</p>
           </article>
         ))}
       </div>

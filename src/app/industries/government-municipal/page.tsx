@@ -2,6 +2,7 @@ import { ServiceDetailPage } from '@/components/sections/service/ServiceDetailPa
 import { pageMetadata } from '@/lib/page-meta'
 import { content } from '@/lib/page-content'
 import { CONTENT } from '@/data/industries/government-municipal'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Government & Municipal — Figma 6246:1390, the industry detail frame.
@@ -19,6 +20,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function Page() {
+  setPagePath('/industries/government-municipal/')
   // The copy with the admin's edits (Admin -> Pages); metadata above stays on the static import.
   const { CONTENT: copy } = await content('industries/government-municipal')
   return <ServiceDetailPage content={copy} layout={{ intro: 750, accept: 799 }} />

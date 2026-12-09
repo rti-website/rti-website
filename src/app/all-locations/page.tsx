@@ -15,6 +15,7 @@ import { LocationsCoverage } from '@/components/sections/locations/LocationsCove
 import { LIVE_SEO } from '@/data/locations'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Locations — a 1:1 build of Figma frame 6374:4194, at the live URL
@@ -85,6 +86,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function LocationsPage() {
+  setPagePath('/all-locations/')
   /* The nationwide cards link to their location pages once published
      (Admin -> Locations, 24 Sep 2026); read at build, revalidated on save. */
   const [all, { CTA, HERO }] = await Promise.all([loadLocations(), content('locations')])

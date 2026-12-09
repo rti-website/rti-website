@@ -1,5 +1,6 @@
 import { Section } from '@/components/design/Frame'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Environmental impact reporting — Figma 6383:1163. py 90, gap 50, on a
@@ -30,17 +31,17 @@ export async function ImpactReporting({ top, height }: { top: number; height: nu
       {/* Heading block — 6383:1218 / 6638:10309..10310 */}
       <div className="flex w-full flex-col items-center gap-[32px] text-center lg:w-[780px] lg:items-center lg:gap-[10px] lg:text-center">
         <h2 className="w-full font-sans text-[26px] font-semibold leading-[32px] text-white lg:w-[780px] lg:text-[36px] lg:leading-[1.3]">
-          {REPORTING.heading}
+          {inline(REPORTING.heading)}
         </h2>
-        <p className="w-full font-roboto text-[16px] leading-[24px] text-white/75 lg:w-[780px] lg:leading-[1.175]">{REPORTING.lead}</p>
+        <p className="w-full font-roboto text-[16px] leading-[24px] text-white/75 lg:w-[780px] lg:leading-[1.175]">{inline(REPORTING.lead)}</p>
       </div>
 
       {/* Stats — 6383:1221 / 6638:10311, a 2x2 grid on the phone. */}
       <div className="grid w-full grid-cols-2 gap-x-[16px] gap-y-[24px] text-left lg:flex lg:w-auto lg:items-start lg:gap-x-[60px] lg:gap-y-[60px] lg:text-center">
         {REPORTING.stats.map((s) => (
           <div key={s.label} className="flex min-w-0 flex-col items-start gap-[6px] lg:w-[240px] lg:items-center">
-            <p className="w-full font-sans text-[34px] font-semibold leading-[1.3] text-white lg:w-[240px] lg:text-[40px]">{s.value}</p>
-            <p className="w-full font-roboto text-[13.5px] leading-[1.175] text-white/75 lg:w-[240px] lg:text-[14px]">{s.label}</p>
+            <p className="w-full font-sans text-[34px] font-semibold leading-[1.3] text-white lg:w-[240px] lg:text-[40px]">{inline(s.value)}</p>
+            <p className="w-full font-roboto text-[13.5px] leading-[1.175] text-white/75 lg:w-[240px] lg:text-[14px]">{inline(s.label)}</p>
           </div>
         ))}
       </div>
@@ -48,7 +49,7 @@ export async function ImpactReporting({ top, height }: { top: number; height: nu
       {/* Note bar — 6383:1234 / 6638:10326 */}
       <div className="flex min-h-[60px] w-full items-center rounded-[12px] bg-white/10 px-[20px] py-[20px] lg:w-auto lg:justify-center lg:px-[28px] lg:py-[18px]">
         <p className="w-full font-roboto text-[14.5px] leading-[22px] text-white/90 lg:w-[700px] lg:text-center lg:leading-[1.175]">
-          {REPORTING.note}
+          {inline(REPORTING.note)}
         </p>
       </div>
     </Section>

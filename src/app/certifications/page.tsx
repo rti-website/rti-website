@@ -10,6 +10,7 @@ import { CertAccountability } from '@/components/sections/certifications/CertAcc
 import { SEO } from '@/data/certifications-page'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * Certifications — a 1:1 build of Figma frame 6374:4886.
@@ -54,6 +55,7 @@ export const generateMetadata = () => pageMetadata({
 })
 
 export default async function CertificationsPage() {
+  setPagePath('/certifications/')
   const { CTA, HERO } = await content('certifications-page')
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>

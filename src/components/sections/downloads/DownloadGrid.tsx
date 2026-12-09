@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Section } from '@/components/design/Frame'
 import { DOWNLOAD_CARD, type DownloadCard, type DownloadSection } from '@/data/downloads'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * A band of download cards — Figma 6393:1579, 6393:1580 and 6393:1581, and on
@@ -73,10 +74,10 @@ export function DownloadGrid({
     >
       <div className="flex w-full flex-col items-start gap-[20px] lg:w-[820px] lg:items-center lg:gap-[10px]">
         <span className="flex h-[34px] shrink-0 items-center rounded-full bg-[#e8f5ec] px-[20px] font-roboto text-[11px] font-bold tracking-[0.89px] text-[#1b7a3d]">
-          {section.eyebrow}
+          {inline(section.eyebrow)}
         </span>
-        <h2 className="text-center font-sans text-[36px] font-semibold text-black max-lg:w-full max-lg:text-[24px]">{section.heading}</h2>
-        <p className="text-center font-roboto text-[16px] text-[#7e7e7e] max-lg:w-full max-lg:text-[15px]">{section.lead}</p>
+        <h2 className="text-center font-sans text-[36px] font-semibold text-black max-lg:w-full max-lg:text-[24px]">{inline(section.heading)}</h2>
+        <p className="text-center font-roboto text-[16px] text-[#7e7e7e] max-lg:w-full max-lg:text-[15px]">{inline(section.lead)}</p>
       </div>
 
       <div className="flex items-start gap-[24px] max-lg:w-full max-lg:flex-col max-lg:gap-[16px]">
@@ -114,17 +115,17 @@ export function DownloadTile({ card: c, action = DOWNLOAD_CARD.action }: {
             <path d={MARKS[c.glyph]} />
           </svg>
         </span>
-        <span className="font-roboto text-[11px] font-bold tracking-[0.6px] text-[#a6a6a6]">{c.kind}</span>
+        <span className="font-roboto text-[11px] font-bold tracking-[0.6px] text-[#a6a6a6]">{plain(c.kind)}</span>
       </span>
 
-      <span className="w-[346px] font-sans text-[19px] font-medium leading-[25px] text-[#132119] max-lg:w-full">{c.title}</span>
-      <span className="w-[346px] font-roboto text-[14.5px] leading-[22px] text-[#7e7e7e] max-lg:w-full">{c.body}</span>
+      <span className="w-[346px] font-sans text-[19px] font-medium leading-[25px] text-[#132119] max-lg:w-full">{plain(c.title)}</span>
+      <span className="w-[346px] font-roboto text-[14.5px] leading-[22px] text-[#7e7e7e] max-lg:w-full">{plain(c.body)}</span>
 
       <span className="flex items-center gap-[8px] max-lg:py-[14px]">
         <svg viewBox="0 0 20 18" className="size-[16px] fill-brand" aria-hidden="true">
           <path d={DOWNLOAD_MARK} />
         </svg>
-        <span className="font-roboto text-[14px] font-bold leading-[16px] text-brand">{action}</span>
+        <span className="font-roboto text-[14px] font-bold leading-[16px] text-brand">{plain(action)}</span>
       </span>
     </Link>
   )

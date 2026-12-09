@@ -2,6 +2,7 @@
 
 import { BarForm } from '@/components/client/BarForm'
 import { FINDER } from '@/data/locations'
+import { plain } from '@/components/ui/Inline'
 
 /**
  * The locator search bar — Figma 6377:975, the shared BarForm at 680 wide.
@@ -18,7 +19,7 @@ export function LocationSearch() {
       width={680}
       glyph="search"
       label={s.label}
-      placeholder={s.placeholder}
+      placeholder={plain(s.placeholder)}
       button={s.button}
       type="search"
       name="location-search"

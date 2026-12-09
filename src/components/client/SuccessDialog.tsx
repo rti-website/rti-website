@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * The "message sent" pop-up — Asim, 24 Sep 2026: "when someone fills the form
@@ -65,10 +66,10 @@ export function SuccessDialog({
           <Image src="/images/icons/accept-tick.png" alt="" width={90} height={83} className="h-[33px] w-[36px] object-contain" />
         </span>
         <h2 id={titleId} className="font-sans text-[22px] font-semibold leading-[1.25] text-heading lg:text-[26px]">
-          {title}
+          {inline(title)}
         </h2>
         <p id={bodyId} className="font-roboto text-[15px] leading-[1.55] text-muted lg:text-[16px]">
-          {message}
+          {inline(message)}
         </p>
         <button
           type="button"

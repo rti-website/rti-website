@@ -2,6 +2,7 @@ import { Section } from '@/components/design/Frame'
 import { Eyebrow } from '@/components/ui/Bits'
 import { FactsCard } from '@/components/ui/FactsCard'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Company story — Figma 6372:841. Row at x319, 1282 wide: a 700px text column
@@ -23,10 +24,10 @@ export async function AboutStory({ top, height }: { top: number; height: number 
       className="flex flex-col items-center bg-white px-[20px] py-[48px] lg:px-0 lg:py-[100px]">
       <div className="flex w-full flex-col items-start gap-[32px] lg:w-[1282px] lg:flex-row lg:items-start lg:gap-[80px]">
         <div className="flex w-full shrink-0 flex-col items-center gap-[16px] text-center lg:w-[700px] lg:items-start lg:gap-[20px] lg:text-left">
-          <Eyebrow>{STORY.eyebrow}</Eyebrow>
-          <h2 className="font-sans text-[28px] font-semibold leading-[34px] tracking-[-0.5px] text-heading lg:text-[36px] lg:leading-[1.2] lg:tracking-normal">{STORY.heading}</h2>
+          <Eyebrow>{inline(STORY.eyebrow)}</Eyebrow>
+          <h2 className="font-sans text-[28px] font-semibold leading-[34px] tracking-[-0.5px] text-heading lg:text-[36px] lg:leading-[1.2] lg:tracking-normal">{inline(STORY.heading)}</h2>
           {STORY.body.map((p) => (
-            <p key={p} className="font-roboto text-[15px] leading-[22px] text-muted lg:text-[16px] lg:leading-[1.6]">{p}</p>
+            <p key={p} className="font-roboto text-[15px] leading-[22px] text-muted lg:text-[16px] lg:leading-[1.6]">{inline(p)}</p>
           ))}
         </div>
 
@@ -48,7 +49,7 @@ export async function AboutStory({ top, height }: { top: number; height: number 
           Desktop only: on the phone the card stacks under the prose.
         */}
         <div className="w-full max-lg:[&>div]:w-full max-lg:[&_li_span:last-child]:w-full lg:contents lg:[&>div]:mt-[54px]">
-          <FactsCard title={STORY.factsTitle} items={STORY.facts} />
+          <FactsCard title={plain(STORY.factsTitle)} items={STORY.facts} />
         </div>
       </div>
     </Section>

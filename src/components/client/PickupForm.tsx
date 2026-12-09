@@ -7,6 +7,7 @@ import { path } from '@/lib/urls'
 import { trackLead } from '@/components/client/track'
 import { AttributionFields, formAttribution } from '@/components/client/AttributionFields'
 import { SuccessDialog } from '@/components/client/SuccessDialog'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * "Book a Pickup Today" — the ITAD page's form, Figma 6780:2712 (desktop) and
@@ -136,12 +137,12 @@ export function PickupForm({ text: PICKUP }: { text: PickupText }) {
       </div>
 
       <div className="flex w-full flex-col gap-[6px] lg:gap-[8px]">
-        <label htmlFor="pickup-message" className={LABEL}>{F.message.label}</label>
+        <label htmlFor="pickup-message" className={LABEL}>{inline(F.message.label)}</label>
         <textarea
           id="pickup-message"
           name="message"
           rows={3}
-          placeholder={F.message.placeholder}
+          placeholder={plain(F.message.placeholder)}
           className="h-[90px] w-full resize-none rounded-[8px] border border-field bg-white px-[14px] pt-[12px] font-poppins text-[13px] leading-[20px] text-ink outline-none transition-colors placeholder:text-muted focus-visible:border-brand lg:h-[100px] lg:px-[16px] lg:pt-[14px] lg:text-[14px] lg:leading-[22px]"
         />
       </div>
@@ -151,21 +152,21 @@ export function PickupForm({ text: PICKUP }: { text: PickupText }) {
         disabled={state === 'sending'}
         className="btn-pop inline-flex h-[46px] w-full items-center justify-center gap-[8.008px] rounded-[8px] border border-brand bg-brand px-[28.029px] font-roboto text-[15.016px] font-medium leading-[22.523px] tracking-[-0.0801px] text-white transition-opacity disabled:opacity-60 lg:h-[48px] lg:w-[200px]"
       >
-        {state === 'sending' ? PICKUP.sending : PICKUP.submit}
+        {plain(state === 'sending' ? PICKUP.sending : PICKUP.submit)}
         <Image src="/images/icons/arrow-white.svg" alt="" width={18} height={14} className="h-[14.252px] w-[18.213px]" />
       </button>
 
       {/* Announced as well as drawn. Empty until there is something to say, so
           it takes no room in the card the frame measures. */}
       <p aria-live="polite" className="w-full text-center font-roboto text-[14px] leading-[22px] empty:hidden">
-        {state === 'sent' && <span className="text-brand">{PICKUP.sent}</span>}
-        {state === 'error' && error && <span className="text-[#b3261e]">{error}</span>}
+        {state === 'sent' && <span className="text-brand">{inline(PICKUP.sent)}</span>}
+        {state === 'error' && error && <span className="text-[#b3261e]">{inline(error)}</span>}
       </p>
 
       <SuccessDialog
         open={popup !== null}
         onClose={() => setPopup(null)}
-        title={popup?.name ? `${PICKUP.popup.title}, ${popup.name}!` : `${PICKUP.popup.title}!`}
+        title={plain(popup?.name ? `${PICKUP.popup.title}, ${popup.name}!` : `${PICKUP.popup.title}!`)}
         message={PICKUP.popup.body}
       />
     </form>
@@ -184,11 +185,11 @@ function Field({
   return (
     <div className={FIELD}>
       <label htmlFor={`pickup-${id}`} className={LABEL}>
-        {f.label}
+        {inline(f.label)}
         {/* The red required mark, as on the contact form (30 Sep 2026). */}
         {required && <span aria-hidden="true" className="ml-[3px] text-[#d92d20]">*</span>}
       </label>
-      <input id={`pickup-${id}`} name={id} type={type} autoComplete={autoComplete} required={required} placeholder={f.placeholder} className={INPUT} />
+      <input id={`pickup-${id}`} name={id} type={type} autoComplete={autoComplete} required={required} placeholder={plain(f.placeholder)} className={INPUT} />
     </div>
   )
 }
@@ -197,11 +198,11 @@ function Field({
 function Select({ id, f, options }: { id: string; f: { label: string; placeholder: string }; options: readonly { id: string; label: string }[] }) {
   return (
     <div className={FIELD}>
-      <label htmlFor={`pickup-${id}`} className={LABEL}>{f.label}</label>
+      <label htmlFor={`pickup-${id}`} className={LABEL}>{inline(f.label)}</label>
       <div className="relative">
         <select id={`pickup-${id}`} name={id} defaultValue="" className={`${INPUT} appearance-none pr-[40px] text-muted`}>
-          <option value="" disabled>{f.placeholder}</option>
-          {options.map((o) => <option key={o.id} value={o.id} className="text-ink">{o.label}</option>)}
+          <option value="" disabled>{plain(f.placeholder)}</option>
+          {options.map((o) => <option key={o.id} value={o.id} className="text-ink">{plain(o.label)}</option>)}
         </select>
         {/* The same 16px chevron ContactForm's selects carry (Figma 6780:2744,
             14px on the phone). */}

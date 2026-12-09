@@ -11,6 +11,7 @@ import { SEO } from '@/data/industries'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { PICKUP_HREF, QUOTE_HREF } from '@/lib/urls'
+import { setPagePath } from '@/lib/page-scope'
 
 /**
  * All Industries — a 1:1 build of Figma frame 6246:1006 (1920 x 3068).
@@ -57,6 +58,7 @@ export const generateMetadata = () => pageMetadata({
 const FOOTER_TOP = 2387.035
 
 export default async function IndustriesPage() {
+  setPagePath('/industries/')
   const { CATALOGUE_HEADING, CTA, HERO, INDUSTRIES } = await content('industries')
   // The shared compliance line, from its own document (it was
   // CERTIFICATIONS_BODY, a copy of it in src/data/industries.ts).

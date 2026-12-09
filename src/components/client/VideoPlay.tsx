@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { plain } from '@/components/ui/Inline'
 
 /**
  * The play button and "Watch Video" label on the homepage How It Works card
@@ -46,9 +47,9 @@ export function VideoPlay({
         <span className={`grid place-items-center transition-transform duration-200 group-hover:scale-105 ${iconClass}`}>
           <Image src="/images/icons/play-116.svg" alt="" width={116} height={116} className="size-full" unoptimized />
         </span>
-        <span className={labelClass}>{label}</span>
+        <span className={labelClass}>{plain(label)}</span>
       </button>
-      {open && <Player src={src} title={title} onClose={() => setOpen(false)} />}
+      {open && <Player src={src} title={plain(title)} onClose={() => setOpen(false)} />}
     </>
   )
 }
@@ -62,7 +63,7 @@ function Player({ src, title, onClose }: { src: string; title: string; onClose: 
   return createPortal(
     <dialog
       ref={ref}
-      aria-label={title}
+      aria-label={plain(title)}
       onClose={onClose}
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
       className="m-auto w-[calc(100%-24px)] max-w-[1100px] overflow-visible border-0 bg-transparent p-0 backdrop:bg-[#0c2230]/80"
@@ -80,7 +81,7 @@ function Player({ src, title, onClose }: { src: string; title: string; onClose: 
         </button>
         <video
           src={src}
-          title={title}
+          title={plain(title)}
           controls
           autoPlay
           playsInline

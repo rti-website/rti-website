@@ -2,6 +2,7 @@ import { HOME_BELOW_HOW_SHIFT, HOME_MAILIN_H } from '@/lib/layout'
 import { Section } from '@/components/design/Frame'
 import { Btn } from '@/components/ui/Bits'
 import { content } from '@/lib/page-content'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * The homepage's mail-in band, right under Our Strategic National Network
@@ -24,8 +25,8 @@ export async function MailInBand() {
       className="flex items-center justify-center bg-white px-[20px] py-[24px] lg:p-0"
     >
       <div className="flex w-full flex-col items-center gap-[16px] rounded-[16px] border border-[#cfe5e7] bg-[#eaf4f5] px-[22px] py-[26px] text-center lg:w-[1282px] lg:flex-row lg:justify-between lg:gap-[32px] lg:px-[48px] lg:py-[34px] lg:text-left">
-        <p className="font-sans text-[18px] font-semibold leading-[1.35] text-heading lg:text-[24px]">{B.text}</p>
-        <Btn href={B.button.href} variant="colored" className="shrink-0">{B.button.label}</Btn>
+        <p className="font-sans text-[18px] font-semibold leading-[1.35] text-heading lg:text-[24px]">{inline(B.text)}</p>
+        <Btn href={B.button.href} variant="colored" className="shrink-0">{plain(B.button.label)}</Btn>
       </div>
     </Section>
   )

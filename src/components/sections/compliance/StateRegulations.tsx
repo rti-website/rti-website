@@ -1,6 +1,7 @@
 import { Section } from '@/components/design/Frame'
 import { Eyebrow } from '@/components/ui/Bits'
 import { content } from '@/lib/page-content'
+import { inline } from '@/components/ui/Inline'
 
 /**
  * Minnesota & Wisconsin law — Figma 6389:1528, and on a phone 6674:5334 in
@@ -28,11 +29,11 @@ export async function StateRegulations({ top, height }: { top: number; height: n
       className="flex flex-col items-start gap-[24px] bg-[#fcfcfc] px-[20px] py-[48px] lg:items-center lg:gap-[50px] lg:px-0 lg:py-[100px]">
       {/* Heading block — 6389:1572 */}
       <div className="flex w-full flex-col items-center gap-[24px] text-center lg:w-[780px] lg:items-center lg:gap-[10px] lg:text-center">
-        <Eyebrow>{STATE_LAW.eyebrow}</Eyebrow>
+        <Eyebrow>{inline(STATE_LAW.eyebrow)}</Eyebrow>
         <h2 className="w-[780px] font-sans text-[40px] font-semibold leading-[1.3] text-black max-lg:w-full max-lg:text-[26px] max-lg:leading-[32px]">
-          {STATE_LAW.heading}
+          {inline(STATE_LAW.heading)}
         </h2>
-        <p className="w-[780px] font-roboto text-[17px] leading-[1.175] text-muted max-lg:w-full max-lg:text-[16px] max-lg:leading-[24px]">{STATE_LAW.lead}</p>
+        <p className="w-[780px] font-roboto text-[17px] leading-[1.175] text-muted max-lg:w-full max-lg:text-[16px] max-lg:leading-[24px]">{inline(STATE_LAW.lead)}</p>
       </div>
 
       {/* Cards — 6389:1577 */}
@@ -41,9 +42,9 @@ export async function StateRegulations({ top, height }: { top: number; height: n
           <article key={c.tag}
             className="flex w-[629px] shrink-0 flex-col items-start gap-[18px] rounded-[12px] border border-line bg-white p-[36px] max-lg:w-full max-lg:gap-[16px] max-lg:p-[24px]">
             <span className="inline-flex h-[28px] items-center whitespace-nowrap rounded-full bg-accent-soft px-[14px] font-roboto text-[11px] font-bold uppercase tracking-[0.6px] text-accent">
-              {c.tag}
+              {inline(c.tag)}
             </span>
-            <h3 className="w-[557px] font-sans text-[22px] font-medium leading-[1.3] text-heading max-lg:w-full max-lg:text-[20px] max-lg:leading-[26px]">{c.title}</h3>
+            <h3 className="w-[557px] font-sans text-[22px] font-medium leading-[1.3] text-heading max-lg:w-full max-lg:text-[20px] max-lg:leading-[26px]">{inline(c.title)}</h3>
             <ul className="flex w-[557px] flex-col gap-[12px] max-lg:w-full max-lg:gap-[10px]">
               {c.points.map((t) => (
                 <li key={t} className="flex items-start gap-[10px]">
@@ -51,7 +52,7 @@ export async function StateRegulations({ top, height }: { top: number; height: n
                   {/* `flex-1` rather than a width below lg: `w-full` here would
                       be the whole list, and the dot and its 10px gap would push
                       that much off the right edge. */}
-                  <span className="w-[545px] font-poppins text-[14.5px] leading-[1.55] text-[#333] max-lg:w-auto max-lg:min-w-px max-lg:flex-1 max-lg:text-[14px] max-lg:leading-[21px]">{t}</span>
+                  <span className="w-[545px] font-poppins text-[14.5px] leading-[1.55] text-[#333] max-lg:w-auto max-lg:min-w-px max-lg:flex-1 max-lg:text-[14px] max-lg:leading-[21px]">{inline(t)}</span>
                 </li>
               ))}
             </ul>

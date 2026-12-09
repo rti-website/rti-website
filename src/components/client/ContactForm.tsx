@@ -16,6 +16,7 @@ import { ServicePicker } from '@/components/client/ServicePicker'
 import type { DropoffSite } from '@/lib/dropoff-sites'
 import type { NO_PICKUP } from '@/data/contact'
 import type { AddressSuggestion } from '@/app/api/address/route'
+import { inline, plain } from '@/components/ui/Inline'
 
 /**
  * Contact form — Figma 6370:758 / 6365:1082 for the look, and since 23 Sep
@@ -507,18 +508,18 @@ export function ContactForm({
         <div id="contact-address-hint" aria-live="polite">
           {hint && (
             <div className={`flex flex-wrap items-center gap-x-[8px] gap-y-[6px] pt-[8px] font-roboto text-[13px] leading-[20px] ${hint.tone === 'warn' ? 'text-[#b3261e]' : 'text-label'}`}>
-              <span>{hint.text}</span>
+              <span>{inline(hint.text)}</span>
               {hint.fix && (
                 <button type="button" className="font-medium text-brand underline underline-offset-2"
                   onClick={() => { put('city', hint.fix!.city, true); put('state', hint.fix!.state, true); setHint(null) }}>
-                  Use {hint.fix.city}, {hint.fix.state}
+                  Use {plain(hint.fix.city)}, {plain(hint.fix.state)}
                 </button>
               )}
               {hint.zips?.map((z) => (
                 <button key={z} type="button"
                   className="h-[28px] rounded-[6px] border border-field bg-white px-[10px] font-poppins text-[13px] text-ink transition-colors hover:border-brand focus-visible:border-brand"
                   onClick={() => { put('zip', z, false); setBad(null); setHint(null) }}>
-                  {z}
+                  {plain(z)}
                 </button>
               ))}
               {hint.credit && (
@@ -533,17 +534,17 @@ export function ContactForm({
 
       <div className={ROW}>
         <div className={FIELD}>
-          <label htmlFor="contact-service" className={LABEL}>{F.service.label}<Req /></label>
+          <label htmlFor="contact-service" className={LABEL}>{inline(F.service.label)}<Req /></label>
           {/* Several at once, or the visitor's own words (30 Sep 2026): see
               ServicePicker. Was a single text box with a <datalist>. */}
           <ServicePicker options={serviceInterest} value={services} onChange={(v) => { setServices(v); setBad(null) }}
-            placeholder={F.service.placeholder} invalid={invalid('service')} inputClass={INPUT} />
+            placeholder={plain(F.service.placeholder)} invalid={invalid('service')} inputClass={INPUT} />
         </div>
         {!fixed && <div className={FIELD}>
-          <label htmlFor="contact-audience" className={LABEL}>{F.audience.label}<Req /></label>
+          <label htmlFor="contact-audience" className={LABEL}>{inline(F.audience.label)}<Req /></label>
           <div className="relative">
             <select id="contact-audience" name="audience" defaultValue={AUDIENCES[0]} onChange={(e) => { setAudience(e.target.value); if (bad === 'company') { setBad(null); setError(null); setState('idle') } }} className={`${INPUT} appearance-none pr-[44px]`}>
-              {AUDIENCES.map((o, i) => <option key={o} value={o}>{FORM.audiences[i] ?? o}</option>)}
+              {AUDIENCES.map((o, i) => <option key={o} value={o}>{plain(FORM.audiences[i] ?? o)}</option>)}
             </select>
             <Chevron />
           </div>
@@ -559,26 +560,26 @@ export function ContactForm({
           is in gets skipped, and this way every lead carries the answer. Posts
           as `referral`, which the lead email and Admin -> Leads already show. */}
       <div className={FIELD}>
-        <label htmlFor="contact-referral" className={LABEL}>{F.heard.label}<Req /></label>
+        <label htmlFor="contact-referral" className={LABEL}>{inline(F.heard.label)}<Req /></label>
         <div className="relative">
           <select id="contact-referral" name="referral" required defaultValue="" aria-invalid={invalid('referral')}
             onChange={() => setBad(null)}
             className={`${INPUT} appearance-none pr-[44px] invalid:text-muted`}>
-            <option value="" disabled>{F.heard.placeholder}</option>
-            {FORM.heard.map((o) => <option key={o} value={o} className="text-ink">{o}</option>)}
+            <option value="" disabled>{plain(F.heard.placeholder)}</option>
+            {FORM.heard.map((o) => <option key={o} value={o} className="text-ink">{plain(o)}</option>)}
           </select>
           <Chevron />
         </div>
       </div>
 
       <div className="flex w-full flex-col gap-[8px]">
-        <label htmlFor="contact-message" className={LABEL}>{F.message.label}</label>
+        <label htmlFor="contact-message" className={LABEL}>{inline(F.message.label)}</label>
         <textarea
           id="contact-message"
           name="message"
           rows={4}
           maxLength={FORM.messageMax}
-          placeholder={F.message.placeholder}
+          placeholder={plain(F.message.placeholder)}
           aria-invalid={invalid('message')}
           aria-describedby="contact-message-count"
           onInput={(e) => { setCount(e.currentTarget.value.length); setBad(null) }}
@@ -593,7 +594,7 @@ export function ContactForm({
         <input id="contact-consent" name="consent" value="yes" type="checkbox" required aria-invalid={invalid('consent')}
           onChange={() => setBad(null)}
           className="mt-[1px] size-[18px] shrink-0 accent-brand" />
-        <span>{FORM.consent}<Req /></span>
+        <span>{inline(FORM.consent)}<Req /></span>
       </label>
 
       <div className="flex w-full flex-col gap-[12px]">
@@ -602,21 +603,21 @@ export function ContactForm({
           disabled={state === 'sending'}
           className="btn-pop inline-flex h-[48.05px] w-fit items-center gap-[8.008px] rounded-[8px] border border-brand bg-brand px-[28.029px] font-roboto text-[15.016px] font-medium leading-[22.523px] tracking-[-0.0801px] text-white disabled:opacity-60"
         >
-          {state === 'sending' ? FORM.sending : FORM.submit}
+          {plain(state === 'sending' ? FORM.sending : FORM.submit)}
           <Image src="/images/icons/arrow-white.svg" alt="" width={18} height={14} className="h-[14.252px] w-[18.213px]" />
         </button>
 
         {/* aria-live so the result is announced, not just drawn. */}
         <p aria-live="polite" className="min-h-[22px] font-roboto text-[14px] leading-[22px]">
-          {state === 'sent' && <span className="text-brand">{FORM.sent}</span>}
-          {state === 'error' && error && <span className="text-[#b3261e]">{error}</span>}
+          {state === 'sent' && <span className="text-brand">{inline(FORM.sent)}</span>}
+          {state === 'error' && error && <span className="text-[#b3261e]">{inline(error)}</span>}
         </p>
       </div>
 
       <SuccessDialog
         open={popup !== null}
         onClose={() => setPopup(null)}
-        title={popup?.name ? `${FORM.popup.title}, ${popup.name}!` : `${FORM.popup.title}!`}
+        title={plain(popup?.name ? `${FORM.popup.title}, ${popup.name}!` : `${FORM.popup.title}!`)}
         message={FORM.popup.body}
       />
     </form>
@@ -691,12 +692,12 @@ function AddressField({ f, onPick, invalid, onEdit }: {
   return (
     <div className={FIELD}>
       {/* Required since 1 Oct 2026 (Asim: "add * in form in address also"). */}
-      <label htmlFor="contact-address" className={LABEL}>{f.label}<Req /></label>
+      <label htmlFor="contact-address" className={LABEL}>{inline(f.label)}<Req /></label>
       <div className="relative">
         <input id="contact-address" name="address" type="text" required maxLength={200} autoComplete="off" aria-invalid={invalid}
           role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={listId}
           aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
-          placeholder={f.placeholder} className={INPUT}
+          placeholder={plain(f.placeholder)} className={INPUT}
           onInput={onInput} onKeyDown={onKeyDown}
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           onFocus={() => { if (items.length) setOpen(true) }} />
@@ -711,7 +712,7 @@ function AddressField({ f, onPick, invalid, onEdit }: {
                 <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-[2px] size-[16px] shrink-0 fill-brand">
                   <path d="M8 1a5 5 0 0 0-5 5c0 3.6 4.5 8.6 4.7 8.8a.4.4 0 0 0 .6 0C8.5 14.6 13 9.6 13 6a5 5 0 0 0-5-5Zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z" />
                 </svg>
-                <span><span className="font-medium text-heading">{a.line}</span>{`, ${a.city}, ${a.state}${a.zip ? ` ${a.zip}` : ''}`}</span>
+                <span><span className="font-medium text-heading">{inline(a.line)}</span>{inline(`, ${a.city}, ${a.state}${a.zip ? ` ${a.zip}` : ''}`)}</span>
               </li>
             ))}
           </ul>
@@ -758,11 +759,11 @@ function Field({
 }) {
   return (
     <div className={FIELD}>
-      <label htmlFor={`contact-${id}`} className={LABEL}>{f.label}{required && <Req />}</label>
+      <label htmlFor={`contact-${id}`} className={LABEL}>{inline(f.label)}{required && <Req />}</label>
       <input id={`contact-${id}`} name={id} type={type} inputMode={inputMode} autoComplete={autoComplete}
         required={required} minLength={minLength} maxLength={maxLength} pattern={pattern}
         aria-invalid={invalid} aria-describedby={describedBy} onInput={onInput} onBlur={onBlur}
-        placeholder={f.placeholder} className={INPUT} />
+        placeholder={plain(f.placeholder)} className={INPUT} />
     </div>
   )
 }
