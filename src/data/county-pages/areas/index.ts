@@ -77,7 +77,6 @@ import { COMPUTER_RECYCLE_DES_MOINES } from './computer-recycle-des-moines'
 import { ELECTRONIC_RECYCLING_DES_MOINES } from './electronic-recycling-des-moines'
 import { COMPUTER_RECYCLE_MILWAUKEE } from './computer-recycle-milwaukee'
 import { TV_RECYCLING_MILWAUKEE } from './tv-recycling-milwaukee'
-import { LIGHT_BULB_RECYCLING_MINNEAPOLIS } from './light-bulb-recycling-minneapolis'
 
 /**
  * THE AREA PAGES (29 Sep 2026): 49 old WordPress location pages that had been
@@ -136,7 +135,6 @@ export const AREA_PAGES: CountyPage[] = [
   SHREDDING_MILWAUKEE, SHREDDING_MADISON, SHREDDING_DES_MOINES, TV_RECYCLING_DES_MOINES,
   COMPUTER_RECYCLE_DES_MOINES, ELECTRONIC_RECYCLING_DES_MOINES,
   COMPUTER_RECYCLE_MILWAUKEE, TV_RECYCLING_MILWAUKEE,
-  LIGHT_BULB_RECYCLING_MINNEAPOLIS,
 ]
 
 export type AreaDocKey =
@@ -218,7 +216,6 @@ export type AreaDocKey =
   | 'area/electronic-recycling-des-moines'
   | 'area/computer-recycle-milwaukee'
   | 'area/tv-recycling-milwaukee'
-  | 'area/light-bulb-recycling-minneapolis'
 
 export const AREA_DOC_KEY = new Map<CountyPage, AreaDocKey>([
   [BLAINE, 'area/blaine'], [MILWAUKEE, 'area/milwaukee'],
@@ -270,6 +267,5 @@ export const AREA_DOC_KEY = new Map<CountyPage, AreaDocKey>([
   [ELECTRONIC_RECYCLING_DES_MOINES, 'area/electronic-recycling-des-moines'],
   [COMPUTER_RECYCLE_MILWAUKEE, 'area/computer-recycle-milwaukee'],
   [TV_RECYCLING_MILWAUKEE, 'area/tv-recycling-milwaukee'],
-  [LIGHT_BULB_RECYCLING_MINNEAPOLIS, 'area/light-bulb-recycling-minneapolis'],
   [WILLIAMSTON_SOUTH_CAROLINA, 'area/williamston-south-carolina'],
 ])

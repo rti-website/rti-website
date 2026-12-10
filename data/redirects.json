@@ -85,6 +85,11 @@
     "statusCode": 301
   },
   {
+    "source": "/light-bulb-recycling-minneapolis/",
+    "destination": "/minnesota-recycling/bulb-recycle-minneapolis/",
+    "statusCode": 301
+  },
+  {
     "source": "/locations/",
     "destination": "/all-locations/",
     "statusCode": 301

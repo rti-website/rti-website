@@ -89,7 +89,6 @@ import { COMPUTER_RECYCLE_DES_MOINES } from './areas/computer-recycle-des-moines
 import { ELECTRONIC_RECYCLING_DES_MOINES } from './areas/electronic-recycling-des-moines'
 import { COMPUTER_RECYCLE_MILWAUKEE } from './areas/computer-recycle-milwaukee'
 import { TV_RECYCLING_MILWAUKEE } from './areas/tv-recycling-milwaukee'
-import { LIGHT_BULB_RECYCLING_MINNEAPOLIS } from './areas/light-bulb-recycling-minneapolis'
 import { LOCATION_PAGES } from './index'
 
 /**
@@ -156,7 +155,6 @@ export const DIRECTORY: DirectoryGroup[] = [
   { heading: 'Minneapolis', page: MINNEAPOLIS, state: 'Minnesota', links: [
     l(BATTERY_RECYCLING_IN_MINNEAPOLIS, 'Battery Recycling', 'Battery Recycling Minneapolis'),
     l(BULB_RECYCLE_MINNEAPOLIS, 'Bulb Recycling', 'Bulb Recycling Minneapolis'),
-    l(LIGHT_BULB_RECYCLING_MINNEAPOLIS, 'Light Bulb Recycling', 'Light Bulb Recycling Minneapolis'),
     l(COMPUTER_RECYCLE_MINNEAPOLIS, 'Computer Recycling', 'Computer Recycling Minneapolis'),
   ] },
   // Duluth gets its column back (29 Oct 2026, three more Duluth pages); the

@@ -103,8 +103,7 @@ const GROUPS: { group: string; urls: string[] }[] = [
     "/minnesota-recycling/minneapolis/",
     "/minnesota-recycling/battery-recycling-in-minneapolis/",
     "/minnesota-recycling/bulb-recycle-minneapolis/",
-    "/minnesota-recycling/computer-recycle-minneapolis/",
-    "/light-bulb-recycling-minneapolis/"
+    "/minnesota-recycling/computer-recycle-minneapolis/"
   ] },
   { group: "Minnesota: statewide services", urls: [
     "/minnesota/blaine/shredding/",

@@ -10,6 +10,11 @@ import type { CountyPage } from '../types'
  * "Flourescent" in two headings; a sentence that stopped at "hand them over
  * to an", finished as "an authorised recycler"; "trusted provide" is
  * "trusted providers".
+ *
+ * NOT BUILT since 10 Dec 2026: management asked for this URL to 301 to
+ * /minnesota-recycling/bulb-recycle-minneapolis/ (data/url-map.csv). The page
+ * is out of the areas index, directory, sitemap and Admin -> Pages; the copy
+ * stays here in case it is wanted back.
  */
 export const LIGHT_BULB_RECYCLING_MINNEAPOLIS: CountyPage = {
   url: "/light-bulb-recycling-minneapolis/",

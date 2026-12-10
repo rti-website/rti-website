@@ -125,7 +125,6 @@ import { COMPUTER_RECYCLE_DES_MOINES } from '@/data/county-pages/areas/computer-
 import { ELECTRONIC_RECYCLING_DES_MOINES } from '@/data/county-pages/areas/electronic-recycling-des-moines'
 import { COMPUTER_RECYCLE_MILWAUKEE } from '@/data/county-pages/areas/computer-recycle-milwaukee'
 import { TV_RECYCLING_MILWAUKEE } from '@/data/county-pages/areas/tv-recycling-milwaukee'
-import { LIGHT_BULB_RECYCLING_MINNEAPOLIS } from '@/data/county-pages/areas/light-bulb-recycling-minneapolis'
 import { LANDING_WISCONSIN_BATTERY_RECYCLING } from '@/data/landing-pages/wisconsin-battery-recycling'
 import { LANDING_WISCONSIN_ELECTRONIC_RECYCLE } from '@/data/landing-pages/wisconsin-electronic-recycle'
 import { LANDING_WISCONSIN_LIGHT_BULBS } from '@/data/landing-pages/wisconsin-light-bulbs'
@@ -453,7 +452,6 @@ export const DOCS = {
   'area/electronic-recycling-des-moines': { title: "Sustainable Electronic Recycling in Des Moines", group: 'Location pages', urls: [ELECTRONIC_RECYCLING_DES_MOINES.url], data: one(ELECTRONIC_RECYCLING_DES_MOINES) },
   'area/computer-recycle-milwaukee': { title: "Computer Recycling in Milwaukee Wisconsin", group: 'Location pages', urls: [COMPUTER_RECYCLE_MILWAUKEE.url], data: one(COMPUTER_RECYCLE_MILWAUKEE) },
   'area/tv-recycling-milwaukee': { title: "TV Recycling in Milwaukee WI", group: 'Location pages', urls: [TV_RECYCLING_MILWAUKEE.url], data: one(TV_RECYCLING_MILWAUKEE) },
-  'area/light-bulb-recycling-minneapolis': { title: "Light Bulb Recycling In Minneapolis", group: 'Location pages', urls: [LIGHT_BULB_RECYCLING_MINNEAPOLIS.url], data: one(LIGHT_BULB_RECYCLING_MINNEAPOLIS) },
   'area/oconomowoc-recycling-center': { title: "Oconomowoc Recycling Center", group: 'Location pages', urls: [OCONOMOWOC_RECYCLING_CENTER.url], data: one(OCONOMOWOC_RECYCLING_CENTER) },
   'area/waukesha-electronic-recycling': { title: "Sustainable Electronic Recycling in Waukesha WI", group: 'Location pages', urls: [WAUKESHA_ELECTRONIC_RECYCLING.url], data: one(WAUKESHA_ELECTRONIC_RECYCLING) },
   'area/battery-recycling-waukesha': { title: "Battery Recycling Waukesha", group: 'Location pages', urls: [BATTERY_RECYCLING_WAUKESHA.url], data: one(BATTERY_RECYCLING_WAUKESHA) },

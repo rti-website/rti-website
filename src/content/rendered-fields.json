@@ -3985,26 +3985,6 @@
     "sections.*.cards.*.title",
     "sections.*.heading"
   ],
-  "area/light-bulb-recycling-minneapolis": [
-    "about.blocks.*.h2",
-    "about.blocks.*.p",
-    "about.heading",
-    "company.lines.*.text",
-    "company.name",
-    "company.text",
-    "county",
-    "hero.button.href",
-    "hero.button.label",
-    "hero.crumb",
-    "hero.h1",
-    "hero.lead",
-    "hero.secondary.href",
-    "hero.secondary.label",
-    "sections.*.blocks.*.h2",
-    "sections.*.blocks.*.list.*.title",
-    "sections.*.blocks.*.p",
-    "sections.*.heading"
-  ],
   "local/minnesota-blaine-electronic-recycling": [
     "after.*.blocks.*.links.*.href",
     "after.*.blocks.*.links.*.label",
