@@ -678,5 +678,10 @@
     "source": "/shredding-minnesota/minneapolis/",
     "destination": "/minnesota/blaine/paper-shredding/",
     "statusCode": 301
+  },
+  {
+    "source": "/wisconsin/",
+    "destination": "/wisconsin-recycling/",
+    "statusCode": 301
   }
 ]
