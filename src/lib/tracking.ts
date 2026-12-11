@@ -248,6 +248,7 @@ export async function trackingRuntime(): Promise<TrackingRuntime> {
 
 /**
  * The one inline script in <head>. Plain ES2017, no framework, ~2 KB.
+ * Its tags load late on purpose: see LATER_MS below.
  *
  *  1. dataLayer exists before anything else runs.
  *  2. Attribution: any campaign parameter on this URL replaces the cookie
@@ -349,9 +350,28 @@ if(v){writeAttr(w.__rtiAttr);try{sessionStorage.removeItem(C.held)}catch(e){}if(
 else{try{if(w.__rtiAttr)sessionStorage.setItem(C.held,JSON.stringify(w.__rtiAttr))}catch(e){}kill(C.cookie);d.cookie.split(';').forEach(function(c){var n=c.split('=')[0].trim();if(/^(_ga|_gid|_gat|_gcl_|_uet|_fbp|_clck|_clsk|MUID)/.test(n))kill(n)})}
 try{w.dispatchEvent(new CustomEvent(C.event,{detail:{necessary:true,analytics:cs.analytics,decided:true,gpc:gpc}}))}catch(e){}
 return{reload:was&&!v}};
-function start(){started=true;w.__rtiPageView();tags()}
+var later=[],fired=false,EV=['pointerdown','keydown','touchstart','scroll','wheel'];
+function fire(){if(fired)return;fired=true;EV.forEach(function(e){w.removeEventListener(e,fire,{passive:true})});later.splice(0).forEach(function(f){try{f()}catch(e){}})}
+w.__rtiLater=function(f){if(fired)f();else later.push(f)};EV.forEach(function(e){w.addEventListener(e,fire,{passive:true})});
+function arm(){setTimeout(fire,${LATER_MS})}if(d.readyState==='complete')arm();else w.addEventListener('load',arm);
+function start(){started=true;w.__rtiPageView();w.__rtiLater(tags)}
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',start);else start()})();`
 }
+
+/**
+ * WHEN THE TAGS LOAD (11 Dec 2026, PageSpeed). GTM (and with it GA4, Google
+ * Ads, Clarity), the direct GA4 tag and the Tawk.to chat are third party
+ * scripts that kept the phone's main thread busy for about two seconds while
+ * the page was still loading: PageSpeed mobile 78, Total Blocking Time in the
+ * red. They now start on the visitor's first tap, scroll, wheel or key press,
+ * or LATER_MS after the page has loaded, whichever comes first
+ * (window.__rtiLater). Everything that happens before that still counts: the
+ * page view, CTA clicks, tap to call and lead events are pushed onto the
+ * dataLayer straight away and GTM processes the queue when it loads, and the
+ * rti_attr cookie is written at once as before. A visitor who leaves within
+ * five seconds without touching the page is not seen by GA4.
+ */
+export const LATER_MS = 5000
 
 /**
  * The attribution cookie, read on the server. /api/leads calls this with the
