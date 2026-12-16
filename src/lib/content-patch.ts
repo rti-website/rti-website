@@ -99,6 +99,35 @@ export function fieldKind(key: string, value: string): FieldKind {
   return LONG_KEYS.test(key) || value.length > 90 ? 'long' : 'text'
 }
 
+/* ---------------------------------------------- added sections (16 Dec 2026) -- */
+
+/**
+ * A section a content writer adds to a page (Admin -> Pages, "Add a section",
+ * 16 Dec 2026: "we can only edit the existing page and add a few lines; we
+ * can't add an image or an entire section"). Every field is a string so one
+ * template cleans any kind of section:
+ *
+ *   kind     text | image | imageText | cta
+ *   at       where on the page: a slot id from <Main> ("m3" = before the
+ *            page's 4th block, "m$" = at the end), see src/components/ui/Main.tsx
+ *   body     paragraphs, a blank line between them; "- " starts a bullet;
+ *            [words](/page/) links and **bold** as everywhere else
+ *   side     imageText: the picture on the "left" or "right"
+ *   tone     white | grey | green: the band's background
+ */
+export const SECTION_TEMPLATE = {
+  id: '', at: '', kind: 'text', heading: '', body: '', image: '', alt: '', caption: '',
+  side: 'right', button: '', href: '', tone: 'white',
+}
+export type AddedSection = typeof SECTION_TEMPLATE
+
+/**
+ * Lists that are empty in the code but take items of a known shape. A plain
+ * empty list only takes lines of text (see cleanLike), so these name the
+ * shape their items are cleaned to.
+ */
+const FREE_LISTS: Record<string, Obj> = { SECTIONS: SECTION_TEMPLATE }
+
 /* ------------------------------------------------------------------ paths -- */
 
 export function splitPath(path: string): string[] {
@@ -231,6 +260,7 @@ export function applyPatch<T>(defaults: T, patch: Patch | null | undefined): T {
 /** The first item of the default list at `path`, wrapped as a template list. */
 function getTemplate(defaults: unknown, path: string): unknown {
   const d = getAt(defaults, path)
+  if (Array.isArray(d) && !d.length && FREE_LISTS[path]) return [FREE_LISTS[path]]
   return Array.isArray(d) && d.length ? d : undefined
 }
 
@@ -249,6 +279,13 @@ export function diffPatch(defaults: unknown, edited: unknown): Patch {
   function walk(d: unknown, e: unknown, path: string) {
     if (Array.isArray(d)) {
       if (!Array.isArray(e)) return
+      // A free list is stored whole, item keys and all (an added section's
+      // `at` and `kind` are hidden keys that a field-by-field walk would skip).
+      if (FREE_LISTS[path]) {
+        const c = cleanLike([FREE_LISTS[path]], e)
+        if (c !== undefined && JSON.stringify(c) !== JSON.stringify(d)) out[path] = c
+        return
+      }
       if (d.length !== e.length || reordered(d, e)) {
         const c = cleanLike(d.length ? d : e, e)
         if (c !== undefined && JSON.stringify(c) !== JSON.stringify(d)) out[path] = c

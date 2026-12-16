@@ -14,6 +14,7 @@ import type { AboutBlock, AreaSection, CompanyLine, CountyPage as Page } from '@
 import { content } from '@/lib/page-content'
 import type { DocData } from '@/content/registry'
 import { inline, plain } from '@/components/ui/Inline'
+import { Main } from '@/components/ui/Main'
 
 /** The blocks every county and area page shares (src/data/county-pages/shared.ts), as Admin -> Pages has them. */
 type Shared = DocData<'county-shared'>
@@ -47,7 +48,7 @@ export async function CountyPage({ page }: { page: Page }) {
   return (
     <FlowCanvas>
       <Header />
-      <main>
+      <Main>
         <Hero page={page} />
         {page.quickInfo && (
           /* 7233:9339 — the facility pages' bar, white band, py50. */
@@ -86,7 +87,7 @@ export async function CountyPage({ page }: { page: Page }) {
           })
         })()}
         {page.company && <Company company={page.company} shared={shared} />}
-      </main>
+      </Main>
       <div className="relative lg:h-[var(--footer-h)]" style={{ '--footer-h': `${FOOTER_H}px` } as React.CSSProperties}>
         <Footer top={0} />
       </div>

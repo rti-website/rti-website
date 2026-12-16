@@ -18,6 +18,7 @@ import { KitTip } from '@/components/ui/KitTip'
 import { inlineLinks } from '@/components/ui/InlineLinks'
 import { content as pageContent } from '@/lib/page-content'
 import { inline, plain } from '@/components/ui/Inline'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Every service detail page — Figma frame 6142:2048 "Service Details".
@@ -130,7 +131,7 @@ export async function ServiceDetailPage({
   return (
     <Canvas height={Math.round(footerTop + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero
           label="6142:2050"
           centerY
@@ -229,7 +230,7 @@ export async function ServiceDetailPage({
         />
 
         <ServicesCta top={ctaTop} label="6146:2431" content={content.kitTip ? { ...content.cta, tip: content.cta.tip ?? content.kitTip } : content.cta} />
-      </main>
+      </Main>
       <Footer top={footerTop} />
     </Canvas>
   )

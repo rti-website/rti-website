@@ -11,6 +11,7 @@ import { blogCards, blogChips, blogPagePath, pageCount, pageNumberParam, pageSli
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * /blog/page/2/ and beyond — the same frame as /blog/, a different slice.
@@ -88,7 +89,7 @@ export default async function BlogArchivePage({ params }: Props) {
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero
           label="6382:5543" crumbs={HERO.crumbs} h1={HERO.h1} lead={HERO.lead}
           {...HERO_PHOTOS.blog}
@@ -100,7 +101,7 @@ export default async function BlogArchivePage({ params }: Props) {
           heading={`${INTRO.heading}, Page ${page}`}
         />
         <BlogNewsletter top={NEWS_TOP} height={H.news} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

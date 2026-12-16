@@ -12,6 +12,7 @@ import { SEO } from '@/data/why-choose-us'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Why Choose Us — a 1:1 build of Figma frame 6374:4567.
@@ -67,7 +68,7 @@ export default async function WhyChooseUsPage() {
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero
           label="6374:4569" crumbs={HERO.crumbs} h1={HERO.h1} lead={HERO.lead}
           {...HERO_PHOTOS.whyChooseUs}
@@ -76,7 +77,7 @@ export default async function WhyChooseUsPage() {
         <WhyCallout         top={CALLOUT_TOP} height={H.callout} />
         <WhyTrust           top={TRUST_TOP}   height={H.trust} />
         <ClosingCta top={CTA_TOP} label="6379:1036" content={CTA} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

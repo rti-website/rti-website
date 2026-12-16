@@ -9,6 +9,7 @@ import { SEO } from '@/data/downloads'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Downloads — a 1:1 build of Figma frame 6382:7043, and of 6638:10182
@@ -70,7 +71,7 @@ export default async function DownloadsPage() {
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero
           label="6478:5167" crumbs={HERO.crumbs} h1={HERO.h1} lead={HERO.lead}
           {...HERO_PHOTOS.downloads}
@@ -78,7 +79,7 @@ export default async function DownloadsPage() {
         <DownloadGrid top={CERTS_TOP} height={H.certs} tone="white" section={CERTIFICATES} action={DOWNLOAD_CARD.action} />
         <DownloadGrid top={LISTS_TOP} height={H.lists} tone="mist"  section={CHECKLISTS} action={DOWNLOAD_CARD.action} />
         <DownloadGrid top={SHIP_TOP}  height={H.ship}  tone="white" section={SHIPPING} action={DOWNLOAD_CARD.action} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

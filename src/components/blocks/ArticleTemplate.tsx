@@ -10,6 +10,7 @@ import { FOOTER_H } from '@/lib/layout'
 import { QUOTE_HREF, href, outboundRel } from '@/lib/urls'
 import type { ContentEntry } from '@/lib/content'
 import { inline, plain } from '@/components/ui/Inline'
+import { Main } from '@/components/ui/Main'
 
 /**
  * A blog post — Figma 6491:6032 "Blog Details" in RJFB6BtCpcCW1C3isO8809.
@@ -49,7 +50,7 @@ export function ArticleTemplate({
   return (
     <FlowCanvas>
       <Header />
-      <main>
+      <Main>
         {/*
           Hero — 6491:6034. Same art as every interior page; the text block is
           taller (240 not 192) because it carries the byline line under the
@@ -149,7 +150,7 @@ export function ArticleTemplate({
         </div>
 
         <RelatedArticles current={entry.url} />
-      </main>
+      </Main>
 
       {/* The footer is absolutely positioned inside its own box, because Footer
           is built for the pinned canvas. Giving it a relative parent of exactly

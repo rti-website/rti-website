@@ -11,6 +11,7 @@ import { LIVE_SEO } from '@/data/contact'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Contact Us — a 1:1 build of Figma frame 6365:1082.
@@ -76,7 +77,7 @@ export default async function ContactPage() {
   return (
     <Canvas height={FOOTER_TOP + FOOTER_H}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero
           label="6365:1084"
           {...HERO_PHOTOS.contact}
@@ -96,7 +97,7 @@ export default async function ContactPage() {
         />
 
         <ServicesCta top={CTA_TOP} label="6365:3459" content={CTA} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

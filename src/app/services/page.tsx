@@ -10,6 +10,7 @@ import { CertificationsBand } from '@/components/sections/services/Certification
 import { ServicesCta } from '@/components/sections/services/ServicesCta'
 import { content } from '@/lib/page-content'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * All Services — a 1:1 build of Figma frame 6142:784 (1920 x 4512).
@@ -68,13 +69,13 @@ export default async function ServicesPage() {
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <ServicesHero />
         <ServicesCatalog top={CATALOG_TOP} />
         <ServicesEnquiry top={ENQUIRY_TOP} />
         <CertificationsBand top={CERT_TOP} height={CERT_H} body={CERT_COPY.body} />
         <ServicesCta top={CTA_TOP} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

@@ -5,7 +5,7 @@ import { Dialog, ConfirmDialog } from './Dialog'
 import { MediaLibrary } from './MediaLibrary'
 import { SplitGrip, useSplit } from './Split'
 import { getJSON, sendJSON } from './api'
-import { ICON_CHOICES, fieldKind, getAt, humanize, isHiddenKey, shapeOf, type FieldKind } from '@/lib/content-patch'
+import { ICON_CHOICES, SECTION_TEMPLATE, fieldKind, getAt, humanize, isHiddenKey, shapeOf, type FieldKind } from '@/lib/content-patch'
 import { linkMark, linksIn, target } from '@/lib/inline-marks'
 
 /**
@@ -340,6 +340,9 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
   /** Does this document show on more than one page? Known after the first load. */
   const [multi, setMulti] = useState<boolean | null>(null)
   const [choosePage, setChoosePage] = useState(false)
+  /** The places on the previewed page a section can go (from the preview), and a slot clicked there. */
+  const [slots, setSlots] = useState<Slot[]>([])
+  const [slotAsk, setSlotAsk] = useState<string | null>(null)
   const [frameKey, setFrameKey] = useState(0)
   const [device, setDevice] = useState<'desktop' | 'phone'>('desktop')
   const [filter, setFilter] = useState('')
@@ -359,6 +362,7 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
     setDoc(s); setData(s.current); setSaved(JSON.stringify(s.current))
     setUrl((u) => u || s.urls[0] || '')
     setMulti((m) => m ?? (s.urls.length > 0 && (s.group === 'Shared blocks' || s.urls.length > 1)))
+    if (s.key === SECTIONS_DOC) setScope('page')
     if (reloadFrame) setFrameKey((k) => k + 1)
   }, [])
 
@@ -423,6 +427,18 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
   const pick = useCallback(async (hit: PreviewHit) => {
     const d = docRef.current
     if (!d) return
+    /* A section a writer added (16 Dec 2026): its own editor, on this page. */
+    if (hit.added) {
+      if (d.key === SECTIONS_DOC) {
+        const list = (isRecord(d.current) && Array.isArray(d.current.SECTIONS) ? d.current.SECTIONS : []) as Json[]
+        const i = list.findIndex((x) => isRecord(x) && x.id === hit.added)
+        if (i >= 0) { jump(`SECTIONS.${i}`); return }
+      } else {
+        setElsewhere({ key: SECTIONS_DOC, title: 'Added sections', text: hit.text.slice(0, 80) })
+        formRef.current?.scrollIntoView({ block: 'start' })
+        return
+      }
+    }
     const rendered = d.rendered ? new Set(d.rendered) : null
     const here = findField(d.current, hit, rendered)
     if (here && here.score >= 100) { jump(here.path); return }
@@ -528,6 +544,10 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
           </div>
         </div>
         <span className="a-spacer" />
+        {previewable && docKey !== SECTIONS_DOC && !readOnly && (
+          <button className="a-btn sm p" title="Add a new section (text, pictures, a button) anywhere on this page"
+            onClick={() => (dirty ? onToast('Save or undo your changes here first.') : onOpenDoc(SECTIONS_DOC, url))}>+ Add a section</button>
+        )}
         <button className="a-btn sm" onClick={() => setAsk('history')}>History ({doc.revisions.length})</button>
         {readOnly ? <span className="a-pill off">View only</span> : <>
           {doc.hasDraft && <button className="a-btn sm stop" disabled={!!busy} onClick={() => setAsk('discard')}>Discard draft</button>}
@@ -538,7 +558,16 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
 
       <div ref={splitRef} className={`a-pggrid${splitDragging ? ' dragging' : ''}`} style={splitStyle}>
         <div className="a-pgform" ref={formRef}>
-          {multi && (
+          {docKey === SECTIONS_DOC && (
+            <div className="a-pgscope">
+              <p className="a-hint" style={{ marginTop: 0 }}>
+                New sections for <b className="a-mono">{url}</b>. In the preview, click <b>+ Add a section here</b> where one should go;
+                sections already added show there too, and a click on one opens it here.{' '}
+                {!readOnly && <button type="button" className="a-linkbtn" onClick={() => setChoosePage(true)}>Choose another page</button>}
+              </p>
+            </div>
+          )}
+          {multi && docKey !== SECTIONS_DOC && (
             <div className="a-pgscope">
               <div className="a-pgscopeseg" role="radiogroup" aria-label="Where your changes show">
                 <button type="button" role="radio" aria-checked={scope === 'page'} className={scope === 'page' ? 'on' : ''} onClick={() => moveTo({ scope: 'page' })}>
@@ -577,7 +606,7 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
           {doc.note && <div className="a-note"><span>{doc.note}</span></div>}
           {elsewhere && (
             <div className="a-note a-pgelse">
-              <span>&ldquo;{elsewhere.text}{elsewhere.text.length >= 80 ? '…' : ''}&rdquo; is edited in <b>{elsewhere.title}</b>, a block shared by many pages.</span>
+              <span>&ldquo;{elsewhere.text}{elsewhere.text.length >= 80 ? '…' : ''}&rdquo; is edited in <b>{elsewhere.title}</b>{elsewhere.key === SECTIONS_DOC ? ', the sections added to this page.' : ', a block shared by many pages.'}</span>
               <span style={{ display: 'flex', gap: 6 }}>
                 <button className="a-btn sm p" onClick={() => (dirty ? onToast('Save or undo your changes here first.') : onOpenDoc(elsewhere.key, url))}>Open it</button>
                 <button className="a-btn sm" onClick={() => setElsewhere(null)}>Close</button>
@@ -588,6 +617,12 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
             Desktop sections on this site are laid out to the design, so much longer text can crowd or clip a section.
             Save the draft and check the preview, on Desktop and Phone, before publishing.
           </div>
+          {docKey === SECTIONS_DOC ? (
+            <fieldset disabled={readOnly} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+              <SectionsEditor value={(isRecord(data) && Array.isArray(data.SECTIONS) ? data.SECTIONS : []) as Json[]} slots={slots}
+                setAt={setAt} onPick={setPicking} ask={slotAsk} onAsked={() => setSlotAsk(null)} />
+            </fieldset>
+          ) : <>
           <input className="a-inp" type="search" placeholder="Filter fields (e.g. heading, faq, phone)" value={filter}
             onChange={(e) => setFilter(e.target.value)} style={{ marginBottom: 14 }} aria-label="Filter fields" />
           {!isObjDoc && <p className="a-hint">This document has no editable fields.</p>}
@@ -603,7 +638,8 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
             </details>
           ))}
           </fieldset>
-          {!readOnly && (
+          </>}
+          {!readOnly && docKey !== SECTIONS_DOC && (
             <div style={{ display: 'flex', gap: 8, marginTop: 18, flexWrap: 'wrap' }}>
               <button className="a-btn sm" disabled={!!busy} onClick={() => setAsk('original')}>{onePage ? 'Remove this page\u2019s own changes…' : 'Back to the original copy…'}</button>
             </div>
@@ -641,7 +677,9 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
           {previewable && (
             <>
               {dirty && <div className="a-pgstale">The preview shows the last saved draft. Save to see your latest changes.</div>}
-              <PreviewFrame key={`${frameKey}:${url}`} url={url} device={device} onPick={pickMode ? pick : null} />
+              <PreviewFrame key={`${frameKey}:${url}`} url={url} device={device} onPick={pickMode ? pick : null}
+                onSlots={docKey === SECTIONS_DOC ? setSlots : undefined}
+                onSlot={docKey === SECTIONS_DOC && !readOnly ? setSlotAsk : undefined} />
             </>
           )}
         </aside>
@@ -733,12 +771,94 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
  * 1440 wide (the site scales its 1920 board to the window) and is shrunk to
  * the panel; Phone renders at 390.
  */
-function PreviewFrame({ url, device, onPick }: { url: string; device: 'desktop' | 'phone'; onPick: ((hit: PreviewHit) => void) | null }) {
+function PreviewFrame({ url, device, onPick, onSlots, onSlot }: {
+  url: string; device: 'desktop' | 'phone'; onPick: ((hit: PreviewHit) => void) | null
+  /** The places a section can be added, read off the page (the added-sections editor, 16 Dec 2026). */
+  onSlots?: (slots: Slot[]) => void
+  /** "+ Add a section here" clicked: that slot. */
+  onSlot?: (slot: string) => void
+}) {
   const box = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const [loaded, setLoaded] = useState(0)
   const pickRef = useRef(onPick)
   useEffect(() => { pickRef.current = onPick }, [onPick])
+  const slotRef = useRef(onSlot)
+  useEffect(() => { slotRef.current = onSlot }, [onSlot])
+  /* ADD A SECTION HERE (16 Dec 2026). In preview, <Main> marks every place a
+     section can go with an empty <template data-slot>. Each gets a line and a
+     button across the page at that height; slots at the same height (the
+     end of one block and the start of the next) show once. Drawn again when
+     the page's own layout settles. */
+  useEffect(() => {
+    const doc = frame.current?.contentDocument
+    const win = frame.current?.contentWindow
+    if (!doc || !win || !loaded || !onSlots) return
+    const style = doc.createElement('style')
+    style.textContent = `.rti-slot{position:absolute;left:0;right:0;height:0;z-index:2147483000;pointer-events:none}
+.rti-slot::before{content:"";position:absolute;left:0;right:0;top:-1px;border-top:2px dashed #05838b;opacity:.55}
+.rti-slot button{pointer-events:auto;position:absolute;left:50%;top:0;transform:translate(-50%,-50%);font:600 13px/1 system-ui,sans-serif;
+background:#05838b;color:#fff;border:0;border-radius:999px;padding:8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
+.rti-slot button:hover{background:#012325}`
+    doc.head.appendChild(style)
+    const layer = doc.createElement('div')
+    layer.setAttribute('data-rti-ui', '')
+    doc.body.appendChild(layer)
+    const edge = (e: Element, top: boolean): number => {
+      const r = e.getBoundingClientRect()
+      const kids = Array.from(e.children).filter((c) => c.tagName !== 'SCRIPT' && c.tagName !== 'TEMPLATE')
+      if (r.height > 0 || !kids.length) return top ? r.top : r.bottom
+      return kids.reduce((v, c) => (top ? Math.min(v, edge(c, true)) : Math.max(v, edge(c, false))), top ? Infinity : -Infinity)
+    }
+    const name = (e: Element | null) => {
+      const h = e?.querySelector('h1, h2, h3')
+      const t = ((h as HTMLElement | null)?.innerText ?? h?.textContent ?? '').replace(/\s+/g, ' ').trim()
+      return t ? `“${t.length > 50 ? `${t.slice(0, 50)}…` : t}”` : ''
+    }
+    const draw = () => {
+      layer.textContent = ''
+      const found: Slot[] = []
+      const seen: number[] = []
+      doc.querySelectorAll('template[data-slot]').forEach((t) => {
+        const id = t.getAttribute('data-slot') ?? ''
+        const end = id.endsWith('$')
+        let next = t.nextElementSibling
+        while (next && (next.tagName === 'TEMPLATE' || next.tagName === 'SCRIPT')) next = next.nextElementSibling
+        let y: number
+        if (!end && next) y = edge(next, true)
+        else {
+          // The end: under everything before it in the same block.
+          const host = t.parentElement
+          const before = host ? Array.from(host.children).filter((c) => c.tagName !== 'TEMPLATE' && c.tagName !== 'SCRIPT' && !c.hasAttribute('data-ins-block')) : []
+          y = before.reduce((v, c) => Math.max(v, edge(c, false)), -Infinity)
+          // Added sections at the end sit under it: the line goes under them.
+          host?.querySelectorAll(':scope > [data-ins-block]').forEach((b) => { if (!b.nextElementSibling || b.nextElementSibling.tagName === 'SCRIPT') y = Math.max(y, b.getBoundingClientRect().bottom) })
+        }
+        if (!Number.isFinite(y)) return
+        const abs = Math.round(y + win.scrollY)
+        const label = end ? (id === 'm$' ? 'At the end of the page' : 'At the end of this part of the page') : `Before ${name(next) || 'the next block'}`
+        found.push({ id, label, y: abs })
+        if (seen.some((v) => Math.abs(v - abs) < 14)) return
+        seen.push(abs)
+        const row = doc.createElement('div')
+        row.className = 'rti-slot'
+        row.style.top = `${abs}px`
+        const b = doc.createElement('button')
+        b.type = 'button'
+        b.textContent = '+ Add a section here'
+        b.title = label
+        b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); slotRef.current?.(id) })
+        row.appendChild(b)
+        layer.appendChild(row)
+      })
+      found.sort((a, b) => a.y - b.y)
+      onSlots(found)
+    }
+    draw()
+    const later = win.setTimeout(draw, 900)
+    win.addEventListener('resize', draw)
+    return () => { win.clearTimeout(later); win.removeEventListener('resize', draw); layer.remove(); style.remove() }
+  }, [loaded, onSlots])
   /* Click to edit: an outline on what the pointer is over, and a click
      reports what was clicked instead of following a link. Same origin (the
      preview is this site), so the frame's document is reachable. Re-attached
@@ -752,13 +872,13 @@ function PreviewFrame({ url, device, onPick }: { url: string; device: 'desktop' 
     let over: Element | null = null
     const move = (e: Event) => {
       const t = e.target as Element | null
-      if (over === t) return
+      if (over === t || t?.closest('[data-rti-ui]')) return
       over?.classList.remove('rti-pick'); over = t && t !== doc.body && t !== doc.documentElement ? t : null
       over?.classList.add('rti-pick')
     }
     const click = (e: MouseEvent) => {
       const t = e.target as HTMLElement | null
-      if (!t) return
+      if (!t || t.closest('[data-rti-ui]')) return
       // Links and sending a form are stopped; an accordion, a tab or a
       // Load More still works, so what it opens can be clicked next.
       if (t.closest('a[href], [type="submit"], form button:not([type="button"])')) { e.preventDefault(); e.stopPropagation() }
@@ -828,9 +948,15 @@ function Node(p: NodeProps) {
   return null
 }
 
-function StringField({ value, def, path, name, filter, set, onPick }: NodeProps & { value: string }) {
+function StringField({ value, def, path, name, filter, set, onPick, label: named, hint }: NodeProps & {
+  value: string
+  /** Instead of the label made from the path (the added-sections editor). */
+  label?: string
+  /** A line of help under the box. */
+  hint?: string
+}) {
   const kind: FieldKind = fieldKind(name, typeof def === 'string' ? def : value)
-  const label = fieldLabel(path)
+  const label = named ?? fieldLabel(path)
   const box = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
   /** The link being added or edited: where it goes in the text, its words and address. */
   const [linking, setLinking] = useState<{ start: number; end: number; words: string; to: string; existing: boolean } | null>(null)
@@ -914,6 +1040,7 @@ function StringField({ value, def, path, name, filter, set, onPick }: NodeProps 
           ))}
         </div>
       )}
+      {hint && <span className="a-hint">{hint}</span>}
       {h1 && <span className="a-hint">This is the page&rsquo;s H1 heading, which Google reads. Agree changes with the SEO team.</span>}
       {kind === 'link' && <span className="a-hint">A page on this site starts with / and ends with / (e.g. /contact-us/). Other sites start with https://.</span>}
       {linking && (
@@ -1151,7 +1278,11 @@ function MetaFields({ value, def, own, filter, set }: {
 /* -------------------------------------------------------- click to edit -- */
 
 /** What was clicked in the preview: its words, or the picture's file. */
-type PreviewHit = { text: string; src: string }
+type PreviewHit = { text: string; src: string; added: string }
+/** A place on the previewed page where a section can be added: <Main>'s slot id, a name, its height. */
+type Slot = { id: string; label: string; y: number }
+/** The document that holds the sections added to a page (src/content/registry.ts). */
+const SECTIONS_DOC = 'page-sections'
 
 /** The shared blocks a click is looked for in when it is not in the open document. */
 const SHARED_SEARCH = ['site-header', 'site-footer', 'locations-directory', 'county-shared', 'certifications', 'facilities', 'contact', 'services', 'case-studies', 'home']
@@ -1164,7 +1295,7 @@ function hitOf(el: HTMLElement): PreviewHit {
     // next/image: /_next/image?url=%2Fimages%2F…&w=…
     if (src.includes('/_next/image')) src = new URL(src, location.origin).searchParams.get('url') ?? src
   }
-  return { text: (el.innerText ?? el.textContent ?? '').trim(), src }
+  return { text: (el.innerText ?? el.textContent ?? '').trim(), src, added: el.closest('[data-added-section]')?.getAttribute('data-added-section') ?? '' }
 }
 
 const flat = (s: string) => s
@@ -1332,5 +1463,153 @@ function LinkDialog({ start, onApply, onRemove, onClose }: {
         <p className="a-hint">On the page: <span className="a-pglinkprev">{words.trim()}</span></p>
       )}
     </Dialog>
+  )
+}
+
+/* ------------------------------------------- sections added to a page (16 Dec 2026) -- */
+
+const SECTION_KINDS: { kind: string; label: string; hint: string }[] = [
+  { kind: 'text', label: 'Heading and text', hint: 'A heading and paragraphs, with bullet lists, links and bold.' },
+  { kind: 'image', label: 'Picture', hint: 'One picture across the page, with a caption.' },
+  { kind: 'imageText', label: 'Picture and text', hint: 'A picture beside a heading, text and a button.' },
+  { kind: 'cta', label: 'Call to action', hint: 'A heading, a line of text and a button, centred.' },
+]
+const KIND_LABEL = Object.fromEntries(SECTION_KINDS.map((k) => [k.kind, k.label]))
+const TONES = [['white', 'White'], ['grey', 'Light grey'], ['green', 'Brand teal (white text)']] as const
+const END_SLOT = 'm$'
+/** A new section's id: on its <section data-added-section>, so a click in the preview finds it. */
+const newSectionId = () => `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+const BODY_HINT = 'A blank line starts a new paragraph. Start lines with "- " for a bullet list. Select words and use Link or B.'
+
+/**
+ * The sections added to one page: add one at a place picked in the preview
+ * (or at the end), choose what it is, fill it in, move it, remove it. The
+ * page draws them with src/components/ui/AddedSections.tsx where <Main>
+ * marks the slot.
+ */
+function SectionsEditor({ value, slots, setAt, onPick, ask, onAsked }: {
+  value: Json[]; slots: Slot[]
+  setAt: (path: string, v: Json) => void
+  onPick: (path: string) => void
+  /** A slot clicked in the preview, waiting for a kind to be chosen. */
+  ask: string | null; onAsked: () => void
+}) {
+  const [adding, setAdding] = useState<string | null>(null)
+  const [linkFor, setLinkFor] = useState<number | null>(null)
+  useEffect(() => { if (ask) { setAdding(ask); onAsked() } }, [ask, onAsked])
+  const list = value.filter(isRecord) as Record<string, Json>[]
+  const slotName = (id: string) => slots.find((x) => x.id === id)?.label ?? (id.endsWith('$') ? 'At the end of the page' : 'A place no longer on the page (shown at the end)')
+  const options = [...new Map(slots.map((x) => [x.id, x])).values()]
+  const put = (next: Record<string, Json>[]) => setAt('SECTIONS', next)
+  const add = (kind: string) => {
+    const id = newSectionId()
+    put([...list, { ...SECTION_TEMPLATE, id, at: adding ?? END_SLOT, kind, tone: 'white' }])
+    setAdding(null)
+    setTimeout(() => document.querySelector(`[data-section-id="${id}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 40)
+  }
+  const move = (i: number, d: number) => { const n = [...list]; const [x] = n.splice(i, 1); n.splice(i + d, 0, x!); put(n) }
+  const field = (i: number, key: keyof typeof SECTION_TEMPLATE, label: string, hint?: string) => {
+    const v = list[i]![key]
+    return <StringField value={typeof v === 'string' ? v : ''} def={typeof v === 'string' ? v : ''} live={undefined}
+      path={`SECTIONS.${i}.${key}`} name={key} depth={2} rendered={null} filter="" set={setAt} onPick={onPick} label={label} hint={hint} />
+  }
+  const sel = (i: number, key: string, label: string, opts: readonly (readonly [string, string])[]) => (
+    <div className="a-field a-pgfield">
+      <label>{label}</label>
+      <select className="a-inp" value={String(list[i]![key] ?? '')} onChange={(e) => setAt(`SECTIONS.${i}.${key}`, e.target.value)}>
+        {opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+    </div>
+  )
+  return (
+    <div className="a-pgsecs">
+      {list.length === 0 && (
+        <div className="a-pgsecsempty">
+          <strong>No sections added to this page yet.</strong>
+          <span className="a-hint">Click <b>+ Add a section here</b> in the preview where the new section should go, or add one at the end.</span>
+        </div>
+      )}
+      {list.map((s, i) => {
+        const kind = String(s.kind)
+        return (
+          <div key={String(s.id) || i} className="a-card a-pgaddsec" data-path={`SECTIONS.${i}`} data-section-id={String(s.id)}>
+            <div className="a-pgitemhead">
+              <strong>{i + 1}. {KIND_LABEL[kind] ?? 'Section'}</strong>
+              <span className="a-spacer" />
+              <button type="button" className="a-btn sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up">↑</button>
+              <button type="button" className="a-btn sm" disabled={i === list.length - 1} onClick={() => move(i, 1)} aria-label="Move down">↓</button>
+              <button type="button" className="a-btn sm stop" onClick={() => put(list.filter((_, j) => j !== i))}>Remove</button>
+            </div>
+            <div className="a-pgaddgrid">
+              <div className="a-field a-pgfield">
+                <label>Where on the page</label>
+                <select className="a-inp" value={String(s.at) || END_SLOT} onChange={(e) => setAt(`SECTIONS.${i}.at`, e.target.value)}>
+                  {!options.some((o) => o.id === s.at) && <option value={String(s.at) || END_SLOT}>{slotName(String(s.at) || END_SLOT)}</option>}
+                  {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                </select>
+              </div>
+              {sel(i, 'kind', 'Kind of section', SECTION_KINDS.map((k) => [k.kind, k.label] as const))}
+              {sel(i, 'tone', 'Background', TONES)}
+              {kind === 'imageText' && sel(i, 'side', 'Picture on the', [['left', 'Left'], ['right', 'Right']])}
+            </div>
+            {field(i, 'heading', kind === 'image' ? 'Heading (optional)' : 'Heading')}
+            {kind !== 'image' && field(i, 'body', 'Text', BODY_HINT)}
+            {(kind === 'image' || kind === 'imageText') && <>
+              {field(i, 'image', 'Picture')}
+              {field(i, 'alt', 'Picture description (alt text)', 'What the picture shows, for Google and screen readers.')}
+            </>}
+            {kind === 'image' && field(i, 'caption', 'Caption (optional)')}
+            {kind !== 'image' && (
+              <div className="a-pgaddgrid">
+                {field(i, 'button', kind === 'cta' ? 'Button text' : 'Button text (optional)')}
+                <div className="a-field a-pgfield">
+                  <label>Button goes to</label>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <input className="a-inp a-mono" value={String(s.href ?? '')} placeholder="/contact-us/ or https://…" onChange={(e) => setAt(`SECTIONS.${i}.href`, e.target.value)} />
+                    <button type="button" className="a-btn sm" onClick={() => setLinkFor(i)}>Choose page…</button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )
+      })}
+      <button type="button" className="a-btn p" onClick={() => setAdding(END_SLOT)}>+ Add a section at the end of the page</button>
+      {adding && (
+        <Dialog title="Add a section" wide onClose={() => setAdding(null)}
+          intro={<>It goes: <b>{slotName(adding)}</b>. Choose what kind of section it is; you can change it later.</>}
+          footer={<button className="a-btn" onClick={() => setAdding(null)}>Cancel</button>}>
+          <div className="a-pgkinds">
+            {SECTION_KINDS.map((k) => (
+              <button key={k.kind} type="button" className="a-pgkind" onClick={() => add(k.kind)}>
+                <KindIcon kind={k.kind} />
+                <b>{k.label}</b>
+                <span>{k.hint}</span>
+              </button>
+            ))}
+          </div>
+        </Dialog>
+      )}
+      {linkFor !== null && (
+        <Dialog title="Where the button goes" wide onClose={() => setLinkFor(null)}
+          footer={<button className="a-btn" onClick={() => setLinkFor(null)}>Cancel</button>}>
+          <PagePicker selected={String(list[linkFor]?.href ?? '')} onPick={(u) => { setAt(`SECTIONS.${linkFor}.href`, u); setLinkFor(null) }} />
+        </Dialog>
+      )}
+    </div>
+  )
+}
+
+/** A small drawing of each kind of section, for the chooser. */
+function KindIcon({ kind }: { kind: string }) {
+  const bar = (x: number, y: number, w: number, h = 4, o = 0.35) => <rect x={x} y={y} width={w} height={h} rx={2} fill="currentColor" opacity={o} />
+  const pic = (x: number, y: number, w: number, h: number) => <rect x={x} y={y} width={w} height={h} rx={4} fill="currentColor" opacity={0.18} />
+  return (
+    <svg viewBox="0 0 96 56" width="96" height="56" aria-hidden="true" className="a-pgkindsvg">
+      {kind === 'text' && <>{bar(8, 8, 46, 7, 0.7)}{bar(8, 22, 80)}{bar(8, 30, 74)}{bar(8, 38, 80)}{bar(8, 46, 52)}</>}
+      {kind === 'image' && <>{pic(8, 6, 80, 38)}{bar(28, 48, 40)}</>}
+      {kind === 'imageText' && <>{pic(6, 8, 40, 40)}{bar(52, 10, 34, 6, 0.7)}{bar(52, 22, 38)}{bar(52, 30, 34)}{bar(52, 38, 22, 7, 0.55)}</>}
+      {kind === 'cta' && <>{bar(22, 10, 52, 7, 0.7)}{bar(16, 24, 64)}<rect x={32} y={36} width={32} height={12} rx={6} fill="currentColor" opacity={0.7} /></>}
+    </svg>
   )
 }

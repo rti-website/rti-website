@@ -16,6 +16,7 @@ import { LIVE_SEO } from '@/data/locations'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Locations — a 1:1 build of Figma frame 6374:4194, at the live URL
@@ -98,7 +99,7 @@ export default async function LocationsPage() {
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         {/* Redrawn 25 Sep 2026 (6472:3919 / 6747:2569): the warehouse photo at
             1920x1081 from y-372 under its navy-to-clear overlay, and the
             larger H1 and lead ('large'). Crumbs stay "Home / Locations"; the
@@ -115,7 +116,7 @@ export default async function LocationsPage() {
         <NationwideFacilities top={NATION_TOP} height={H.nation} links={links} />
         <LocationsCoverage top={COVER_TOP}  height={H.cover} />
         <ClosingCta top={CTA_TOP} label="6377:969" content={CTA} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

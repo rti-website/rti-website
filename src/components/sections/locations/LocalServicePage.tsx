@@ -10,6 +10,7 @@ import { breadcrumbNode, faqNode, graph, serviceNode } from '@/lib/schema'
 import { LocalServicePageV2Body } from '@/components/sections/locations/LocalServicePageV2'
 import { ICON_SRC, type LocalBand, type LocalBlock, type LocalCard, type LocalPage, type Link as L } from '@/data/local-pages/types'
 import { inline, plain } from '@/components/ui/Inline'
+import { Main } from '@/components/ui/Main'
 
 /**
  * One service in one place — the location service pages of 30 Sep 2026
@@ -44,7 +45,7 @@ export function LocalServicePage({ page }: { page: LocalPage }) {
   return (
     <FlowCanvas>
       <Header />
-      <main>
+      <Main>
         {page.design === 2 ? <LocalServicePageV2Body page={page} /> : (
           <>
             <Hero page={page} />
@@ -54,7 +55,7 @@ export function LocalServicePage({ page }: { page: LocalPage }) {
             <Cta cta={page.cta} />
           </>
         )}
-      </main>
+      </Main>
       <div className="relative lg:h-[var(--footer-h)]" style={{ '--footer-h': `${FOOTER_H}px` } as React.CSSProperties}>
         <Footer top={0} />
       </div>

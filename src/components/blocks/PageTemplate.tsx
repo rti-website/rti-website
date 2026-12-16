@@ -5,6 +5,7 @@ import { FlowCanvas } from '@/components/design/Frame'
 import { InteriorHeroArt } from '@/components/ui/InteriorHeroArt'
 import { FOOTER_H } from '@/lib/layout'
 import { inline } from '@/components/ui/Inline'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Page template — plain content pages from content/pages/*.mdx: /thank-you/,
@@ -37,7 +38,7 @@ export function PageTemplate({
   return (
     <FlowCanvas>
       <Header />
-      <main>
+      <Main>
         <div className="relative overflow-hidden bg-navy py-[48px] lg:h-[380px] lg:py-0">
           <InteriorHeroArt />
           <div className="relative flex h-full flex-col justify-center px-[20px] lg:px-[319px]">
@@ -55,7 +56,7 @@ export function PageTemplate({
             {children}
           </article>
         </section>
-      </main>
+      </Main>
 
       {/* lg-only height, as on the 404 page: below lg the footer is an ordinary
           block about twice FOOTER_H tall. */}

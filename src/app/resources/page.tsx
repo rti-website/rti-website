@@ -10,6 +10,7 @@ import { SEO } from '@/data/resources'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Resources — a 1:1 build of Figma frame 6374:3828, and of 6638:2227
@@ -81,7 +82,7 @@ export default async function ResourcesPage() {
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero
           label="6472:3904" crumbs={HERO.crumbs} h1={HERO.h1} lead={HERO.lead}
           {...HERO_PHOTOS.resources}
@@ -90,7 +91,7 @@ export default async function ResourcesPage() {
         <ResourceGuides   top={GUIDES_TOP}   height={H.guides} />
         <ResourceArticles top={ARTICLES_TOP} height={H.articles} />
         <ClosingCta       top={CTA_TOP} content={HOME_CTA} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

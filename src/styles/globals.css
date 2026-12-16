@@ -265,6 +265,20 @@ body {
    two queries are exact complements. If one is ever changed the other has to
    change in the same commit or there is a width where neither layout applies.
    =========================================================================== */
+/*
+ * Sections a writer adds to a page (16 Dec 2026, src/components/ui/Main.tsx).
+ * In flow (the phone, and pages that are not drawn to the board) the wrapper
+ * round the blocks after an added group does nothing. On the board it is a
+ * zero-height layer at the top of the page that the layout script moves down
+ * by the height of the groups above it, and each group is placed absolutely.
+ */
+.ins-seg { display: contents; }
+.ins-block { position: relative; }
+@media (width >= 64rem) {
+  .design-canvas:not(.design-canvas--flow) .ins-seg { display: block; position: absolute; top: 0; left: 0; right: 0; height: 0; }
+  .design-canvas:not(.design-canvas--flow) .ins-block { position: absolute; left: 0; right: 0; }
+}
+
 .design-section { position: relative; width: 100%; }
 .design-box     { position: relative; }
 .design-center  { position: relative; width: 100%; }

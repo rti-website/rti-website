@@ -119,6 +119,7 @@ export const PUT = guard(async ({ req, user }) => {
   const key = keyOf(req)
   const page = pageOf(req)
   if (!key || page === undefined) return json({ error: 'No such page' }, 404)
+  if (key === 'page-sections' && !page) return json({ error: 'Choose the page the sections are for.' }, 400)
   const { data } = await body<{ data: unknown }>(req)
   if (!data || typeof data !== 'object') return json({ error: 'Nothing to save' }, 400)
   const diff = diffPatch(await baseOf(key, page), data)
@@ -144,6 +145,7 @@ export const POST = guard(async ({ req, user }) => {
   const key = keyOf(req)
   const page = pageOf(req)
   if (!key || page === undefined) return json({ error: 'No such page' }, 404)
+  if (key === 'page-sections' && !page) return json({ error: 'Choose the page the sections are for.' }, 400)
   const id = rowKey(key, page)
   const { action, revision } = await body<{ action: string; revision: number }>(req)
 

@@ -11,6 +11,7 @@ import { SEO } from '@/data/certifications-page'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Certifications — a 1:1 build of Figma frame 6374:4886.
@@ -60,7 +61,7 @@ export default async function CertificationsPage() {
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero
           label="6374:4888" crumbs={HERO.crumbs} h1={HERO.h1} lead={HERO.lead}
           {...HERO_PHOTOS.certifications}
@@ -68,7 +69,7 @@ export default async function CertificationsPage() {
         <CertGrid           top={CERTS_TOP} height={H.certs} />
         <CertAccountability top={ACCT_TOP}  height={H.acct} />
         <ClosingCta top={CTA_TOP} label="6380:1099" content={CTA} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

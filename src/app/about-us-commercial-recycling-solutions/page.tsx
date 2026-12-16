@@ -14,6 +14,7 @@ import { LIVE_SEO } from '@/data/about'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * About Us — a 1:1 build of Figma frame 6371:3478.
@@ -73,7 +74,7 @@ export default async function AboutPage() {
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero
           label="6371:3480" crumbs={HERO.crumbs} h1={HERO.h1} lead={HERO.lead}
           {...HERO_PHOTOS.about}
@@ -84,7 +85,7 @@ export default async function AboutPage() {
         <AboutLeadership top={LEADER_TOP} height={H.leader} />
         <AboutFacilities top={FACILS_TOP} height={H.facils} />
         <ClosingCta top={CTA_TOP} label="6372:846" content={CTA} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

@@ -1,5 +1,6 @@
 import type { ContentEntry } from '@/lib/content'
 import { inline } from '@/components/ui/Inline'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Service template.
@@ -19,9 +20,9 @@ export function ServiceTemplate({
   children: React.ReactNode
 }) {
   return (
-    <main>
+    <Main>
       <h1>{inline(entry.h1)}</h1>
       <article>{children}</article>
-    </main>
+    </Main>
   )
 }

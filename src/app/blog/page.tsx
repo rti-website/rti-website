@@ -11,6 +11,7 @@ import { LIVE_SEO } from '@/data/blog'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Blog index — a 1:1 build of Figma frame 6382:5541 at the live /blog/ URL.
@@ -58,7 +59,7 @@ export default async function BlogPage() {
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero
           label="6382:5543" crumbs={HERO.crumbs} h1={HERO.h1} lead={HERO.lead}
           {...HERO_PHOTOS.blog}
@@ -69,7 +70,7 @@ export default async function BlogPage() {
           page={1} pages={pages} pathFor={blogPagePath}
         />
         <BlogNewsletter top={NEWS_TOP} height={H.news} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

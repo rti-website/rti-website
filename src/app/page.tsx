@@ -15,6 +15,7 @@ import { Testimonials } from '@/components/sections/Testimonials'
 import { CaseStudies } from '@/components/sections/CaseStudies'
 import { FaqCtaFooter } from '@/components/sections/FaqCtaFooter'
 import { setPagePath } from '@/lib/page-scope'
+import { Insertable, Main } from '@/components/ui/Main'
 
 /**
  * Homepage — a 1:1 build of Figma frame 6023:3801 (1920 x 10391).
@@ -57,7 +58,7 @@ export default function HomePage() {
        the footer grew to 755 on 23 Sep 2026. */
     <Canvas height={10391 + HOME_SERVICES_GROWTH + HOME_HOW_GROWTH + HOME_TESTIMONIALS_GROWTH + HOME_CASES_GROWTH + HOME_MAILIN_H - HOME_BELOW_CERT_SHIFT - (681 - FOOTER_H)} grow={HOME_SERVICES_DELTA_VAR}>
       <Header />
-      <main>
+      <Main>
         <Hero />
         <Certifications />
         <OurServices />
@@ -69,7 +70,11 @@ export default function HomePage() {
             ordinary block and the sections inside it stack after Our Services.
             Left absolute at every width it covered the hero. `top` is ignored
             on a static box, so the inline style can stay as written. */}
-        <div
+        {/* An <Insertable> so a writer can add a section between any two of
+            these too (Admin -> Pages, 16 Dec 2026); with none added it is the
+            same div. */}
+        <Insertable
+          as="div" scope="h"
           className="transition-[top] duration-300 ease-out lg:absolute lg:inset-x-0"
           style={{ top: `var(${HOME_SERVICES_DELTA_VAR}, 0px)` }}
         >
@@ -84,8 +89,8 @@ export default function HomePage() {
           <Testimonials />
           <CaseStudies />
           <FaqCtaFooter />
-        </div>
-      </main>
+        </Insertable>
+      </Main>
     </Canvas>
   )
 }

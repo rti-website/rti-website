@@ -1,5 +1,6 @@
 import type { ContentEntry } from '@/lib/content'
 import { inline } from '@/components/ui/Inline'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Location template.
@@ -19,9 +20,9 @@ export function LocationTemplate({
   children: React.ReactNode
 }) {
   return (
-    <main>
+    <Main>
       <h1>{inline(entry.h1)}</h1>
       <article>{children}</article>
-    </main>
+    </Main>
   )
 }

@@ -15,6 +15,7 @@ import { content } from '@/lib/page-content'
 import { breadcrumbNode, faqNode, graph, serviceNode } from '@/lib/schema'
 import type { IndustryKey, LandingCard, LandingPage, Link as L } from '@/data/local-pages/types'
 import { inline, plain } from '@/components/ui/Inline'
+import { Main } from '@/components/ui/Main'
 
 /**
  * The Google Ads landing pages, redesign of 27 Oct 2026 — Figma
@@ -62,7 +63,7 @@ export function LandingServicePage({ page }: { page: LandingPage }) {
   return (
     <FlowCanvas>
       <Header quoteOnly={page.quoteOnly} />
-      <main>
+      <Main>
         <Hero page={page} />
         <Highlights items={page.highlights} />
         <About about={page.about} />
@@ -98,7 +99,7 @@ export function LandingServicePage({ page }: { page: LandingPage }) {
 
         {page.faq && <Faq faq={page.faq} id={page.url} />}
         <Cta cta={page.cta} />
-      </main>
+      </Main>
       <div className="relative lg:h-[var(--footer-h)]" style={{ '--footer-h': `${FOOTER_H}px` } as React.CSSProperties}>
         <Footer top={0} />
       </div>

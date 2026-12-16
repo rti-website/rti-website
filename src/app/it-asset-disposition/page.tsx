@@ -11,6 +11,7 @@ import { SEO } from '@/data/itad'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * IT Asset Disposition — Figma 6778:2946 (desktop) / 6778:3335 (mobile).
@@ -67,7 +68,7 @@ export default async function ItadPage() {
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero label="6778:2948" crumbs={HERO.crumbs} h1={HERO.h1} lead={HERO.lead} {...HERO_PHOTOS.itad}
         />
         <ItadIntro    top={INTRO_TOP}    height={H.intro} />
@@ -76,7 +77,7 @@ export default async function ItadPage() {
         <ItadProcess  top={PROCESS_TOP}  height={H.process} />
         <ItadFeatures top={FEATURES_TOP} height={H.features} />
         <ItadPickup   top={PICKUP_TOP}   height={H.pickup} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

@@ -9,6 +9,7 @@ import { StateHero, StateMaterials, StateCounties, StateCta, StateMailIn } from 
 import type { Facility } from '@/data/facilities'
 import { content } from '@/lib/page-content'
 import { faqNode, graph } from '@/lib/schema'
+import { Main } from '@/components/ui/Main'
 
 /**
  * A facility page — Figma "Location Details - Minnesota" 6744:8392 and
@@ -84,7 +85,7 @@ export async function LocationDetailPage({ f, layout: L }: { f: Facility; layout
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <StateHero f={f} crumbs={crumbs} top={HERO_TOP} height={HERO_H} />
         {/* One card: the center and its address, phone and hours (Aaqib, 14 Oct 2026). */}
         {f.center && <LocationCenterBar top={CENTER_TOP} height={CENTER_H} f={f} />}
@@ -93,7 +94,7 @@ export async function LocationDetailPage({ f, layout: L }: { f: Facility; layout
         <StateCta          top={CTA_TOP}      height={L.cta}      f={f} />
         <StateMailIn       top={MAILIN_TOP}   height={L.mailIn}   f={f} />
         <LocationFaq       top={FAQ_TOP}      height={L.faq}      f={f} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
       {/* FAQPage JSON-LD from the same list the FAQ section shows (14 Oct 2026); answer links as plain words. */}
       {f.faqs.length > 0 && (

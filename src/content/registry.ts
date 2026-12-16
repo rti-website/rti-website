@@ -1,4 +1,5 @@
 import 'server-only'
+import type { AddedSection } from '@/lib/content-patch'
 import * as home from '@/data/home'
 import * as about from '@/data/about'
 import * as services from '@/data/services'
@@ -520,6 +521,12 @@ export const DOCS = {
     note: 'On every county and area location page: the three service cards (pickup, drop-off, mail-in), the Free Estimate banner, the Items We Accept lists, and the card and line icons.' },
   'locations-directory': { title: 'Location directory (footer and facility pages)', group: 'Shared blocks', urls: ['/minnesota-recycling/', '/wisconsin-recycling/', '/'], data: one({ DIRECTORY_COPY }),
     note: 'The Recycling Locations columns at the foot of every page, and the Counties We Serve cards on the Minnesota and Wisconsin pages. Rename, reorder or remove links here; new location pages are added by the developers.' },
+  /* Sections a writer adds to one page: text, pictures, picture + text, a
+     button (16 Dec 2026). Always edited for one page at a time (the row
+     `page-sections@<url>`); rendered by <Main> (src/components/ui/Main.tsx). */
+  'page-sections': { title: 'Added sections (any page)', group: 'Shared blocks', urls: ['/'],
+    data: (): { SECTIONS: AddedSection[] } => ({ SECTIONS: [] }),
+    note: 'New sections for one page: headings and paragraphs, pictures, picture + text, a button. Choose the page, then click "Add a section here" in the preview where it should go.' },
   emails: { title: 'Residential auto-reply email', group: 'Shared blocks', urls: [], data: mod(emails),
     note: 'Sent to residential enquiries. No page preview: send a test enquiry after publishing.' },
 } satisfies Record<string, Doc>

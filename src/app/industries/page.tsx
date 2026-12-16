@@ -12,6 +12,7 @@ import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { PICKUP_HREF, QUOTE_HREF } from '@/lib/urls'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * All Industries — a 1:1 build of Figma frame 6246:1006 (1920 x 3068).
@@ -69,7 +70,7 @@ export default async function IndustriesPage() {
        taller footer of 23 Sep 2026 would have been cut off here. */
     <Canvas height={FOOTER_TOP + FOOTER_H}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero
           label="6246:1008"
           crumbs={HERO.crumbs}
@@ -91,7 +92,7 @@ export default async function IndustriesPage() {
         <CertificationsBand top={1482} label="6246:1064" body={CERT_COPY.body} />
 
         <ServicesCta top={1931.035} label="6246:1081" content={CTA} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

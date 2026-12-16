@@ -10,6 +10,7 @@ import { SEO } from '@/data/case-studies'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Case Studies — a 1:1 build of Figma frame 6382:6595.
@@ -62,14 +63,14 @@ export default async function CaseStudiesPage() {
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero
           label="6382:6597" crumbs={HERO.crumbs} h1={HERO.h1} lead={HERO.lead}
           {...HERO_PHOTOS.caseStudies}
         />
         <CaseStudyGrid top={GRID_TOP} height={H.grid} />
         <ClosingCta top={CTA_TOP} label="6391:1528" content={CTA} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

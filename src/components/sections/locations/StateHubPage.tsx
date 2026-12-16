@@ -9,6 +9,7 @@ import { StateHero, StateMaterials, StateCounties, StateCta, StateMailIn } from 
 import type { HubSite, StateHubPage as Hub } from '@/data/state-hubs'
 import { content } from '@/lib/page-content'
 import { faqNode, graph } from '@/lib/schema'
+import { Main } from '@/components/ui/Main'
 
 /**
  * A state hub — /arizona/, /california/ and the rest of
@@ -73,7 +74,7 @@ export async function StateHubPage({ f, layout: L }: { f: Hub; layout: HubLayout
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <StateHero f={f} crumbs={crumbs} top={HERO_TOP} height={HERO_H} />
         {f.sites.map((s, i) => {
           const top = SITES_TOP + PER_SITE * i
@@ -85,7 +86,7 @@ export async function StateHubPage({ f, layout: L }: { f: Hub; layout: HubLayout
         <StateCta       top={CTA_TOP}      height={L.cta}      f={f} />
         <StateMailIn    top={MAILIN_TOP}   height={L.mailIn}   f={f} />
         <LocationFaq    top={FAQ_TOP}      height={L.faq}      f={f} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
       {/* FAQPage JSON-LD from the list the FAQ shows; answer links as plain words. */}
       {f.faqs.length > 0 && (

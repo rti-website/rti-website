@@ -9,6 +9,7 @@ import { PICKUP_PAGE } from '@/data/contact'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Schedule a Pickup — /request-a-pickup/ (29 Sep 2026).
@@ -42,10 +43,10 @@ export default async function PickupPage() {
   return (
     <Canvas height={FOOTER_TOP + FOOTER_H}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero label="6365:1084" {...HERO_PHOTOS.contact} crumbs={PAGE.crumbs} h1={PAGE.h1} lead={PAGE.lead} />
         <ContactSection top={FORM_TOP} height={FORM_H} variant="pickup" />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

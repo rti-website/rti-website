@@ -9,6 +9,7 @@ import { SEO } from '@/data/guides'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * ITAD & Recycling Guides — a 1:1 build of Figma frame 6382:5883 in
@@ -65,14 +66,14 @@ export default async function ItadRecyclingGuidesPage() {
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero
           label="6478:4384" crumbs={HERO.crumbs} h1={HERO.h1} lead={HERO.lead}
           {...HERO_PHOTOS.guides}
         />
         <GuideList     top={GUIDES_TOP} height={H.guides} />
         <ReferenceDocs top={DOCS_TOP}   height={H.docs} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

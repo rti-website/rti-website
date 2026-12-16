@@ -7,6 +7,7 @@ import { FOOTER_H } from '@/lib/layout'
 import { href } from '@/lib/urls'
 import { content } from '@/lib/page-content'
 import { inline, plain } from '@/components/ui/Inline'
+import { Main } from '@/components/ui/Main'
 
 /**
  * The 404 page.
@@ -36,7 +37,7 @@ export default async function NotFound() {
   return (
     <FlowCanvas>
       <Header />
-      <main>
+      <Main>
         <div className="relative overflow-hidden bg-navy py-[48px] lg:h-[380px] lg:py-0">
           <InteriorHeroArt />
           <div className="relative flex h-full flex-col justify-center px-[20px] lg:px-[319px]">
@@ -73,7 +74,7 @@ export default async function NotFound() {
             ))}
           </div>
         </section>
-      </main>
+      </Main>
 
       {/* lg-only: the footer is FOOTER_H design px on the board and about
           twice that on a phone, so a fixed box would end long before the

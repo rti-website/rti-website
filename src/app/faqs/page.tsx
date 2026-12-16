@@ -13,6 +13,7 @@ import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
 import { inline, plain } from '@/components/ui/Inline'
+import { Main } from '@/components/ui/Main'
 
 /**
  * /faqs/ — Figma 6382:6819.
@@ -50,7 +51,7 @@ export default async function FaqsPage() {
   return (
     <FlowCanvas>
       <Header />
-      <main>
+      <Main>
         {/*
           Hero — 6478:5152, 470 tall, the text block 504x192 centred vertically
           at x319: crumbs at 0, the H1 at 38, the lead at 131.
@@ -134,7 +135,7 @@ export default async function FaqsPage() {
             </div>
           </section>
         ))}
-      </main>
+      </Main>
 
       {/* Footer is built for the pinned canvas — a Box at an absolute y — so it
           needs a relative parent of exactly FOOTER_H to sit in the flow. Same

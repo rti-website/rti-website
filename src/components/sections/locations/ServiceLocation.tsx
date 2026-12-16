@@ -19,6 +19,7 @@ import {
   type Locations, type Page, type Site,
 } from '@/lib/service-locations'
 import { inline, plain } from '@/components/ui/Inline'
+import { Main } from '@/components/ui/Main'
 
 /**
  * The location based service pages (SEO brief, 24 Sep 2026) and the partner
@@ -48,14 +49,14 @@ function Shell({ children, draft, schema }: { children: React.ReactNode; draft: 
   return (
     <FlowCanvas>
       <Header />
-      <main>
+      <Main>
         {draft && (
           <p role="note" className="bg-[#fff4d6] px-[20px] py-[10px] text-center font-roboto text-[13px] leading-[1.5] text-[#6b4e00] lg:text-[14px]">
             <strong>Draft.</strong> This page is not published: it is hidden from Google, not in the sitemap and not linked from the site.
           </p>
         )}
         {children}
-      </main>
+      </Main>
       <div className="relative lg:h-[var(--footer-h)]" style={{ '--footer-h': `${FOOTER_H}px` } as React.CSSProperties}>
         <Footer top={0} />
       </div>

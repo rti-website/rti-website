@@ -12,6 +12,7 @@ import { SEO } from '@/data/compliance-center'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Compliance Center — a 1:1 build of Figma frame 6382:6227, and of 6638:8303
@@ -80,7 +81,7 @@ export default async function ComplianceCenterPage() {
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero
           label="6382:6229" crumbs={HERO.crumbs} h1={HERO.h1} lead={HERO.lead}
           {...HERO_PHOTOS.compliance}
@@ -89,7 +90,7 @@ export default async function ComplianceCenterPage() {
         <StateRegulations       top={LAW_TOP}  height={H.law} />
         <ComplianceCaseStudies  top={CASE_TOP} height={H.cases} />
         <ComplianceDownloads    top={DL_TOP}   height={H.dl} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )

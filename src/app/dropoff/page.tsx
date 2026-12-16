@@ -14,6 +14,7 @@ import { content } from '@/lib/page-content'
 import { SEO, type DropoffLocation } from '@/data/dropoff'
 import { setPagePath } from '@/lib/page-scope'
 import { inline, plain } from '@/components/ui/Inline'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Drop-off Locations — /dropoff/, built 2 Oct 2026.
@@ -76,7 +77,7 @@ export default async function DropoffPage() {
   return (
     <FlowCanvas>
       <Header />
-      <main>
+      <Main>
         {/* Hero — 7206:3202. Same photograph as /all-locations/ (6472:3922,
             f4542) at y-372, the 90% navy fade up from the bottom and the
             solid green wash from the left. The phone frame centres the text
@@ -264,7 +265,7 @@ export default async function DropoffPage() {
             ))}
           </div>
         </section>
-      </main>
+      </Main>
       <div className="relative lg:h-[var(--footer-h)]" style={{ '--footer-h': `${FOOTER_H}px` } as React.CSSProperties}>
         <Footer top={0} />
       </div>

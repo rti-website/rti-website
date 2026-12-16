@@ -1049,3 +1049,20 @@ textarea.a-inp { height: auto; padding: 9px 11px; resize: vertical; line-height:
 .a-pgscopeseg button.on b { color: var(--a-brand-deep); }
 .a-pgonlypill { background: var(--a-brand-soft); color: var(--a-brand-deep); }
 .a-pgonlytag { display: block; margin-top: 3px; color: var(--a-brand); }
+
+/* ------------------------- Pages editor, 16 Dec 2026: sections added to a page */
+.a-pgsecs { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.a-pgsecs > .a-btn { align-self: flex-start; }
+.a-pgsecsempty { display: flex; flex-direction: column; gap: 4px; padding: 18px; border: 1px dashed var(--rule); border-radius: 10px; background: var(--panel-2); }
+.a-pgaddsec { padding: 12px 14px; }
+.a-pgaddsec .a-pgitemhead { margin-bottom: 10px; }
+.a-pgaddgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 12px; }
+.a-pgkinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.a-pgkind {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; text-align: left; cursor: pointer;
+  border: 1px solid var(--rule); border-radius: 10px; background: var(--ground); font: inherit; color: var(--a-ink);
+}
+.a-pgkind:hover { border-color: var(--a-brand); background: var(--a-brand-soft); }
+.a-pgkind b { font: 600 14px/1.2 var(--a-sans); }
+.a-pgkind span { font-size: 12px; color: var(--a-muted); line-height: 1.4; }
+.a-pgkindsvg { color: var(--a-brand); margin-bottom: 4px; }

@@ -12,6 +12,7 @@ import { href } from '@/lib/urls'
 import { dbCategories, dbPostsInCategory } from '@/lib/posts-db'
 import { blogChips, categoryPagePath, pageCount, pageSlice } from '@/lib/blog-index'
 import { inline } from '@/components/ui/Inline'
+import { Main } from '@/components/ui/Main'
 
 /**
  * One page of a WordPress category archive.
@@ -49,7 +50,7 @@ export async function CategoryArchive({ slug, page }: { slug: string; page: numb
   return (
     <FlowCanvas>
       <Header />
-      <main>
+      <Main>
         {/*
           MOBILE. There is no frame for /category/<slug>/ — Aqeel's phone set
           covers /blog/ (6638:2235) and not the archives — so this follows the
@@ -101,7 +102,7 @@ export async function CategoryArchive({ slug, page }: { slug: string; page: numb
             <Pager page={page} count={pages} pathFor={(n) => categoryPagePath(slug, n)} />
           </div>
         </div>
-      </main>
+      </Main>
 
       {/* Footer is built for the pinned canvas — it is a Box at an absolute y,
           and bare <Footer /> defaults that y to 1192, which printed the whole

@@ -13,6 +13,7 @@ import { SEO } from '@/data/sustainability'
 import { content } from '@/lib/page-content'
 import { HERO_PHOTOS } from '@/data/hero-photos'
 import { setPagePath } from '@/lib/page-scope'
+import { Main } from '@/components/ui/Main'
 
 /**
  * Sustainability & Environmental Impact — a 1:1 build of Figma frame 6374:5211.
@@ -79,14 +80,14 @@ export default async function SustainabilityPage() {
   return (
     <Canvas height={Math.round(FOOTER_TOP + FOOTER_H)}>
       <Header />
-      <main>
+      <Main>
         <ServiceHero label="6374:5213" crumbs={HERO.crumbs} h1={HERO.h1} lead={HERO.lead} {...HERO_PHOTOS.sustainability} />
         <CircularEconomy      top={CIRC_TOP}   height={H.circ} />
         <ZeroLandfill         top={ZERO_TOP}   height={H.zero} />
         <ImpactReporting      top={REPORT_TOP} height={H.report} />
         <SustainabilityGoals  top={GOALS_TOP}  height={H.goals} />
         <ClosingCta top={CTA_TOP} label="6383:1165" content={CTA} />
-      </main>
+      </Main>
       <Footer top={FOOTER_TOP} />
     </Canvas>
   )
