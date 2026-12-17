@@ -24,6 +24,7 @@
     "db:setup": "node scripts/db-setup.mjs",
     "db:seed": "node scripts/db-seed.mjs",
     "user:add": "node scripts/make-user.mjs",
+    "user:password": "node scripts/set-admin-password.mjs",
     "check:admin": "node scripts/check-admin.mjs",
     "wp:import": "node scripts/wp-import.mjs",
     "check:clickable": "node scripts/check-clickable.mjs",

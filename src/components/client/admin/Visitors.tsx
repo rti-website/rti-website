@@ -233,8 +233,8 @@ function CompanyDetail({ id, onClose, onToast, onChanged }: { id: number; onClos
                 {d.leads.map((l) => (
                   <li key={l.id}>
                     {l.lead_type === 'form'
-                      ? <>Enquiry <a className="a-link" href={`/admin/?lead=${l.id}`}>#{l.id}</a>: {l.name ?? l.email ?? '—'} · {l.status}</>
-                      : <>Visitor lead #{l.id}: {l.visitor_status ?? 'new'}{l.converted_lead_id ? <> · converted to <a className="a-link" href={`/admin/?lead=${l.converted_lead_id}`}>#{l.converted_lead_id}</a></> : null}</>}
+                      ? <>Enquiry <a className="a-link" href={`?lead=${l.id}`}>#{l.id}</a>: {l.name ?? l.email ?? '—'} · {l.status}</>
+                      : <>Visitor lead #{l.id}: {l.visitor_status ?? 'new'}{l.converted_lead_id ? <> · converted to <a className="a-link" href={`?lead=${l.converted_lead_id}`}>#{l.converted_lead_id}</a></> : null}</>}
                     <span className="a-hint"> · {T(l.created_at)}</span>
                   </li>
                 ))}

@@ -2,6 +2,7 @@ import 'server-only'
 import { SITE } from '@/lib/site'
 import { leadFormName } from '@/lib/lead-forms'
 import type { Attribution } from '@/lib/tracking'
+import { adminUrl } from '@/lib/admin-path'
 
 /**
  * The notification email a new lead sends to LEAD_NOTIFY_TO.
@@ -237,7 +238,7 @@ export function leadNotification(l: LeadForEmail, intro?: { title: string; line:
   const subject = form && !intro
     ? `${form} Form submitted on Recycle Technologies: ${who}`
     : `${base.subject}: ${who}`
-  const link = l.id ? `${SITE.origin}/admin/?lead=${l.id}` : null
+  const link = l.id ? adminUrl(SITE.origin, `?lead=${l.id}`) : null
 
   const routed = opts?.routedLine?.trim() || null
   const text = [head.title, ...(routed ? [routed] : []), '', ...sectionsText(sections), sent].join('\n')

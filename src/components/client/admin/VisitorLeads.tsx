@@ -142,7 +142,7 @@ export function VisitorLeads({ onToast }: { onToast: (m: string) => void }) {
               <td>{r.hot.length > 0 ? <><span className="a-pill bad">Hot</span><span className="a-meta">{r.hot_text}</span></> : ''}</td>
               <td>
                 {r.converted_lead_id
-                  ? <a className="a-link" href={`/admin/?lead=${r.converted_lead_id}`}>Converted → #{r.converted_lead_id}</a>
+                  ? <a className="a-link" href={`?lead=${r.converted_lead_id}`}>Converted → #{r.converted_lead_id}</a>
                   : (
                     <select className="a-inp" style={{ height: 28, fontSize: 12, width: 'auto' }} value={r.visitor_status}
                       onChange={(e) => void setLeadStatus(r.id, e.target.value)} aria-label="Status">

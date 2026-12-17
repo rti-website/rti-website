@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import createMDX from '@next/mdx'
 import type { NextConfig } from 'next'
+import { PASS_COOKIE, PASS_DAYS, adminPath, passValue } from './src/lib/admin-path'
 
 type Redirect = { source: string; destination: string; statusCode: 301 }
 
@@ -113,6 +114,46 @@ function hostRedirects() {
 }
 
 /**
+ * THE ADMIN'S SECRET ADDRESS (security review, 17 Dec 2026; see
+ * src/lib/admin-path.ts). Only when ADMIN_PATH is in the server's .env.local
+ * at BUILD time; without it the admin stays at /admin/ (a laptop).
+ *
+ *   /admin/...                 -> the site's own 404, like any missing page
+ *   /api/admin/... without the -> the same 404, so nothing can try passwords
+ *     "pass" cookie                against the sign-in API directly
+ *   /<ADMIN_PATH>/...          -> the admin page, and the "pass" cookie
+ *
+ * Done here, as rewrites, because a rewrite in src/proxy.ts adds an
+ * x-middleware-rewrite header that a genuinely missing page does not have.
+ * The order matters: the blocking rules come first, so the secret address,
+ * rewritten to /admin/ by the last rules, is not blocked again.
+ */
+const NOWHERE = '/page-not-found-0/'
+function adminGate() {
+  const secret = adminPath()
+  if (!secret) return null
+  const pass = passValue() ?? 'missing-admin-session-secret'
+  const secure = process.env.ADMIN_ALLOW_HTTP === 'true' ? '' : '; Secure'
+  return {
+    rewrites: [
+      { source: '/admin', destination: NOWHERE },
+      { source: '/admin/:path*', destination: NOWHERE },
+      { source: '/api/admin/:path*', missing: [{ type: 'cookie' as const, key: PASS_COOKIE, value: pass }], destination: NOWHERE },
+      { source: `/${secret}`, destination: '/admin/' },
+      { source: `/${secret}/:path*`, destination: '/admin/:path*' },
+    ],
+    headers: [`/${secret}`, `/${secret}/:path*`].map((source) => ({
+      source,
+      headers: [
+        { key: 'Set-Cookie', value: `${PASS_COOKIE}=${pass}; Path=/; Max-Age=${PASS_DAYS * 86_400}; HttpOnly; SameSite=Lax${secure}` },
+        { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        { key: 'Cache-Control', value: 'private, no-store' },
+      ],
+    })),
+  }
+}
+
+/**
  * RTI production config.
  *
  * READ BEFORE CHANGING. Each line below is load-bearing for the migration.
@@ -142,12 +183,18 @@ const nextConfig: NextConfig = {
   },
 
   async rewrites() {
-    // The old /wp-content/uploads/ image URLs — see loadLegacyMedia() above.
-    return loadLegacyMedia()
+    return {
+      // The admin's secret address — see adminGate() above.
+      beforeFiles: adminGate()?.rewrites ?? [],
+      // The old /wp-content/uploads/ image URLs — see loadLegacyMedia() above.
+      afterFiles: loadLegacyMedia(),
+      fallback: [],
+    }
   },
 
   async headers() {
     return [
+      ...(adminGate()?.headers ?? []),
       {
         source: '/:path*',
         headers: [

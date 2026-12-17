@@ -9,6 +9,7 @@ import { markBusinessLeads } from './leads.ts'
 import { chicago, chicagoDayBounds, dailyDue, monthlyDue, previousYmd, weeklyDue } from './schedule.ts'
 import { INTENT_PATHS, sourceOf } from './source.ts'
 import { hotReasons, hotText } from './hot.ts'
+import { adminUrl } from '@/lib/admin-path'
 
 /**
  * The scheduled side of visitor identification (brief sections 6, 7, 8 and 5).
@@ -112,7 +113,7 @@ export async function retention(): Promise<void> {
 /* ----------------------------------------------------------------- emails */
 
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
-const adminLink = (view: string) => `${SITE.origin}/admin/?view=${view}`
+const adminLink = (view: string) => adminUrl(SITE.origin, `?view=${view}`)
 
 type NewCompany = {
   id: number; name: string; domain: string | null; type: string; city: string | null; region: string | null

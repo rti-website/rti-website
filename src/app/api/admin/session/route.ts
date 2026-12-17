@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { one } from '@/lib/db'
 import { createSession, currentUser, destroySession, verifyPassword } from '@/lib/auth'
+import { addFailure, clearAccount, lockedFor, throttleKeys } from '@/lib/login-throttle'
 
 /** GET = who am I · POST = sign in · DELETE = sign out. */
 
@@ -25,6 +26,16 @@ export async function POST(req: Request) {
   }
 
   try {
+    /* Too many wrong tries for this account or from this address (17 Dec
+       2026, src/lib/login-throttle.ts): refused before the password is even
+       looked at, so guessing gets nowhere. */
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null
+    const keys = throttleKeys(email, ip)
+    const wait = await lockedFor(keys)
+    if (wait > 0) {
+      return NextResponse.json({ error: `Too many sign-in attempts. Wait ${wait} minute${wait === 1 ? '' : 's'} and try again.` },
+        { status: 429, headers: { 'retry-after': String(wait * 60) } })
+    }
     const row = await one<{ id: number; name: string; email: string; role: string; password_hash: string; active: boolean }>(
       'SELECT id, name, email, role, password_hash, active FROM users WHERE lower(email) = $1',
       [email],
@@ -32,8 +43,11 @@ export async function POST(req: Request) {
     // Same message either way: telling an attacker which half was wrong is free
     // account enumeration.
     const bad = NextResponse.json({ error: 'That sign-in and password do not match.' }, { status: 401 })
-    if (!row || !row.active) return bad
-    if (!(await verifyPassword(password, row.password_hash))) return bad
+    if (!row || !row.active || !(await verifyPassword(password, row.password_hash))) {
+      await addFailure(keys)
+      return bad
+    }
+    await clearAccount(email)
 
     await createSession(row.id, req.headers.get('user-agent') ?? undefined)
     await one('UPDATE users SET last_active_at = now() WHERE id = $1 RETURNING id', [row.id])

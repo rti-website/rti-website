@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import { onAdminScreen } from '@/lib/admin-screen'
 
 /**
  * Tawk.to live chat — the widget the WordPress site had, restored on
@@ -23,7 +24,7 @@ type W = Window & { Tawk_API?: Record<string, unknown>; Tawk_LoadStart?: Date; _
 
 export function TawkChat({ propertyId, widgetId }: { propertyId: string; widgetId: string }) {
   const path = usePathname()
-  const off = !propertyId || !widgetId || !!path?.startsWith('/admin')
+  const off = !propertyId || !widgetId || onAdminScreen(path)
   useEffect(() => {
     if (off) return
     const w = window as W

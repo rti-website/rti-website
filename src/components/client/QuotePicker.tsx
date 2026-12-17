@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { KIT_STORE } from '@/lib/nav'
 import { PICKUP_HREF, QUOTE_HREF, path, outboundRel } from '@/lib/urls'
+import { onAdminScreen } from '@/lib/admin-screen'
 
 /**
  * "Who is this for?" — the choice every Get a Quote button now asks first
@@ -54,7 +55,7 @@ export function QuotePicker() {
   const opener = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
-    if (window.location.pathname.startsWith('/admin')) return
+    if (onAdminScreen()) return
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       const a = (e.target as Element | null)?.closest?.('a[href]')

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { onAdminScreen } from '@/lib/admin-screen'
 
 /**
  * The bar across the foot of the site while an editor is previewing
@@ -17,7 +18,7 @@ export function PreviewBar() {
   const [here, setHere] = useState('/')
   useEffect(() => {
     const framed = window.self !== window.top
-    setShow(!framed && !location.pathname.startsWith('/admin'))
+    setShow(!framed && !onAdminScreen())
     setHere(location.pathname + location.search)
   }, [])
   if (!show) return null

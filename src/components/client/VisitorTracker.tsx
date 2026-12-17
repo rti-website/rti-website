@@ -3,6 +3,7 @@
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 import { path as sitePath } from '@/lib/urls'
+import { onAdminScreen } from '@/lib/admin-screen'
 
 /**
  * VISITOR IDENTIFICATION, the browser half (docs/visitor-identification/
@@ -73,7 +74,7 @@ export function VisitorTracker() {
   const last = useRef<{ key: string; at: number } | null>(null)
 
   useEffect(() => {
-    if (!pathname || pathname.startsWith('/admin')) return
+    if (!pathname || onAdminScreen(pathname)) return
     const key = `${pathname}?${search?.toString() ?? ''}`
     const go = () => {
       if (!consented() || trackingOff()) return
@@ -95,7 +96,7 @@ export function VisitorTracker() {
     const onConsent = (e: Event) => {
       const d = (e as CustomEvent<Consent>).detail
       if (d?.analytics) {
-        if (trackingOff() || window.location.pathname.startsWith('/admin')) return
+        if (trackingOff() || onAdminScreen()) return
         last.current = null
         send({
           t: 'pv', path: window.location.pathname, title: document.title.slice(0, 300), ref: document.referrer || undefined,

@@ -6,6 +6,7 @@ import { isBotUserAgent } from '@/lib/visitor/bot'
 import { clientIpFrom, maskIp } from '@/lib/visitor/ip'
 import { cleanAttribution } from '@/lib/visitor/source'
 import { inTurn, recordLeave, recordPageView, resolveVisitor } from '@/lib/visitor/store'
+import { adminBase } from '@/lib/admin-path'
 
 /**
  * /api/e/ — the visitor identification endpoint (docs/visitor-identification/
@@ -118,7 +119,7 @@ export async function POST(req: Request): Promise<Response> {
     return empty()
   }
   if (b.t !== 'pv' || typeof b.path !== 'string' || !b.path.startsWith('/')) return empty()
-  if (b.path.startsWith('/admin') || b.path.startsWith('/api/')) return empty()
+  if (b.path.startsWith('/admin') || b.path.startsWith(adminBase()) || b.path.startsWith('/api/')) return empty()
 
   // The same visitor for the same IP (store.ts resolveVisitor); nothing at all
   // from a cloud or data centre network already looked up.

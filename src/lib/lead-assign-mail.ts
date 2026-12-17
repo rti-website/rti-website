@@ -3,6 +3,7 @@ import { one, q } from '@/lib/db'
 import { leadAssignedEmail, type LeadForEmail } from '@/lib/lead-email'
 import { mailConfigured, notifyAddress, sendMail } from '@/lib/mail'
 import { SITE } from '@/lib/site'
+import { adminUrl } from '@/lib/admin-path'
 
 /**
  * Emails an agent the enquiry they were just given (Asim, 27 Sep 2026: "when
@@ -46,7 +47,7 @@ export async function emailAssignee(opts: { leadId: number; agentId: number; by:
       id: opts.leadId,
       agentName: agent.name,
       assignedBy: opts.by.name,
-      link: `${opts.origin}/admin/?lead=${opts.leadId}`,
+      link: adminUrl(opts.origin, `?lead=${opts.leadId}`),
       how,
     })
     const r = await sendMail({

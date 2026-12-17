@@ -13,10 +13,10 @@ export default function robots(): MetadataRoute.Robots {
     rules: [{
       userAgent: '*',
       allow: '/',
-      // The admin is already noindex, but there is no reason to spend anyone's
-      // crawl budget on a login screen, and /api/admin/* answers 401 to a
-      // crawler, which shows up as a wall of errors in Search Console.
-      disallow: ['/admin/', '/api/'],
+      // The API is not for crawlers. The admin is NOT named here (17 Dec 2026):
+      // it lives at a secret address (ADMIN_PATH), and listing it in a public
+      // file would tell everyone where to look.
+      disallow: ['/api/'],
     }],
     // The location pages have their own file (SEO brief, 24 Sep 2026).
     sitemap: [absolute('/sitemap.xml'), absolute('/sitemap-locations.xml')],
