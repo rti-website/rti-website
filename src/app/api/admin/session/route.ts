@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { one } from '@/lib/db'
 import { createSession, currentUser, destroySession, dummyHash, pendingUser, verifyPassword } from '@/lib/auth'
 import { sameOrigin } from '@/lib/admin-route'
+import { apiNotFound, apiPassOk } from '@/lib/admin-path'
 import { ACTIONS, logActivity, requestIp } from '@/lib/activity'
 import { addAccountFailure, addIpFailure, ipMessage, ipWaitMinutes, lockMessage, lockState, padTo } from '@/lib/login-guard'
 import { SIGN_IN_COLUMNS, afterRightPassword, afterSignIn, type SignInRow } from '@/lib/sign-in'
@@ -14,7 +15,8 @@ import { SIGN_IN_COLUMNS, afterRightPassword, afterSignIn, type SignInRow } from
  * (src/lib/login-guard.ts); a wrong username and a wrong password answer
  * the same words in the same time; nothing here says which half was wrong.
  */
-export async function GET() {
+export async function GET(req: Request) {
+  if (!apiPassOk(req)) return apiNotFound()
   try {
     const user = await currentUser()
     if (user) return NextResponse.json({ user })
@@ -28,6 +30,7 @@ export async function GET() {
 const BAD = 'That sign-in and password do not match.'
 
 export async function POST(req: Request) {
+  if (!apiPassOk(req)) return apiNotFound()
   const started = Date.now()
   if (!sameOrigin(req)) return NextResponse.json({ error: 'That request did not come from the admin.' }, { status: 403 })
   let payload: { email?: string; password?: string } = {}
@@ -99,7 +102,8 @@ async function currentUserAfter(id: number) {
   return one('SELECT id, email, name, role, must_change_password AS "mustChange" FROM users WHERE id = $1', [id])
 }
 
-export async function DELETE() {
+export async function DELETE(req: Request) {
+  if (!apiPassOk(req)) return apiNotFound()
   await destroySession()
   return NextResponse.json({ ok: true })
 }

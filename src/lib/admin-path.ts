@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto'
+import { createHmac, timingSafeEqual } from 'node:crypto'
 
 /**
  * The admin's secret address (security review 17 Dec 2026; rebuilt 18 Dec).
@@ -44,6 +44,26 @@ export function adminBase(): string {
 /** A link into the admin for an email (a lead, a report), through the secret address. */
 export function adminUrl(origin: string, query = ''): string {
   return `${origin.replace(/\/+$/, '')}${adminBase()}${query}`
+}
+
+/**
+ * For the admin API endpoints: does this request carry the right "pass"
+ * cookie? Always true without ADMIN_PATH (a laptop). A request with NO pass
+ * cookie never gets here (next.config answers 404); one with a wrong value
+ * gets apiNotFound() from the endpoint.
+ */
+export function apiPassOk(req: Request): boolean {
+  const want = passValue()
+  if (!adminPath()) return true
+  if (!want) return false
+  const m = /(?:^|;\s*)pass=([^;]*)/.exec(req.headers.get('cookie') ?? '')
+  const got = m?.[1] ?? ''
+  return got.length === want.length && timingSafeEqual(Buffer.from(got), Buffer.from(want))
+}
+
+/** What a wrong "pass" gets: a plain 404, nothing about the admin. */
+export function apiNotFound(): Response {
+  return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } })
 }
 
 /** What the "pass" cookie holds: tied to this path and this server's secret. */

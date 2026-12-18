@@ -2,6 +2,7 @@ import 'server-only'
 import { NextResponse } from 'next/server'
 import { currentUser, type AdminUser } from '@/lib/auth'
 import { allowed } from '@/lib/permissions'
+import { apiNotFound, apiPassOk } from '@/lib/admin-path'
 import { ACTIONS, logActivity } from '@/lib/activity'
 
 /**
@@ -49,6 +50,7 @@ const SECRET_FIELD = /pass|code|secret|token|otp/i
 
 export function guard(handler: Handler, opts: { role?: AdminUser['role'][] } = {}) {
   return async (req: Request): Promise<Response> => {
+    if (!apiPassOk(req)) return apiNotFound()
     const path = new URL(req.url).pathname
     const writing = !READ_METHODS.has(req.method)
     if (writing && !sameOrigin(req)) {

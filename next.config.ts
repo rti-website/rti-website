@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import createMDX from '@next/mdx'
 import type { NextConfig } from 'next'
-import { ADMIN_GATE_HEADER, adminPath } from './src/lib/admin-path'
+import { ADMIN_GATE_HEADER, PASS_COOKIE, adminPath } from './src/lib/admin-path'
 
 type Redirect = { source: string; destination: string; statusCode: 301 }
 
@@ -124,13 +124,15 @@ function hostRedirects() {
  * now fails the build if the path appears in any public file.
  *
  * So these rules only BLOCK, and name no secret:
- *   /admin/... and /api/admin/...  -> the site's own 404, like any missing page,
- *   UNLESS the request carries the x-rti-admin header. Only src/proxy.ts adds
- *   that header, at run time, after checking the secret address or the pass
- *   cookie, and it removes the header from every request that arrives with
- *   one, so it cannot be sent from outside. A request the proxy lets through
- *   untouched gets no extra response header, so a blocked one looks exactly
- *   like a missing page.
+ *   /admin/...  -> the site's own 404, like any missing page, UNLESS the
+ *     request carries the x-rti-admin header. Only src/proxy.ts adds that
+ *     header, at run time, for the secret address, and it removes the header
+ *     from every request that arrives with one, so it cannot be sent from
+ *     outside. A request the proxy lets through untouched gets no extra
+ *     response header, so a blocked one looks exactly like a missing page.
+ *   /api/admin/... without a "pass" cookie -> the same 404. The cookie's
+ *     value is checked by the endpoints (src/lib/admin-path.ts apiPassOk);
+ *     the proxy must not run on the API (see src/proxy.ts).
  * Only when ADMIN_PATH is set at build time; without it (a laptop) the admin
  * stays at /admin/.
  */
@@ -142,7 +144,9 @@ function adminGate() {
     rewrites: [
       { source: '/admin', missing, destination: NOWHERE },
       { source: '/admin/:path*', missing, destination: NOWHERE },
-      { source: '/api/admin/:path*', missing, destination: NOWHERE },
+      /* The API: no "pass" cookie at all -> 404. Its VALUE is checked by the
+         endpoints (apiPassOk), never here, because this file is public. */
+      { source: '/api/admin/:path*', missing: [{ type: 'cookie' as const, key: PASS_COOKIE }], destination: NOWHERE },
     ],
   }
 }

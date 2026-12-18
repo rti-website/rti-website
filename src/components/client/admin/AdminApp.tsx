@@ -475,6 +475,7 @@ function Posts({ onOpen, canDelete, role, userId, onToast, onChanged }: {
   onChanged: () => void
 }) {
   const [rows, setRows] = useState<PostRow[]>([])
+  const [loaded, setLoaded] = useState(false)
   const [q, setQ] = useState('')
   const [status, setStatus] = useState('')
   const [range, setRange] = useState('')
@@ -495,6 +496,7 @@ function Posts({ onOpen, canDelete, role, userId, onToast, onChanged }: {
     }
     return getJSON<{ posts: PostRow[] }>('/posts', params).then((r) => {
       if (r.ok) { setRows(r.data.posts ?? []); setFailed('') } else setFailed(r.error)
+      setLoaded(true)
     })
   }, [q, status, range, from, to])
 
@@ -553,7 +555,7 @@ function Posts({ onOpen, canDelete, role, userId, onToast, onChanged }: {
       </div>
       {failed && <Retry error={failed} onRetry={() => void reload()} />}
       <Table head={['Post', 'Status', 'Category', 'Author', 'Updated', 'SEO', '']}>
-        {rows.length === 0 && !failed && <Empty>Nothing matches that.</Empty>}
+        {rows.length === 0 && !failed && <Empty>{loaded ? 'Nothing matches that.' : 'Loading…'}</Empty>}
         {rows.map((p) => (
           <tr key={p.id} className="a-click" onClick={() => onOpen(p.id)}>
             <td><span className="a-ttl">{p.title || 'Untitled'}</span><span className="a-slug">/{p.slug}/</span></td>

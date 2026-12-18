@@ -254,6 +254,7 @@ function PersonDialog({ roles, title, person, onClose, onSave }: {
         <div className="a-field">
           <label htmlFor="u-role">Role</label>
           <select id="u-role" className="a-inp" value={role} onChange={(e) => setRole(e.target.value)}>
+            {roles.length === 0 && <option value="">Loading…</option>}
             {roles.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
           </select>
           {chosen && <p className="a-hint">{chosen.blurb}</p>}

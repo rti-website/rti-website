@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { one } from '@/lib/db'
 import { destroySession, finishSession, pendingUser } from '@/lib/auth'
 import { sameOrigin } from '@/lib/admin-route'
+import { apiNotFound, apiPassOk } from '@/lib/admin-path'
 import { ACTIONS, logActivity, requestIp } from '@/lib/activity'
 import { addAccountFailure, addIpFailure, ipMessage, ipWaitMinutes, lockMessage, lockState, padTo } from '@/lib/login-guard'
 import { checkCode, decryptSecret, hashBackupCode, looksLikeBackup } from '@/lib/totp'
@@ -14,6 +15,7 @@ import { afterSignIn } from '@/lib/sign-in'
  * climb the same lock ladder as wrong passwords; a code works once.
  */
 export async function POST(req: Request) {
+  if (!apiPassOk(req)) return apiNotFound()
   const started = Date.now()
   if (!sameOrigin(req)) return NextResponse.json({ error: 'That request did not come from the admin.' }, { status: 403 })
   const pending = await pendingUser()
