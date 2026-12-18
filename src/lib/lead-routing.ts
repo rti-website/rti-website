@@ -46,6 +46,29 @@ export const ROUTES: Record<RouteKey, { label: string; people: Person[]; cc?: Pe
   },
 }
 
+/**
+ * ITAD LEADS (management, 18 Dec 2026): any new enquiry that includes ITAD
+ * (IT Asset Disposition) as a service, whatever the location, is ASSIGNED
+ * to this person and emailed to them. The rule comes before the state
+ * routing, applies when ITAD is picked together with other services, and
+ * the usual state contact still gets the email too, so nothing is missed.
+ * Tests and spam are still left out.
+ */
+export const ITAD_OWNER: Person = { name: 'Aqib', email: 'aqib@minnesotacomputers.us' }
+export const ITAD_LABEL = 'Aqib (ITAD)'
+
+/**
+ * Whether an enquiry includes ITAD: the service list (Contact Us, Get a
+ * Quote, Schedule a Pickup post it, several joined with ", "), or the
+ * pickup form ON the ITAD page, which is an ITAD request by itself (it has
+ * no service list).
+ */
+export function isItadLead(l: { service?: string | null; item?: string | null; sourcePage?: string | null; hasServiceList?: boolean }): boolean {
+  const named = /\bITAD\b|\bIT asset disposition\b|\bIT asset disposal\b/i
+  if (named.test(l.service ?? '') || named.test(l.item ?? '')) return true
+  return !l.hasServiceList && !l.service && (l.sourcePage ?? '').startsWith('/it-asset-disposition/')
+}
+
 /** Christine's states. Illinois is all of it (Aaqib, 18 Nov 2026), not only Chicago. */
 export const CHRISTINE_STATES: readonly string[] = ['MN', 'WI', 'IL']
 
@@ -162,6 +185,8 @@ export type RouteDecision = {
   stateFrom: StateFrom | null
   /** Why it was left unrouted. */
   skip: null | { kind: 'residential' | 'test' | 'spam'; why: string }
+  /** It includes ITAD: assigned and emailed to ITAD_OWNER too (18 Dec 2026). */
+  itad: boolean
 }
 
 export function decideRoute(l: {
@@ -169,15 +194,21 @@ export function decideRoute(l: {
   audience?: string | null
   state: string | null
   stateFrom: StateFrom | null
+  /** isItadLead() of the enquiry. */
+  itad?: boolean
 }): RouteDecision {
   const byState = routeForState(l.state)
-  const base = { byState, state: l.state, stateFrom: l.stateFrom }
-  if (l.audience === 'Residential') return { ...base, route: null, skip: { kind: 'residential', why: 'residential enquiry' } }
+  const base = { byState, state: l.state, stateFrom: l.stateFrom, itad: false }
+  /* Tests and spam first: they never go to anybody new, ITAD or not. */
   const test = testReason(l)
   if (test) return { ...base, route: null, skip: { kind: 'test', why: test } }
   const spam = spamReason(l)
   if (spam) return { ...base, route: null, skip: { kind: 'spam', why: spam } }
-  return { ...base, route: byState, skip: null }
+  /* ITAD comes before the state rule and does not depend on it: whatever the
+     location (or a residential enquiry), it goes to ITAD_OWNER as well. */
+  const itad = Boolean(l.itad)
+  if (l.audience === 'Residential') return { ...base, itad, route: null, skip: { kind: 'residential', why: 'residential enquiry' } }
+  return { ...base, itad, route: byState, skip: null }
 }
 
 const FROM: Record<StateFrom, string> = {
@@ -188,6 +219,7 @@ const FROM: Record<StateFrom, string> = {
 export function routeText(d: RouteDecision): string {
   const where = d.state ? `${d.state} lead (${FROM[d.stateFrom ?? 'form']})` : 'State not known'
   const rule = d.byState === 'christine' ? 'MN, WI and IL go to Christine' : 'states outside MN, WI and IL go to Jason & Umer'
-  if (d.skip) return `Not routed: ${d.skip.why}. ${where}; would have gone to ${ROUTES[d.byState].label}.`
-  return `${where}: ${rule}.`
+  const itad = d.itad ? `ITAD enquiry: assigned to ${ITAD_OWNER.name} (${ITAD_OWNER.email}), whatever the location. ` : ''
+  if (d.skip) return `${itad}${d.itad ? 'State routing skipped' : 'Not routed'}: ${d.skip.why}. ${where}; would have gone to ${ROUTES[d.byState].label}.`
+  return `${itad}${where}: ${rule}${d.itad ? ', so they get the email too' : ''}.`
 }

@@ -72,3 +72,35 @@ test('the state in a one line address', () => {
   assert.equal(zipFromAddress('123 Main St, Plymouth, MN 55441-1234'), '55441')
   assert.equal(zipFromAddress('123 Main St'), null)
 })
+
+// ITAD enquiries (18 Dec 2026): assigned to Aqib whatever the location, before the state rule.
+import { ITAD_OWNER, isItadLead } from '../src/lib/lead-routing.ts'
+
+test('ITAD is found in the service list, alone or with others, and on the ITAD page form', () => {
+  assert.equal(isItadLead({ service: 'IT Asset Disposition (ITAD)', hasServiceList: true }), true)
+  assert.equal(isItadLead({ service: 'Electronics Recycling, IT Asset Disposition (ITAD)', hasServiceList: true }), true)
+  assert.equal(isItadLead({ service: 'itad', hasServiceList: true }), true)
+  assert.equal(isItadLead({ service: 'Electronics Recycling, Battery Recycling', hasServiceList: true }), false)
+  assert.equal(isItadLead({ sourcePage: '/it-asset-disposition/' }), true, 'the ITAD page pickup form')
+  assert.equal(isItadLead({ service: 'Battery Recycling', hasServiceList: true, sourcePage: '/it-asset-disposition/' }), false, 'a service list decides')
+  assert.equal(isItadLead({ sourcePage: '/contact-us/' }), false)
+  assert.equal(ITAD_OWNER.email, 'aqib@minnesotacomputers.us')
+})
+
+test('ITAD comes before the state rule and keeps the state contact', () => {
+  const real = { name: 'Jane Doe', email: 'jane@acme.com', company: 'Acme', message: 'Need 40 laptops wiped' }
+  const mn = decideRoute({ ...real, audience: 'Commercial', state: 'MN', stateFrom: 'form', itad: true })
+  assert.equal(mn.itad, true); assert.equal(mn.route, 'christine')
+  assert.match(routeText(mn), /^ITAD enquiry: assigned to Aqib .*MN lead .*Christine, so they get the email too\.$/)
+  const tx = decideRoute({ ...real, audience: 'Commercial', state: 'TX', stateFrom: 'zip', itad: true })
+  assert.equal(tx.itad, true); assert.equal(tx.route, 'jason-umer')
+  const home = decideRoute({ ...real, audience: 'Residential', state: 'CA', stateFrom: 'form', itad: true })
+  assert.equal(home.itad, true, 'residential ITAD still goes to Aqib'); assert.equal(home.route, null)
+  const test1 = decideRoute({ ...real, name: 'Test Person', audience: 'Commercial', state: 'MN', stateFrom: 'form', itad: true })
+  assert.equal(test1.itad, false, 'tests never go to anybody')
+  const spam = decideRoute({ ...real, message: 'We offer SEO services to get you on the first page of Google', audience: 'Commercial', state: 'MN', stateFrom: 'form', itad: true })
+  assert.equal(spam.itad, false, 'spam never goes to anybody')
+  const plain = decideRoute({ ...real, audience: 'Commercial', state: 'WI', stateFrom: 'form' })
+  assert.equal(plain.itad, false)
+  assert.doesNotMatch(routeText(plain), /ITAD/)
+})

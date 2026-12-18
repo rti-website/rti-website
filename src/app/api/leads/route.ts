@@ -278,7 +278,7 @@ export async function POST(req: Request): Promise<Response> {
      costs the enquiry. */
   let route: ReturnType<typeof routeLead> | null = null
   try {
-    route = routeLead({ name, email, company, message, details, ip })
+    route = routeLead({ name, email, company, message, details, ip, sourcePage, hasServiceList: Boolean(spec?.ok) })
     Object.assign(details, routeDetails(route))
   } catch (err) {
     console.error('[leads] routing failed, sent the usual way:', (err as Error).message)
@@ -365,7 +365,7 @@ export async function POST(req: Request): Promise<Response> {
     form: leadFormKey({ type, details, source_page: sourcePage }),
     audience: details.audience,
   })
-  const routed = route ? routeRecipients(route, usual.cc) : null
+  const routed = route ? routeRecipients(route, usual.cc, usual.to) : null
   const to = routed?.to ?? usual.to
   const cc = routed ? routed.cc : usual.cc
   let notified = false

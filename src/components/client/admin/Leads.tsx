@@ -107,6 +107,8 @@ const LEAD_FIELDS: { key: string; label: string; from: 'col' | 'details' }[] = [
   { key: 'autoReply', label: 'Drop off email sent', from: 'details' },
   // State routing, 18 Nov 2026 (src/lib/lead-routing.ts).
   { key: 'routedTo', label: 'Routed to', from: 'details' },
+  // ITAD enquiries, 18 Dec 2026: assigned to Aqib whatever the state.
+  { key: 'itadTo', label: 'ITAD', from: 'details' },
   { key: 'routing', label: 'Routing', from: 'details' },
 ]
 const KNOWN_DETAILS = new Set([...LEAD_FIELDS.filter((f) => f.from === 'details').map((f) => f.key), 'form'])
@@ -303,7 +305,7 @@ export function Leads({ onToast, adding, onAdded, openId = null }: {
     (!status || l.status === status)
     && (!who || (who === 'none' ? !l.assigned_to : String(l.assigned_to) === who))
     && (!formF || (formF === 'other' ? !leadFormKey(l) : leadFormKey(l) === formF))
-    && (!routeF || routeOf(l) === routeF)
+    && (!routeF || (routeF === 'itad' ? Boolean(l.details?.itadTo) : routeOf(l) === routeF))
     && inRange(l.created_at)
     && (words.length === 0 || ((h) => words.every((w) => h.includes(w)))(haystack(l))))
   const filtering = Boolean(q || status || range || who || formF || routeF)
@@ -362,6 +364,7 @@ export function Leads({ onToast, adding, onAdded, openId = null }: {
           <select className="a-inp" style={{ width: 'auto' }} value={routeF} onChange={(e) => setRouteF(e.target.value)} aria-label="Filter by routing">
             <option value="">Any routing</option>
             {ROUTED.map((r) => <option key={r} value={r}>Routed to {r}</option>)}
+            <option value="itad">ITAD (assigned to Aqib)</option>
             <option value="not">Not routed (test, residential, spam)</option>
             <option value="none">Before routing</option>
           </select>
@@ -430,7 +433,8 @@ export function Leads({ onToast, adding, onAdded, openId = null }: {
                 ) : (l.assigned_name ?? <span className="a-hint">—</span>)}
                 {routeOf(l) !== 'none' && (
                   <div className="a-meta" title={l.details?.routing ?? ''}>
-                    {routeOf(l) === 'not' ? 'Not routed' : `Routed: ${routeOf(l)}`}
+                    {l.details?.itadTo ? `ITAD: ${l.details.itadTo.replace(/ \(ITAD\)$/, '')}${routeOf(l) !== 'not' ? ` + ${routeOf(l)}` : ''}`
+                      : routeOf(l) === 'not' ? 'Not routed' : `Routed: ${routeOf(l)}`}
                   </div>
                 )}
               </td>
