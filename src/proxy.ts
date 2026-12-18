@@ -1,5 +1,7 @@
+import { timingSafeEqual } from 'node:crypto'
 import { NextResponse, type NextRequest } from 'next/server'
 import CASE_REDIRECTS from '../data/case-redirects.json'
+import { ADMIN_GATE_HEADER, PASS_COOKIE, PASS_DAYS, adminPath, passValue } from './lib/admin-path'
 
 /**
  * Redirects that differ from their destination only in letter case (1 Oct
@@ -39,7 +41,56 @@ function isJunk(pathname: string): boolean {
   return JUNK_CHARS.test(p) || p.split('/').some((seg) => seg.length > 150)
 }
 
+/**
+ * The admin's secret address (security brief, 18 Dec 2026; the rules that
+ * block are in next.config.ts adminGate, the why in src/lib/admin-path.ts).
+ * Returns null for a request that has nothing to do with the admin.
+ *
+ * !! NEVER return a rewrite for a request that must look like a missing
+ * page: a proxy rewrite adds an x-middleware-rewrite header a real missing
+ * page does not have. Blocked requests just go on WITHOUT the gate header
+ * and next.config's rule answers 404, like any other address.
+ */
+function adminGate(request: NextRequest): NextResponse | null {
+  const secret = adminPath()
+  if (!secret) return null
+  const { pathname } = request.nextUrl
+  const isSecret = pathname === `/${secret}` || pathname.startsWith(`/${secret}/`)
+  const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
+  const isApi = pathname.startsWith('/api/admin/') || pathname === '/api/admin'
+  const sentGate = request.headers.get(ADMIN_GATE_HEADER)
+  if (!isSecret && !isAdmin && !isApi && sentGate === null) return null
+
+  const pass = passValue()
+  /* The gate header carries the pass value, not a plain flag: Next runs this
+     proxy a second time for the /admin/ a secret address was rewritten to,
+     and that second pass must tell its own header from one sent by a
+     visitor (dropped). */
+  const same = (a: string | null | undefined) =>
+    Boolean(pass && a && a.length === pass.length && timingSafeEqual(Buffer.from(a), Buffer.from(pass)))
+  const headers = new Headers(request.headers)
+  if (!same(sentGate)) headers.delete(ADMIN_GATE_HEADER)
+
+  if (isSecret && pass) {
+    headers.set(ADMIN_GATE_HEADER, pass)
+    const url = request.nextUrl.clone()
+    url.pathname = `/admin${pathname.slice(secret.length + 1)}` || '/admin/'
+    const res = NextResponse.rewrite(url, { request: { headers } })
+    res.cookies.set(PASS_COOKIE, pass, {
+      httpOnly: true, sameSite: 'lax', path: '/', maxAge: PASS_DAYS * 86_400,
+      secure: process.env.ADMIN_ALLOW_HTTP !== 'true',
+    })
+    res.headers.set('x-robots-tag', 'noindex, nofollow')
+    res.headers.set('cache-control', 'private, no-store')
+    return res
+  }
+  if (isApi && same(request.cookies.get(PASS_COOKIE)?.value)) headers.set(ADMIN_GATE_HEADER, pass!)
+  return NextResponse.next({ request: { headers } })
+}
+
 export function proxy(request: NextRequest) {
+  const admin = adminGate(request)
+  if (admin) return admin
   const { pathname } = request.nextUrl
   if (isJunk(pathname)) {
     return new NextResponse('Not found', {
@@ -63,6 +114,8 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     '/benefits-of-recycling-E-waste/',
+    // The admin API, for the secret-address check (adminGate above).
+    '/api/admin/:path*',
     '/((?!_next/|api/|wp-content/|images/|uploads/|favicon\\.ico).*)',
   ],
 }

@@ -1,6 +1,8 @@
 import { q, one } from '@/lib/db'
 import { guard, json, body } from '@/lib/admin-route'
 import { hashPassword, ROLES, type Role } from '@/lib/auth'
+import { passwordProblem } from '@/lib/password-rule'
+import { ACTIONS, logActivity } from '@/lib/activity'
 
 /**
  * Accounts.
@@ -26,7 +28,12 @@ export const GET = guard(async () => {
   const users = await q(`
     SELECT u.id, u.email, u.name, u.role, u.active, u.last_active_at, u.created_at,
            (u.password_hash IS NOT NULL AND u.password_hash <> '') AS can_sign_in,
-           (SELECT count(*) FROM posts p WHERE p.author_id = u.id) AS post_count
+           (SELECT count(*) FROM posts p WHERE p.author_id = u.id) AS post_count,
+           u.totp_enabled AS two_step, u.must_change_password AS temporary,
+           (u.locked_until IS NOT NULL AND u.locked_until > now()) AS locked,
+           (u.locked_until = 'infinity') AS locked_forever,
+           CASE WHEN u.locked_until > now() AND u.locked_until <> 'infinity'
+                THEN ceil(extract(epoch FROM u.locked_until - now()) / 60)::int END AS locked_minutes
       FROM users u
      ORDER BY u.active DESC, u.name`)
   return json({
@@ -35,7 +42,12 @@ export const GET = guard(async () => {
   })
 }, { role: ['administrator'] })
 
-export const POST = guard(async ({ req }) => {
+/**
+ * Add a person. No email exists on these servers, so the administrator
+ * gives them a TEMPORARY password (the screen has a Make one button): at
+ * their first sign-in they must choose their own (security brief, 18 Dec 2026).
+ */
+export const POST = guard(async ({ req, user }) => {
   const input = await body<{ name: string; login: string; password: string; role: Role }>(req)
   const name = (input.name ?? '').trim()
   const login = (input.login ?? '').trim().toLowerCase()
@@ -48,16 +60,20 @@ export const POST = guard(async ({ req }) => {
     return json({ error: 'Use an email address, or a short username of letters, numbers, dots, dashes and underscores.' }, 400)
   }
   if (!ROLES.some((r) => r.id === role)) return json({ error: 'Unknown role.' }, 400)
-  if (password.length < 6) return json({ error: 'A password needs at least 6 characters.' }, 400)
+  const problem = passwordProblem(password, { name, login, email: login })
+  if (problem) return json({ error: problem }, 400)
   if (await one('SELECT 1 FROM users WHERE lower(email) = $1', [login])) {
     return json({ error: 'Somebody already signs in with that.' }, 409)
   }
 
-  const row = await one(
-    `INSERT INTO users (email, name, role, password_hash, active)
-     VALUES ($1, $2, $3, $4, true)
+  const row = await one<{ id: number }>(
+    `INSERT INTO users (email, name, role, password_hash, active, must_change_password)
+     VALUES ($1, $2, $3, $4, true, true)
      RETURNING id, email, name, role, active, created_at`,
     [login, name, role, await hashPassword(password)])
 
-  return json({ user: { ...row, can_sign_in: true, post_count: 0, last_active_at: null } }, 201)
+  const who = { id: user.id, name: user.name }
+  await logActivity({ kind: 'security', action: ACTIONS.userAdded, who, target: `${name} (${login})`, details: { role }, req })
+  await logActivity({ kind: 'security', action: ACTIONS.tempPassword, who, target: `${name} (${login})`, req })
+  return json({ user: { ...row, can_sign_in: true, post_count: 0, last_active_at: null, temporary: true, two_step: false, locked: false } }, 201)
 }, { role: ['administrator'] })

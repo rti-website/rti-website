@@ -64,16 +64,24 @@ export const GET = guard(async ({ req }) => {
     : []
 
   return json({ post: p, keywordUsedBy: usedBy })
-}, { role: ['administrator', 'editor', 'seo', 'ads'] })
+}, { role: ['administrator', 'team_lead', 'editor', 'author', 'ads'] })
 
-export const PUT = guard(async ({ req }) => {
+export const PUT = guard(async ({ req, user }) => {
   const id = idFrom(req)
   if (!Number.isFinite(id)) return json({ error: 'Bad id.' }, 400)
 
   const input = await body<Record<string, unknown>>(req)
-  const existing = await one<{ slug: string; status: string }>(
-    'SELECT slug, status FROM posts WHERE id = $1', [id])
+  const existing = await one<{ slug: string; status: string; author_id: number | null }>(
+    'SELECT slug, status, author_id FROM posts WHERE id = $1', [id])
   if (!existing) return json({ error: 'No such post.' }, 404)
+  /* A Content writer: the SEO of their OWN posts, and no redirects
+     (security brief, 18 Dec 2026). */
+  if (user.role === 'author') {
+    if (existing.author_id !== user.id) return json({ error: 'A content writer can change the SEO of their own posts only.' }, 403)
+    if (input.redirect_to !== undefined || input.redirect_type !== undefined) {
+      return json({ error: 'Redirects are for editors. Ask an editor.' }, 403)
+    }
+  }
 
   const sets: string[] = []
   const params: unknown[] = [id]
@@ -161,4 +169,4 @@ export const PUT = guard(async ({ req }) => {
   if (existing.status === 'published') refreshPost(req, [existing.slug, newSlug])
 
   return json({ post: row })
-}, { role: ['administrator', 'editor', 'seo'] })
+}, { role: ['administrator', 'team_lead', 'editor', 'author'] })

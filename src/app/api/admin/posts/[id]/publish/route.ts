@@ -28,7 +28,7 @@ export const POST = guard(async ({ req }) => {
 
   if (action === 'publish') {
     if (!post.title.trim()) return json({ error: 'Give the post a title before publishing.' }, 400)
-    await one(`UPDATE posts SET status = 'published',
+    await one(`UPDATE posts SET status = 'published', review_requested_at = NULL,
                  published_at = COALESCE(published_at, now()), updated_at = now()
                WHERE id = $1 RETURNING id`, [id])
   } else if (action === 'unpublish') {
@@ -48,4 +48,4 @@ export const POST = guard(async ({ req }) => {
   void fetch(origin + path, { cache: 'no-store' }).catch(() => {})
 
   return json({ ok: true, status: action === 'publish' ? 'published' : action === 'schedule' ? 'scheduled' : 'draft', path })
-}, { role: ['administrator', 'editor'] })
+}, { role: ['administrator', 'team_lead', 'editor'] })

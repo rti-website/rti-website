@@ -53,7 +53,7 @@ export const GET = guard(async () => {
     redirects,
     duplicateKeywords: Object.fromEntries(dupes.map((d) => [d.focus_keyword, d.n])),
   })
-}, { role: ['administrator', 'editor', 'seo', 'ads'] })
+}, { role: ['administrator', 'team_lead', 'editor', 'author', 'ads'] })
 
 /** Site-wide SEO defaults. Administrators and the SEO desk; not writers. */
 export const PUT = guard(async ({ req, user }) => {
@@ -72,4 +72,4 @@ export const PUT = guard(async ({ req, user }) => {
     }
   })
   return json({ ok: true })
-}, { role: ['administrator', 'editor', 'seo'] })
+}, { role: ['administrator', 'team_lead', 'editor'] })

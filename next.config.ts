@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import createMDX from '@next/mdx'
 import type { NextConfig } from 'next'
-import { PASS_COOKIE, PASS_DAYS, adminPath, passValue } from './src/lib/admin-path'
+import { ADMIN_GATE_HEADER, adminPath } from './src/lib/admin-path'
 
 type Redirect = { source: string; destination: string; statusCode: 301 }
 
@@ -114,42 +114,36 @@ function hostRedirects() {
 }
 
 /**
- * THE ADMIN'S SECRET ADDRESS (security review, 17 Dec 2026; see
- * src/lib/admin-path.ts). Only when ADMIN_PATH is in the server's .env.local
- * at BUILD time; without it the admin stays at /admin/ (a laptop).
+ * THE ADMIN'S SECRET ADDRESS (security review 17 Dec 2026, rebuilt 18 Dec;
+ * see src/lib/admin-path.ts and src/proxy.ts).
  *
- *   /admin/...                 -> the site's own 404, like any missing page
- *   /api/admin/... without the -> the same 404, so nothing can try passwords
- *     "pass" cookie                against the sign-in API directly
- *   /<ADMIN_PATH>/...          -> the admin page, and the "pass" cookie
+ * !! NOTHING SECRET MAY BE WRITTEN HERE. Every rewrite in this file is copied
+ * into the PUBLIC file /_next/static/<build>/_buildManifest.js (Next's client
+ * router reads it). On 17 Dec the secret path and the pass cookie's value
+ * were rewrites here, and so readable by anyone; scripts/check-admin-path.mjs
+ * now fails the build if the path appears in any public file.
  *
- * Done here, as rewrites, because a rewrite in src/proxy.ts adds an
- * x-middleware-rewrite header that a genuinely missing page does not have.
- * The order matters: the blocking rules come first, so the secret address,
- * rewritten to /admin/ by the last rules, is not blocked again.
+ * So these rules only BLOCK, and name no secret:
+ *   /admin/... and /api/admin/...  -> the site's own 404, like any missing page,
+ *   UNLESS the request carries the x-rti-admin header. Only src/proxy.ts adds
+ *   that header, at run time, after checking the secret address or the pass
+ *   cookie, and it removes the header from every request that arrives with
+ *   one, so it cannot be sent from outside. A request the proxy lets through
+ *   untouched gets no extra response header, so a blocked one looks exactly
+ *   like a missing page.
+ * Only when ADMIN_PATH is set at build time; without it (a laptop) the admin
+ * stays at /admin/.
  */
 const NOWHERE = '/page-not-found-0/'
 function adminGate() {
-  const secret = adminPath()
-  if (!secret) return null
-  const pass = passValue() ?? 'missing-admin-session-secret'
-  const secure = process.env.ADMIN_ALLOW_HTTP === 'true' ? '' : '; Secure'
+  if (!adminPath()) return null
+  const missing = [{ type: 'header' as const, key: ADMIN_GATE_HEADER }]
   return {
     rewrites: [
-      { source: '/admin', destination: NOWHERE },
-      { source: '/admin/:path*', destination: NOWHERE },
-      { source: '/api/admin/:path*', missing: [{ type: 'cookie' as const, key: PASS_COOKIE, value: pass }], destination: NOWHERE },
-      { source: `/${secret}`, destination: '/admin/' },
-      { source: `/${secret}/:path*`, destination: '/admin/:path*' },
+      { source: '/admin', missing, destination: NOWHERE },
+      { source: '/admin/:path*', missing, destination: NOWHERE },
+      { source: '/api/admin/:path*', missing, destination: NOWHERE },
     ],
-    headers: [`/${secret}`, `/${secret}/:path*`].map((source) => ({
-      source,
-      headers: [
-        { key: 'Set-Cookie', value: `${PASS_COOKIE}=${pass}; Path=/; Max-Age=${PASS_DAYS * 86_400}; HttpOnly; SameSite=Lax${secure}` },
-        { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
-        { key: 'Cache-Control', value: 'private, no-store' },
-      ],
-    })),
   }
 }
 
@@ -194,7 +188,6 @@ const nextConfig: NextConfig = {
 
   async headers() {
     return [
-      ...(adminGate()?.headers ?? []),
       {
         source: '/:path*',
         headers: [

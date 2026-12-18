@@ -124,7 +124,7 @@ const routeOf = (l: LeadRow): string => {
   return d.routing ? 'not' : 'none'
 }
 /** Who hands enquiries out: administrators, editors and the Ads manager (28 Sep 2026). */
-export const isLeadManager = (role: string) => role === 'administrator' || role === 'editor' || role === 'ads'
+export const isLeadManager = (role: string) => role === 'administrator' || role === 'team_lead' || role === 'editor' || role === 'ads'
 export const LEAD_STATUSES = ['new', 'contacted', 'qualified', 'won', 'lost', 'spam']
 export const CHANNELS: Record<string, string> = {
   website: 'Website form', phone: 'Phone call', email: 'Email', walk_in: 'Walk in', referral: 'Referral', other: 'Other',

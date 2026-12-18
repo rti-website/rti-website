@@ -14,6 +14,7 @@ import { PasswordInput } from './Bits'
 import { LeadWorkflow } from './LeadWorkflow'
 import { Visitors } from './Visitors'
 import { VisitorLeads } from './VisitorLeads'
+import { ActivityLog, CodeStep, MustChangePassword, MyAccount, SecurityWarning } from './Security'
 import { slugify } from '@/lib/slug'
 import { api, getJSON, sendJSON } from './api'
 
@@ -32,11 +33,12 @@ import { api, getJSON, sendJSON } from './api'
  * behind a login where server rendering buys nothing anyway.
  */
 
-type Role = 'administrator' | 'editor' | 'author' | 'seo' | 'agent' | 'ads'
+type Role = 'administrator' | 'team_lead' | 'editor' | 'author' | 'agent' | 'ads'
 const ROLE_LABEL: Record<Role, string> = {
-  administrator: 'Administrator', editor: 'Editor', author: 'Content writer', seo: 'SEO', agent: 'Sales agent', ads: 'Ads manager',
+  administrator: 'Administrator', team_lead: 'Team lead', editor: 'Editor', author: 'Content writer', agent: 'Sales agent', ads: 'Ads manager',
 }
 type User = { id: number; email: string; name: string; role: Role }
+type Alerts = { locks: number; wrong: number; warn: boolean }
 type Category = {
   id: number; name: string; slug: string; landing_built: boolean
   parent_id: number | null; parent_name?: string | null
@@ -53,24 +55,30 @@ type Boot = {
   visitors?: boolean
   authors: { id: number; name: string }[]; social: SocialLink[]
   settings: Record<string, unknown>
+  /** Administrators: locks and wrong passwords in the last 24 hours (db/022). */
+  alerts?: Alerts | null
 }
 
 /* 'settings' was split in two on 24 Sep 2026: 'tracking' (Google & Tracking)
    and 'social' (Social Links). See SiteSettings.tsx. */
-type View = 'dash' | 'posts' | 'editor' | 'cats' | 'media' | 'seo' | 'pages' | 'locations' | 'subs' | 'leads' | 'workflow' | 'users' | 'tracking' | 'social' | 'visitors' | 'visitorLeads'
+type View = 'dash' | 'posts' | 'editor' | 'cats' | 'media' | 'seo' | 'pages' | 'locations' | 'subs' | 'leads' | 'workflow' | 'users' | 'tracking' | 'social' | 'visitors' | 'visitorLeads' | 'account' | 'activity'
 
 const TITLES: Record<View, string> = {
   dash: 'Overview', posts: 'All Posts', editor: 'Edit post', cats: 'Categories',
   media: 'Media library', seo: 'SEO', pages: 'Pages', locations: 'Location pages', subs: 'Subscribers', leads: 'Enquiries', workflow: 'Lead workflow',
   users: 'People & access', tracking: 'Google & Tracking', social: 'Social Links',
   visitors: 'Visitors', visitorLeads: 'Visitor leads',
+  account: 'My account', activity: 'Activity log',
 }
 
 const LOGO = '/images/logo.png'
 
 export function AdminApp() {
   const [boot, setBoot] = useState<Boot | null>(null)
-  const [state, setState] = useState<'loading' | 'out' | 'in' | 'setup'>('loading')
+  const [state, setState] = useState<'loading' | 'out' | 'in' | 'setup' | 'mustChange'>('loading')
+  /* A temporary or weak password (security brief, 18 Dec 2026): the server
+     refuses everything until a new one is saved, and says who is asking. */
+  const [changing, setChanging] = useState<{ name: string; email: string } | null>(null)
   const [setupError, setSetupError] = useState('')
   const [view, setView] = useState<View>('dash')
   const [editing, setEditing] = useState<number | null>(null)
@@ -102,6 +110,7 @@ export function AdminApp() {
     }
     if (res.status === 401) { setState('out'); return }
     const data = await res.json().catch(() => ({}))
+    if (res.status === 403 && data.mustChange) { setChanging(data.user ?? { name: '', email: '' }); setState('mustChange'); return }
     if (!res.ok) {
       if (data.setup) { setSetupError(data.error); setState('setup'); return }
       setState('out'); return
@@ -129,6 +138,10 @@ export function AdminApp() {
 
   if (state === 'loading') return <div className="a-login"><p className="a-hint">Loading…</p></div>
   if (state === 'setup') return <SetupHelp error={setupError} />
+  if (state === 'mustChange' && changing) {
+    return <div className="a-login"><MustChangePassword who={changing} onDone={() => { setChanging(null); void load() }}
+      onSignOut={async () => { await fetch(api('/session'), { method: 'DELETE' }); setChanging(null); setState('out') }} /></div>
+  }
   if (state === 'out' || !boot) return <Login onDone={load} />
 
   const agent = boot.user.role === 'agent'
@@ -137,10 +150,15 @@ export function AdminApp() {
      & access or Social Links. The server enforces the same in
      src/lib/admin-route.ts; these only decide what is shown. */
   const ads = boot.user.role === 'ads'
-  const canPublish = boot.user.role !== 'author' && !agent && !ads
-  const canTrack = boot.user.role === 'administrator' || boot.user.role === 'seo' || ads
-  const canAssign = boot.user.role === 'administrator' || boot.user.role === 'editor' || ads
-  const canSeePages = canAssign
+  const writer = boot.user.role === 'author'
+  const admin = boot.user.role === 'administrator'
+  /* The same rules as src/lib/permissions.ts, which the server checks on
+     every request; these only decide what is shown (18 Dec 2026). */
+  const canPublish = admin || boot.user.role === 'team_lead' || boot.user.role === 'editor'
+  const canTrack = admin || ads
+  const canAssign = canPublish || ads
+  const canSeePages = !agent
+  const canSeeSubs = admin || ads
 
   /* Switching screens starts at the top. Without this, opening a post from
      halfway down the list leaves the editor scrolled past its own title, with
@@ -195,12 +213,14 @@ export function AdminApp() {
         </>}
 
         <p className="a-navlabel">People</p>
-        {!agent && (
+        {canSeeSubs && (
           <NavBtn on={view === 'subs'} go={() => show('subs')} label="Subscribers"
             count={boot.counts.subscribers} icon="M3 5h18v14H3zM3 7l9 6 9-6" />
         )}
-        <NavBtn on={view === 'leads'} go={() => show('leads')} label={agent ? 'My enquiries' : 'Enquiries'}
-          count={boot.counts.leads} icon="M9 11 3 7v10l6-4zM9 7h12v10H9z" />
+        {!writer && (
+          <NavBtn on={view === 'leads'} go={() => show('leads')} label={agent ? 'My enquiries' : 'Enquiries'}
+            count={boot.counts.leads} icon="M9 11 3 7v10l6-4zM9 7h12v10H9z" />
+        )}
         {/* The lead workflow (db/010, 26 Sep 2026): who holds which enquiry,
             and assigning them. Managers only; an agent has their own list. */}
         {canAssign && (
@@ -218,7 +238,12 @@ export function AdminApp() {
 
         {!agent && <>
         <p className="a-navlabel">Site</p>
-        {boot.user.role === 'administrator' && (
+        {admin && (
+          <NavBtn on={view === 'activity'} go={() => show('activity')} label="Activity log"
+            alert={boot.alerts?.warn ? boot.alerts.locks + boot.alerts.wrong : undefined}
+            icon="M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18" />
+        )}
+        {admin && (
           <NavBtn on={view === 'users'} go={() => show('users')} label="People & access"
             icon="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
         )}
@@ -236,9 +261,12 @@ export function AdminApp() {
         </>}
 
         <div className="a-railfoot">
+          {/* Your name opens My account: password and 2-step sign-in. */}
           <div className="a-who">
-            <span className="a-av">{boot.user.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>
-            <span><strong>{boot.user.name}</strong><small>{ROLE_LABEL[boot.user.role] ?? boot.user.role}</small></span>
+            <button type="button" className="a-whobtn" onClick={() => show('account')} title="My account">
+              <span className="a-av">{boot.user.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>
+              <span><strong>{boot.user.name}</strong><small>{ROLE_LABEL[boot.user.role] ?? boot.user.role}</small></span>
+            </button>
           </div>
           <button className="a-nav" onClick={async () => {
             await fetch(api('/session'), { method: 'DELETE' })
@@ -264,14 +292,17 @@ export function AdminApp() {
             <button className="a-btn p" onClick={() => setAsking('lead')}>
               <Icon d="M12 5v14M5 12h14" w={2.2} /> Add enquiry
             </button>
-          ) : !agent && !ads && view !== 'media' && view !== 'cats' && view !== 'seo' && view !== 'users' && view !== 'tracking' && view !== 'social' && view !== 'locations' && view !== 'pages' && view !== 'visitors' && view !== 'visitorLeads' && (
+          ) : !agent && !ads && view !== 'media' && view !== 'cats' && view !== 'seo' && view !== 'users' && view !== 'tracking' && view !== 'social' && view !== 'locations' && view !== 'pages' && view !== 'visitors' && view !== 'visitorLeads' && view !== 'account' && view !== 'activity' && (
             <button className="a-btn p" onClick={() => setAsking('post')}>
               <Icon d="M12 5v14M5 12h14" w={2.2} /> New post
             </button>
           )}
         </header>
 
-        {view === 'dash' && <Dashboard counts={boot.counts} onOpen={open} onNew={() => setAsking('post')} />}
+        {view === 'dash' && <Dashboard counts={boot.counts} onOpen={open} onNew={() => setAsking('post')}
+          warning={<SecurityWarning alerts={boot.alerts} onOpen={() => show('activity')} />} />}
+        {view === 'account' && <MyAccount onToast={say} roleLabel={ROLE_LABEL[boot.user.role] ?? boot.user.role} />}
+        {view === 'activity' && admin && <ActivityLog />}
         {view === 'posts' && <Posts onOpen={open} canDelete={canPublish} role={boot.user.role}
           userId={boot.user.id} onToast={say} onChanged={load} />}
         {view === 'editor' && editing !== null && (
@@ -299,16 +330,16 @@ export function AdminApp() {
             /* A writer can look; the SEO desk, editors and administrators can
                save. The endpoint enforces the same thing — this only decides
                whether the inputs are greyed out. */
-            canEdit={boot.user.role !== 'author' && !ads}
+            canEdit={canPublish}
             onToast={say} />
         )}
         {view === 'users' && <Users meId={boot.user.id} onToast={say} />}
-        {view === 'subs' && <Subscribers />}
+        {view === 'subs' && canSeeSubs && <Subscribers />}
         {view === 'leads' && <Leads onToast={say} openId={deepLead} adding={asking === 'lead'} onAdded={() => { setAsking(null); void load() }} />}
         {view === 'visitors' && boot.visitors && <Visitors onToast={say} />}
         {view === 'visitorLeads' && boot.visitors && <VisitorLeads onToast={say} />}
         {view === 'workflow' && canAssign && <LeadWorkflow onToast={say} adding={asking === 'lead'} onAdded={() => { setAsking(null); void load() }} />}
-        {view === 'pages' && canSeePages && <Pages onToast={say} onFocusChange={setFocus} readOnly={ads}
+        {view === 'pages' && canSeePages && <Pages onToast={say} onFocusChange={setFocus} readOnly={ads} draftOnly={writer}
           onManage={(where, id) => { if (where === 'posts' && id) open(id); else if (where !== 'code') show(where) }} />}
         {view === 'locations' && <Locations canEdit={canPublish} onToast={say} />}
         {view === 'tracking' && <GoogleTracking canEdit={canTrack} onToast={say} onGoSeo={() => show('seo')} />}
@@ -345,13 +376,16 @@ function Icon({ d, w = 2 }: { d: string; w?: number }) {
   )
 }
 
-function NavBtn({ on, go, label, icon, count }: {
+function NavBtn({ on, go, label, icon, count, alert }: {
   on: boolean; go: () => void; label: string; icon: string; count?: number
+  /** A red count: something needs looking at (the Activity log, 18 Dec 2026). */
+  alert?: number
 }) {
   return (
     <button className="a-nav" aria-current={on ? 'page' : undefined} onClick={go}>
       <Icon d={icon} />{label}
       {count !== undefined && <span className="a-count">{count.toLocaleString()}</span>}
+      {alert !== undefined && alert > 0 && <span className="a-count alert" aria-label={`${alert} security events`}>{alert}</span>}
     </button>
   )
 }
@@ -390,7 +424,7 @@ function Table({ head, children }: { head: string[]; children: React.ReactNode }
 
 /* ================================================================== views */
 
-function Dashboard({ counts, onOpen, onNew }: { counts: Counts; onOpen: (id: number) => void; onNew: () => void }) {
+function Dashboard({ counts, onOpen, onNew, warning }: { counts: Counts; onOpen: (id: number) => void; onNew: () => void; warning?: React.ReactNode }) {
   const [recent, setRecent] = useState<PostRow[]>([])
   useEffect(() => {
     void getJSON<{ posts: PostRow[] }>('/posts').then((r) => { if (r.ok) setRecent(r.data.posts.slice(0, 6)) })
@@ -398,6 +432,7 @@ function Dashboard({ counts, onOpen, onNew }: { counts: Counts; onOpen: (id: num
 
   return (
     <main className="a-sheet">
+      {warning}
       <div className="a-tiles">
         <Tile k="Published" v={counts.published} n="Live on the site" />
         <Tile k="Drafts" v={counts.draft} n="Not visible to anyone" />
@@ -410,7 +445,7 @@ function Dashboard({ counts, onOpen, onNew }: { counts: Counts; onOpen: (id: num
         {recent.map((p) => (
           <tr key={p.id} className="a-click" onClick={() => onOpen(p.id)}>
             <td><span className="a-ttl">{p.title || 'Untitled'}</span><span className="a-slug">/{p.slug}/</span></td>
-            <td><Pill status={p.status} /></td>
+            <td><Pill status={p.status} />{p.review_requested_at && p.status !== 'published' ? <> <span className="a-pill sched sm">In review</span></> : null}</td>
             <td>{p.category ?? '—'}</td>
             <td>{when(p.updated_at)}</td>
           </tr>
@@ -427,6 +462,8 @@ function Tile({ k, v, n }: { k: string; v: number; n: string }) {
 type PostRow = {
   id: number; slug: string; title: string; status: string; updated_at: string
   category: string | null; author: string | null; author_id: number | null; seo_ready: boolean
+  /** A writer sent it for review (db/022). */
+  review_requested_at?: string | null
 }
 
 function Posts({ onOpen, canDelete, role, userId, onToast, onChanged }: {
@@ -520,7 +557,7 @@ function Posts({ onOpen, canDelete, role, userId, onToast, onChanged }: {
         {rows.map((p) => (
           <tr key={p.id} className="a-click" onClick={() => onOpen(p.id)}>
             <td><span className="a-ttl">{p.title || 'Untitled'}</span><span className="a-slug">/{p.slug}/</span></td>
-            <td><Pill status={p.status} /></td>
+            <td><Pill status={p.status} />{p.review_requested_at && p.status !== 'published' ? <> <span className="a-pill sched sm">In review</span></> : null}</td>
             <td>{p.category ?? '—'}</td>
             <td>{p.author ?? '—'}</td>
             <td>{when(p.updated_at)}</td>
@@ -1087,18 +1124,46 @@ function Login({ onDone }: { onDone: () => void }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  /* 2-step sign-in (18 Dec 2026): the password was right, now the code.
+     Also picked up after a reload in the middle (GET /session says so). */
+  const [step, setStep] = useState<'password' | 'code'>('password')
+  useEffect(() => {
+    void fetch(api('/session')).then((r) => r.json()).then((d) => { if (d?.twoStep) setStep('code') }).catch(() => {})
+  }, [])
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setBusy(true); setError('')
-    const res = await fetch(api('/session'), {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    })
-    const data = await res.json()
+    let res: Response
+    try {
+      res = await fetch(api('/session'), {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      })
+    } catch { setBusy(false); setError('Could not reach the server. Try again.'); return }
+    const data = await res.json().catch(() => ({}))
     setBusy(false)
     if (!res.ok) { setError(data.error ?? 'Could not sign in.'); return }
+    setPassword('')
+    if (data.twoStep) { setStep('code'); return }
     onDone()
+  }
+
+  if (step === 'code') {
+    return (
+      <div className="a-login">
+        <div className="a-logincard">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={LOGO} alt="Recycle Technologies" width={190} height={45} />
+          <h1>2-step sign-in</h1>
+          <p className="a-hint">Recycle Technologies content team</p>
+          <CodeStep onDone={onDone} onRestart={(msg) => {
+            void fetch(api('/session'), { method: 'DELETE' })
+            setStep('password'); setError(msg ?? '')
+          }} />
+        </div>
+      </div>
+    )
   }
 
   return (

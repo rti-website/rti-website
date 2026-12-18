@@ -10,6 +10,7 @@ type PostPatch = {
   category_id: number | null; author_id: number | null
   featured_media_id: number | null; featured_alt: string
   source: 'editor' | 'wordpress'
+  review: boolean
   content_json: PostJSON
   scheduled_for: string | null
   tracking_disabled: boolean; analytics_excluded: boolean
@@ -37,9 +38,17 @@ export const PATCH = guard(async ({ user, req }) => {
   const id = idOf(req)
   const input = await body<PostPatch>(req)
 
-  const existing = await one<{ slug: string; status: string; title: string; source: string }>(
-    'SELECT slug, status, title, source FROM posts WHERE id = $1', [id])
+  const existing = await one<{ slug: string; status: string; title: string; source: string; author_id: number | null }>(
+    'SELECT slug, status, title, source, author_id FROM posts WHERE id = $1', [id])
   if (!existing) return json({ error: 'No such post' }, 404)
+
+  /* A Content writer works on their OWN posts that are not live yet, and
+     hands them over with "Submit for review" (security brief, 18 Dec 2026). */
+  if (user.role === 'author') {
+    if (existing.author_id !== user.id) return json({ error: 'A content writer can edit their own posts only.' }, 403)
+    if (existing.status === 'published') return json({ error: 'This post is live. Ask an editor to change it.' }, 403)
+    if (input.author_id !== undefined && input.author_id !== user.id) return json({ error: 'Only an editor can change who wrote a post.' }, 403)
+  }
 
   const sets: string[] = []
   const params: unknown[] = []
@@ -75,6 +84,8 @@ export const PATCH = guard(async ({ user, req }) => {
   if (input.source === 'editor') set('source', 'editor')
   if (input.author_id !== undefined) set('author_id', input.author_id || null)
   if (input.scheduled_for !== undefined) set('scheduled_for', input.scheduled_for || null)
+  // "Submit for review" (true) / taken back or handled (false).
+  if (input.review !== undefined) set('review_requested_at', input.review ? new Date() : null)
 
   /* -------- slug, and the redirect that has to come with it ---------------
    * Changing the slug of a PUBLISHED post breaks every link anyone already has

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { getJSON, sendJSON } from './api'
 import { Empty, Icon, PasswordInput, Retry, Table } from './Bits'
 import { ConfirmDialog, Dialog } from './Dialog'
+import { PasswordChecklist, makePassword } from './Security'
 
 /**
  * Accounts and what each one is allowed to do.
@@ -25,6 +26,8 @@ type Row = {
   id: number; email: string; name: string; role: string; active: boolean
   last_active_at: string | null; created_at: string
   can_sign_in: boolean; post_count: number
+  /** Security (db/022, 18 Dec 2026). */
+  two_step?: boolean; temporary?: boolean; locked?: boolean; locked_forever?: boolean; locked_minutes?: number | null
 }
 type RoleInfo = { id: string; label: string; blurb: string }
 
@@ -35,6 +38,7 @@ export function Users({ meId, onToast }: { meId: number; onToast: (m: string) =>
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Row | null>(null)
   const [deactivating, setDeactivating] = useState<Row | null>(null)
+  const [twoStepOff, setTwoStepOff] = useState<Row | null>(null)
 
   async function load() {
     const r = await getJSON<{ users: Row[]; roles: RoleInfo[] }>('/users')
@@ -53,9 +57,11 @@ export function Users({ meId, onToast }: { meId: number; onToast: (m: string) =>
   return (
     <main className="a-sheet">
       <div className="a-note"><span>
-        <b>Who can sign in, and what they can touch.</b> A writer drafts; an editor publishes; the
-        SEO desk changes every SEO field but cannot edit the words or publish; an administrator does
-        everything including this screen. Changing somebody&rsquo;s role takes effect on their next click.
+        <b>Who can sign in, and what they can touch.</b> A content writer drafts and sends for review; an
+        editor publishes; a team lead does everything except people, subscribers, settings and the activity
+        log; an administrator does everything. The server checks the role on every request, and a change
+        takes effect on their next click. A password you set here is <b>temporary</b>: they must choose
+        their own at the next sign-in.
       </span></div>
 
       {error && <Retry error={error} onRetry={() => void load()} />}
@@ -76,6 +82,11 @@ export function Users({ meId, onToast }: { meId: number; onToast: (m: string) =>
               <strong>{u.name}</strong>
               {u.id === meId && <span className="a-pill sched" style={{ marginLeft: 8 }}>You</span>}
               {!u.active && <span className="a-pill off" style={{ marginLeft: 8 }}>Deactivated</span>}
+              {u.locked && <span className="a-pill bad" style={{ marginLeft: 8 }}
+                title={u.locked_forever ? 'Locked until an administrator unlocks it' : `Locked for ${u.locked_minutes} more minutes`}>
+                Locked{u.locked_forever ? '' : ` ${u.locked_minutes} min`}</span>}
+              {u.two_step && <span className="a-pill live sm" style={{ marginLeft: 8 }}>2-step</span>}
+              {u.temporary && u.active && <span className="a-pill draft sm" style={{ marginLeft: 8 }}>Temporary password</span>}
             </td>
             <td className="a-mono">
               {u.can_sign_in ? u.email : <span style={{ color: 'var(--a-muted)' }}>byline only</span>}
@@ -96,6 +107,15 @@ export function Users({ meId, onToast }: { meId: number; onToast: (m: string) =>
             <td>
               <div className="a-rowacts">
                 <button className="a-btn sm" onClick={() => setEditing(u)}>Edit</button>
+                {u.locked && (
+                  <button className="a-btn sm" onClick={async () => {
+                    const r = await sendJSON(`/users/${u.id}`, 'PATCH', { action: 'unlock' })
+                    onToast(r.ok ? `${u.name} is unlocked` : r.error); void load()
+                  }}>Unlock</button>
+                )}
+                {u.two_step && (
+                  <button className="a-btn sm" title="For someone who lost their phone" onClick={() => setTwoStepOff(u)}>Turn off 2-step</button>
+                )}
                 {u.active && u.id !== meId && (
                   <button className="a-btn sm" onClick={() => setDeactivating(u)}>Deactivate</button>
                 )}
@@ -144,6 +164,21 @@ export function Users({ meId, onToast }: { meId: number; onToast: (m: string) =>
           }} />
       )}
 
+      {twoStepOff && (
+        <ConfirmDialog
+          title={`Turn off 2-step sign-in for ${twoStepOff.name}?`}
+          confirmLabel="Turn off" busyLabel="Turning off…"
+          onCancel={() => setTwoStepOff(null)}
+          onConfirm={async () => {
+            const r = await sendJSON(`/users/${twoStepOff.id}`, 'PATCH', { action: '2fa-off' })
+            onToast(r.ok ? `2-step sign-in is off for ${twoStepOff.name}` : r.error)
+            setTwoStepOff(null); void load()
+          }}>
+          <p>For someone who lost their phone. They sign in with their password alone and can turn it on
+            again under My account. This goes in the activity log.</p>
+        </ConfirmDialog>
+      )}
+
       {deactivating && (
         <ConfirmDialog
           title={`Deactivate ${deactivating.name}?`}
@@ -179,6 +214,7 @@ function PersonDialog({ roles, title, person, onClose, onSave }: {
   const [login, setLogin] = useState(person?.email ?? '')
   const [role, setRole] = useState(person?.role ?? 'author')
   const [password, setPassword] = useState('')
+  const [made, setMade] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -224,13 +260,19 @@ function PersonDialog({ roles, title, person, onClose, onSave }: {
         </div>
 
         <div className="a-field">
-          <label htmlFor="u-pass">{person ? 'New password' : 'Password'}</label>
-          <PasswordInput id="u-pass" autoComplete="new-password" value={password} onChange={setPassword} />
+          <label htmlFor="u-pass">{person ? 'New temporary password' : 'Temporary password'}</label>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ flex: 1 }}><PasswordInput id="u-pass" autoComplete="new-password" value={password} onChange={setPassword} /></div>
+            <button type="button" className="a-btn" onClick={() => { const p = makePassword(16); setPassword(p); setMade(p) }}>Make one</button>
+          </div>
+          {made && made === password && (
+            <p className="a-hint">Their temporary password: <code className="a-mono" style={{ userSelect: 'all', fontSize: 14 }}>{made}</code></p>
+          )}
           <p className="a-hint">
-            {person
-              ? 'Leave empty to keep the current one.'
-              : 'At least 6 characters. Tell them in person, and ask them to change it.'}
+            {person ? 'Leave empty to keep their current password. ' : ''}
+            Tell them in person or on a call (there is no email). At their next sign-in they must choose their own.
           </p>
+          {password && <PasswordChecklist password={password} who={{ name, login, email: login }} />}
         </div>
       </div>
     </Dialog>

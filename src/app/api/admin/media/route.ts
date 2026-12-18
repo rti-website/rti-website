@@ -90,7 +90,7 @@ export const DELETE = guard(async ({ req }) => {
   await remove(row.url)
   await q('DELETE FROM media WHERE id = $1', [id])
   return json({ ok: true, filename: row.filename })
-}, { role: ['administrator', 'editor'] })
+}, { role: ['administrator', 'team_lead', 'editor'] })
 
 /* Twenty photographs over a slow office connection is not a 10-second job. */
 export const maxDuration = 60

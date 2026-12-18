@@ -95,7 +95,7 @@ export function LeadWorkflow({ onToast, adding, onAdded }: { onToast: (m: string
         {cards.map((c) => (
           <button key={c.id} className="a-tile" style={{ textAlign: 'left', cursor: 'pointer', outline: who === c.id ? '2px solid var(--brand, #05838b)' : undefined }}
             onClick={() => setWho(who === c.id ? '' : c.id)} aria-pressed={who === c.id}>
-            <div className="k">{c.name}{c.role && c.role !== 'agent' ? ` · ${c.role === 'ads' ? 'ads manager' : c.role}` : ''}</div>
+            <div className="k">{c.name}{c.role && c.role !== 'agent' ? ` · ${c.role === 'ads' ? 'ads manager' : c.role === 'team_lead' ? 'team lead' : c.role}` : ''}</div>
             <div className="v a-tnum">{(c.t.new ?? 0) + (c.t.contacted ?? 0) + (c.t.qualified ?? 0)}</div>
             <div className="n" style={{ fontSize: 12, color: 'var(--a-muted)', marginTop: 6 }}>
               open · {c.t.new ?? 0} new, {c.t.contacted ?? 0} contacted, {c.t.qualified ?? 0} qualified

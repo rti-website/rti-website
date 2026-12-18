@@ -1,22 +1,21 @@
 import 'server-only'
 import { createHmac, randomBytes, scrypt as _scrypt, timingSafeEqual } from 'node:crypto'
+import { hash as argon2Hash, verify as argon2Verify } from '@node-rs/argon2'
 import { promisify } from 'node:util'
 import { cookies } from 'next/headers'
 import { one, q } from '@/lib/db'
 
 /**
- * Login and sessions for the admin, on node:crypto alone.
+ * Login and sessions for the admin, on node:crypto and argon2id.
  *
- * WHY NO AUTH LIBRARY (CLAUDE.md rule 10). This protects one internal dashboard
- * used by four named people. Auth.js went into maintenance-only in Sep 2025 and
- * its own maintainers point new projects elsewhere; Better Auth or Clerk would
- * each add a dependency, a config surface and a vendor for something that is a
- * hashed password, a random token and an HMAC. Revisit the day SSO or 2FA is
- * actually required — the session table is already shaped for it.
+ * No auth library (CLAUDE.md rule 10): a hashed password, a random token, an
+ * HMAC and, since 18 Dec 2026, an optional authenticator-app code
+ * (src/lib/totp.ts). The sign-in steps, the lock ladder and the activity log
+ * live in src/app/api/admin/session/ and src/lib/login-guard.ts.
  *
- * Passwords: scrypt with a per-user salt, stored as
- *   scrypt$<N>$<r>$<p>$<salt-hex>$<hash-hex>
- * `scripts/db-setup.mjs` writes the first one and MUST use these same numbers.
+ * Passwords: argon2id (see hashPassword); the admin:password command writes
+ * the same format. `scripts/db-setup.mjs` and `make-user.mjs` still write
+ * scrypt, which verifies and is upgraded at that first sign-in.
  *
  * Sessions: a random id stored in the database — so revoking one really revokes
  * it — carried in a cookie alongside an HMAC of that id, so a guessed or
@@ -28,39 +27,38 @@ type ScryptOpts = { N: number; r: number; p: number; maxmem: number }
 const scrypt = promisify(_scrypt) as unknown as
   (password: string, salt: Buffer, keylen: number, opts: ScryptOpts) => Promise<Buffer>
 
-const N = 16384, r = 8, p = 1, KEYLEN = 64
-const COOKIE = 'rti_admin_session'
+export const SESSION_COOKIE = 'rti_admin_session'
 const DAYS = 14
+/** Signed out after this long with no request (security brief, 18 Dec 2026). */
+export const IDLE_HOURS = 12
+/** How long a password-accepted, waiting-for-the-code half sign-in lasts. */
+const MFA_MINUTES = 5
 
-export type Role = 'administrator' | 'editor' | 'author' | 'seo' | 'agent' | 'ads'
-export type AdminUser = { id: number; email: string; name: string; role: Role }
+export type Role = 'administrator' | 'team_lead' | 'editor' | 'author' | 'agent' | 'ads'
+export type AdminUser = {
+  id: number; email: string; name: string; role: Role
+  /** Signed in with a temporary password or one that breaks the rule. */
+  mustChange: boolean
+  /** The session this request came with (to keep it when signing out others). */
+  sessionId: string
+}
 
 /**
- * The roles, with the words the admin screens print.
+ * The roles, with the words the admin screens print (security brief, 18 Dec
+ * 2026: Administrator, Team lead, Editor, Content writer; Sales agent and Ads
+ * manager kept because the lead workflow runs on them; the old SEO role was
+ * folded into Editor by db/022). What each may do is ONE table,
+ * src/lib/permissions.ts, checked on the server for every request.
  *
- * `author` is labelled "Content writer" because that is what Asim calls the job
- * and what the people doing it call themselves; the column keeps the old value
- * so nothing has to be migrated and so `canPublish` reads the way it always did.
- *
- * `seo` was added 17 Sep 2026 for the SEO desk. It can change any SEO field on
- * any post — title tag, description, keywords, robots, schema, redirects — and
- * nothing else: not the body, not publishing, not accounts. That is narrower
- * than editor and wider than author, which is why it is its own role rather
- * than a reused one.
+ * `author` is labelled "Content writer"; the column keeps the old value so
+ * nothing else had to be migrated.
  */
 export const ROLES = [
-  { id: 'administrator', label: 'Administrator', blurb: 'Everything, including accounts and site settings.' },
-  { id: 'editor', label: 'Editor', blurb: 'Write, edit and publish anybody\u2019s posts.' },
-  { id: 'author', label: 'Content writer', blurb: 'Write and edit their own posts. Cannot publish.' },
-  { id: 'seo', label: 'SEO', blurb: 'Every SEO field on every post. Cannot edit the body or publish.' },
-  /* 26 Sep 2026, the lead workflow: an agent signs in and sees only the
-     enquiries assigned to them, updates their status, adds notes and logs
-     the phone enquiries they take. No posts, no settings. */
+  { id: 'administrator', label: 'Administrator', blurb: 'Everything, including people, settings and the activity log.' },
+  { id: 'team_lead', label: 'Team lead', blurb: 'Everything except people, subscribers, settings and the activity log.' },
+  { id: 'editor', label: 'Editor', blurb: 'All posts and pages, publishing, media, SEO and redirects, enquiries.' },
+  { id: 'author', label: 'Content writer', blurb: 'Own posts (submit for review), page text drafts, SEO of own posts, uploading media. Cannot publish.' },
   { id: 'agent', label: 'Sales agent', blurb: 'Works the enquiries assigned to them and logs phone enquiries. Nothing else.' },
-  /* 28 Sep 2026 (db/012): runs the ads side. Full use of Subscribers,
-     Enquiries, Lead workflow and Google & Tracking; can look at the content
-     screens but not change them; no People & access, no Social Links. The
-     server enforces it in src/lib/admin-route.ts. */
   { id: 'ads', label: 'Ads manager', blurb: 'Enquiries, lead workflow, subscribers and Google & Tracking. Can view the content screens, not change them.' },
 ] as const satisfies ReadonlyArray<{ id: Role; label: string; blurb: string }>
 
@@ -74,13 +72,34 @@ function secret(): string {
   return s
 }
 
+/**
+ * Passwords are stored with argon2id (security brief, 18 Dec 2026), OWASP's
+ * first choice: memory hard, per-password salt, parameters in the string
+ * ($argon2id$v=19$m=19456,t=2,p=1$...). Older scrypt hashes
+ * ("scrypt$N$r$p$salt$hash") still verify and are replaced with argon2id at
+ * that person's next sign-in (see needsRehash and the session route).
+ */
 export async function hashPassword(password: string): Promise<string> {
-  const salt = randomBytes(16)
-  const hash = await scrypt(password, salt, KEYLEN, { N, r, p, maxmem: 64 * 1024 * 1024 })
-  return `scrypt$${N}$${r}$${p}$${salt.toString('hex')}$${hash.toString('hex')}`
+  return argon2Hash(password)
+}
+
+export function needsRehash(stored: string): boolean {
+  return !stored.startsWith('$argon2id$')
+}
+
+/* A real argon2id hash of a random string: checked against when the account
+   does not exist, so a wrong username takes as long as a wrong password. */
+let dummy: Promise<string> | null = null
+export function dummyHash(): Promise<string> {
+  dummy ??= argon2Hash(randomBytes(16).toString('hex'))
+  return dummy
 }
 
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+  if (!stored) return false
+  if (stored.startsWith('$argon2')) {
+    try { return await argon2Verify(stored, password) } catch { return false }
+  }
   const parts = stored.split('$')
   if (parts.length !== 6 || parts[0] !== 'scrypt') return false
   const [, sN, sr, sp, saltHex, hashHex] = parts
@@ -95,19 +114,54 @@ export async function verifyPassword(password: string, stored: string): Promise<
 
 const sign = (id: string) => createHmac('sha256', secret()).update(id).digest('base64url')
 
-export async function createSession(userId: number, userAgent?: string): Promise<string> {
+/**
+ * Start a session. stage 'mfa' is the half way point of a 2-step sign-in:
+ * the password was right, the code is still to come. It lasts five minutes
+ * and currentUser() never accepts it.
+ */
+export async function createSession(userId: number, opts: { stage?: 'full' | 'mfa'; userAgent?: string; ip?: string | null } = {}): Promise<string> {
+  const stage = opts.stage ?? 'full'
   const id = randomBytes(32).toString('base64url')
+  const expires = new Date(Date.now() + (stage === 'mfa' ? MFA_MINUTES * 60_000 : DAYS * 86_400_000))
+  await q('INSERT INTO sessions (id, user_id, expires_at, user_agent, stage, ip, last_seen_at) VALUES ($1,$2,$3,$4,$5,$6,now())',
+    [id, userId, expires, opts.userAgent?.slice(0, 400) ?? null, stage, opts.ip ?? null])
+  await setSessionCookie(id, expires)
+  return id
+}
+
+/** The half way session becomes a real one (right 2-step code). */
+export async function finishSession(id: string): Promise<void> {
   const expires = new Date(Date.now() + DAYS * 86_400_000)
-  await q('INSERT INTO sessions (id, user_id, expires_at, user_agent) VALUES ($1,$2,$3,$4)',
-    [id, userId, expires, userAgent ?? null])
+  await q(`UPDATE sessions SET stage = 'full', expires_at = $2, last_seen_at = now() WHERE id = $1`, [id, expires])
+  await setSessionCookie(id, expires)
+}
+
+async function setSessionCookie(id: string, expires: Date): Promise<void> {
   const jar = await cookies()
-  jar.set(COOKIE, `${id}.${sign(id)}`, {
+  jar.set(SESSION_COOKIE, `${id}.${sign(id)}`, {
     httpOnly: true,
     sameSite: 'lax',
     secure: secureCookie(),
     path: '/',
     expires,
   })
+}
+
+/** Every other session of this person ends (their password just changed). */
+export async function signOutOthers(userId: number, keep: string | null): Promise<number> {
+  const rows = await q('DELETE FROM sessions WHERE user_id = $1 AND id <> $2 RETURNING 1', [userId, keep ?? ''])
+  return rows.length
+}
+
+/** The session id in the cookie, if its signature is right. */
+async function cookieSessionId(): Promise<string | null> {
+  const jar = await cookies()
+  const raw = jar.get(SESSION_COOKIE)?.value
+  if (!raw) return null
+  const [id, mac] = raw.split('.')
+  if (!id || !mac) return null
+  const expect = sign(id)
+  if (mac.length !== expect.length || !timingSafeEqual(Buffer.from(mac), Buffer.from(expect))) return null
   return id
 }
 
@@ -140,42 +194,56 @@ function secureCookie(): boolean {
 
 export async function destroySession(): Promise<void> {
   const jar = await cookies()
-  const raw = jar.get(COOKIE)?.value
+  const raw = jar.get(SESSION_COOKIE)?.value
   if (raw) {
     const [id] = raw.split('.')
     if (id) await q('DELETE FROM sessions WHERE id = $1', [id])
   }
-  jar.delete(COOKIE)
+  jar.delete(SESSION_COOKIE)
 }
 
-/** The signed-in user, or null. Every admin route handler starts here. */
+/**
+ * The signed-in user, or null. Every admin route handler starts here.
+ *
+ * Signed out after IDLE_HOURS with no request (last_seen_at, refreshed at
+ * most once a minute so a busy screen is not a write per request).
+ */
 export async function currentUser(): Promise<AdminUser | null> {
-  const jar = await cookies()
-  const raw = jar.get(COOKIE)?.value
-  if (!raw) return null
-  const [id, mac] = raw.split('.')
-  if (!id || !mac) return null
-
-  const expect = sign(id)
-  if (mac.length !== expect.length || !timingSafeEqual(Buffer.from(mac), Buffer.from(expect))) return null
-
-  const row = await one<{ id: number; email: string; name: string; role: Role; active: boolean }>(
-    `SELECT u.id, u.email, u.name, u.role, u.active
+  const id = await cookieSessionId()
+  if (!id) return null
+  const row = await one<{ id: number; email: string; name: string; role: Role; active: boolean; must_change_password: boolean; idle: boolean; stale: boolean }>(
+    `SELECT u.id, u.email, u.name, u.role, u.active, u.must_change_password,
+            s.last_seen_at < now() - make_interval(hours => $2) AS idle,
+            s.last_seen_at < now() - interval '1 minute' AS stale
        FROM sessions s JOIN users u ON u.id = s.user_id
-      WHERE s.id = $1 AND s.expires_at > now()`,
-    [id],
+      WHERE s.id = $1 AND s.expires_at > now() AND s.stage = 'full'`,
+    [id, IDLE_HOURS],
   )
   if (!row || !row.active) return null
-  return { id: row.id, email: row.email, name: row.name, role: row.role }
+  if (row.idle) {
+    await q('DELETE FROM sessions WHERE id = $1', [id])
+    return null
+  }
+  if (row.stale) await q('UPDATE sessions SET last_seen_at = now() WHERE id = $1', [id])
+  return { id: row.id, email: row.email, name: row.name, role: row.role, mustChange: row.must_change_password, sessionId: id }
 }
 
-/** Only an editor or administrator may publish. Writers draft; SEO does not write. */
-export const canPublish = (u: AdminUser) => u.role === 'administrator' || u.role === 'editor'
-export const canManageSite = (u: AdminUser) => u.role === 'administrator'
+/** The person half way through a 2-step sign-in (password right, code to come). */
+export async function pendingUser(): Promise<{ sessionId: string; userId: number } | null> {
+  const id = await cookieSessionId()
+  if (!id) return null
+  const row = await one<{ user_id: number }>(
+    `SELECT user_id FROM sessions WHERE id = $1 AND stage = 'mfa' AND expires_at > now()`, [id])
+  return row ? { sessionId: id, userId: row.user_id } : null
+}
 
-/** Who may change a title tag, a description, robots, schema or a redirect. */
-export const canEditSeo = (u: AdminUser) =>
-  u.role === 'administrator' || u.role === 'editor' || u.role === 'seo'
+/* Who may do what is decided in src/lib/permissions.ts; these read the same
+   table so a screen and its endpoint can never disagree. */
+export const canPublish = (u: Pick<AdminUser, 'role'>) => u.role === 'administrator' || u.role === 'team_lead' || u.role === 'editor'
+export const canManageSite = (u: Pick<AdminUser, 'role'>) => u.role === 'administrator'
 
-/** Who may change the words in a post. The SEO desk deliberately may not. */
-export const canEditBody = (u: AdminUser) => u.role !== 'seo'
+/** Who may change a title tag, a description, robots, schema or a redirect on ANY post. */
+export const canEditSeo = (u: Pick<AdminUser, 'role'>) => canPublish(u)
+
+/** Who may change the words in a post (a writer only their own; see posts/[id]). */
+export const canEditBody = (u: Pick<AdminUser, 'role'>) => u.role !== 'ads' && u.role !== 'agent'

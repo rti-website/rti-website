@@ -1,20 +1,35 @@
 import { NextResponse } from 'next/server'
 import { one } from '@/lib/db'
-import { createSession, currentUser, destroySession, verifyPassword } from '@/lib/auth'
-import { addFailure, clearAccount, lockedFor, throttleKeys } from '@/lib/login-throttle'
+import { createSession, currentUser, destroySession, dummyHash, pendingUser, verifyPassword } from '@/lib/auth'
+import { sameOrigin } from '@/lib/admin-route'
+import { ACTIONS, logActivity, requestIp } from '@/lib/activity'
+import { addAccountFailure, addIpFailure, ipMessage, ipWaitMinutes, lockMessage, lockState, padTo } from '@/lib/login-guard'
+import { SIGN_IN_COLUMNS, afterRightPassword, afterSignIn, type SignInRow } from '@/lib/sign-in'
 
-/** GET = who am I · POST = sign in · DELETE = sign out. */
-
+/**
+ * GET = who am I · POST = sign in (password) · DELETE = sign out.
+ * The 2-step code, when the account has it, goes to ./code/.
+ *
+ * Security brief, 18 Dec 2026: the lock ladder and the per-IP limit
+ * (src/lib/login-guard.ts); a wrong username and a wrong password answer
+ * the same words in the same time; nothing here says which half was wrong.
+ */
 export async function GET() {
   try {
     const user = await currentUser()
-    return NextResponse.json({ user })
+    if (user) return NextResponse.json({ user })
+    const pending = await pendingUser()
+    return NextResponse.json({ user: null, twoStep: Boolean(pending) })
   } catch (err) {
     return NextResponse.json({ user: null, error: (err as Error).message, setup: true }, { status: 500 })
   }
 }
 
+const BAD = 'That sign-in and password do not match.'
+
 export async function POST(req: Request) {
+  const started = Date.now()
+  if (!sameOrigin(req)) return NextResponse.json({ error: 'That request did not come from the admin.' }, { status: 403 })
   let payload: { email?: string; password?: string } = {}
   try { payload = await req.json() } catch { /* empty body */ }
   // The field is called email because the column is. It also accepts a short
@@ -26,35 +41,62 @@ export async function POST(req: Request) {
   }
 
   try {
-    /* Too many wrong tries for this account or from this address (17 Dec
-       2026, src/lib/login-throttle.ts): refused before the password is even
-       looked at, so guessing gets nowhere. */
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null
-    const keys = throttleKeys(email, ip)
-    const wait = await lockedFor(keys)
+    const ip = requestIp(req)
+    const wait = await ipWaitMinutes(ip)
     if (wait > 0) {
-      return NextResponse.json({ error: `Too many sign-in attempts. Wait ${wait} minute${wait === 1 ? '' : 's'} and try again.` },
-        { status: 429, headers: { 'retry-after': String(wait * 60) } })
+      return NextResponse.json({ error: ipMessage(wait) }, { status: 429, headers: { 'retry-after': String(wait * 60) } })
     }
-    const row = await one<{ id: number; name: string; email: string; role: string; password_hash: string; active: boolean }>(
-      'SELECT id, name, email, role, password_hash, active FROM users WHERE lower(email) = $1',
-      [email],
-    )
-    // Same message either way: telling an attacker which half was wrong is free
-    // account enumeration.
-    const bad = NextResponse.json({ error: 'That sign-in and password do not match.' }, { status: 401 })
-    if (!row || !row.active || !(await verifyPassword(password, row.password_hash))) {
-      await addFailure(keys)
-      return bad
-    }
-    await clearAccount(email)
 
-    await createSession(row.id, req.headers.get('user-agent') ?? undefined)
-    await one('UPDATE users SET last_active_at = now() WHERE id = $1 RETURNING id', [row.id])
-    return NextResponse.json({ user: { id: row.id, email: row.email, name: row.name, role: row.role } })
+    const row = await one<SignInRow>(`SELECT ${SIGN_IN_COLUMNS} FROM users WHERE lower(email) = $1`, [email])
+    const usable = row && row.active && row.password_hash
+    // Always one argon2 check, real or not, so every wrong answer costs the same.
+    const right = usable ? await verifyPassword(password, row.password_hash) : (await verifyPassword(password, await dummyHash()), false)
+
+    if (usable) {
+      const lock = await lockState(row.id)
+      if (lock.locked) {
+        if (!right) await addIpFailure(ip)
+        await padTo(started)
+        return NextResponse.json({ error: lockMessage(lock), locked: true }, { status: 423 })
+      }
+    }
+
+    if (!right || !usable) {
+      const ipNowWaits = await addIpFailure(ip)
+      await logActivity({ kind: 'security', action: ACTIONS.wrongPassword, who: usable ? { id: row.id, name: row.name } : null,
+        whoName: usable ? null : email.slice(0, 60), target: email.slice(0, 60), req })
+      if (ipNowWaits) await logActivity({ kind: 'security', action: ACTIONS.ipBlocked, whoName: email.slice(0, 60), req })
+      if (usable) {
+        const after = await addAccountFailure(row.id)
+        if (after.justLocked) {
+          await logActivity({ kind: 'security', action: ACTIONS.locked, who: { id: row.id, name: row.name },
+            details: { step: after.stage, until: after.forever ? 'an administrator unlocks it' : `${after.minutes} minutes` }, req })
+          await padTo(started)
+          return NextResponse.json({ error: lockMessage(after), locked: true }, { status: 423 })
+        }
+      }
+      await padTo(started)
+      return NextResponse.json({ error: BAD }, { status: 401 })
+    }
+
+    await afterRightPassword(row, password)
+
+    if (row.totp_enabled) {
+      await createSession(row.id, { stage: 'mfa', userAgent: req.headers.get('user-agent') ?? undefined, ip })
+      return NextResponse.json({ twoStep: true })
+    }
+
+    await createSession(row.id, { userAgent: req.headers.get('user-agent') ?? undefined, ip })
+    await afterSignIn(row, req)
+    return NextResponse.json({ user: await currentUserAfter(row.id) })
   } catch (err) {
     return NextResponse.json({ error: (err as Error).message, setup: true }, { status: 500 })
   }
+}
+
+/* The cookie was only just set, so read the person back from the row. */
+async function currentUserAfter(id: number) {
+  return one('SELECT id, email, name, role, must_change_password AS "mustChange" FROM users WHERE id = $1', [id])
 }
 
 export async function DELETE() {

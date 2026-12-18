@@ -1,34 +1,36 @@
 import { createHmac } from 'node:crypto'
 
 /**
- * The admin's secret address (security review, 17 Dec 2026: "the admin panel
- * is publicly reachable at an easy address and protected by a weak password").
+ * The admin's secret address (security review 17 Dec 2026; rebuilt 18 Dec).
  *
- * ADMIN_PATH in the server's .env.local (never in the code, git, robots.txt
- * or a sitemap) names the one address the admin opens at:
+ * ADMIN_PATH in the server's .env.local (never in the code, git, robots.txt,
+ * a sitemap or ANY file the build makes public) names the one address the
+ * admin opens at:
  *
- *   ADMIN_PATH=staff-ca9txvj4zvbfrg76   ->  https://www.recycletechnologies.com/staff-ca9txvj4zvbfrg76/
+ *   ADMIN_PATH=staff-xxxxxxxxxxxxxxxx   ->  https://www.recycletechnologies.com/staff-xxxxxxxxxxxxxxxx/
  *
- * With it set when the site is BUILT, next.config.ts (adminGate):
- *   - serves the admin page at /<ADMIN_PATH>/ and gives the browser the
- *     "pass" cookie (httpOnly, Secure, SameSite=Lax, 30 days; its value is an
- *     HMAC of the path with ADMIN_SESSION_SECRET);
- *   - answers /admin/... with the site's ordinary "Page not found";
- *   - answers /api/admin/... (sign-in included) with the same 404 unless the
- *     request carries that "pass", so a script cannot try passwords against
- *     the sign-in API without knowing the address.
- * They are rewrites and headers in next.config rather than code in
- * src/proxy.ts because a proxy rewrite announces itself in an
- * x-middleware-rewrite response header, which a real missing page does not
- * have. Changing ADMIN_PATH therefore needs a rebuild (npm run build).
- * Without it (a laptop, `next dev`) the admin stays at /admin/ as before.
+ * src/proxy.ts reads it AT RUN TIME (so it is never baked into a public
+ * file) and:
+ *   - rewrites /<ADMIN_PATH>/ to the admin page and gives the browser the
+ *     "pass" cookie (httpOnly, Secure, SameSite=Lax, 30 days; an HMAC of the
+ *     path with ADMIN_SESSION_SECRET);
+ *   - lets /api/admin/... through only with that cookie.
+ * Everything else under /admin/ and /api/admin/ gets the site's ordinary
+ * "Page not found" from the blocking rules in next.config.ts (adminGate).
+ * Without ADMIN_PATH (a laptop, `next dev`) the admin stays at /admin/.
+ * scripts/check-admin-path.mjs fails a server build without it, or with the
+ * path in any public file.
  *
- * Plain functions on node:crypto, no 'server-only': next.config imports them.
+ * Plain functions on node:crypto, no 'server-only': next.config and the
+ * proxy import them.
  */
+/** Set by src/proxy.ts only, on requests it has let into the admin. */
+export const ADMIN_GATE_HEADER = 'x-rti-admin'
 export const PASS_COOKIE = 'pass'
 export const PASS_DAYS = 30
 
-/** The secret path, cleaned: a-z, 0-9 and hyphens, 12 to 64 long. null when unset or unusable. */
+/** The secret path, cleaned: a-z, 0-9 and hyphens, 12 to 64 long. null when unset or unusable.
+ *  (The build check insists on a word, a dash and 16+ letters and digits.) */
 export function adminPath(): string | null {
   const raw = (process.env.ADMIN_PATH ?? '').trim().replace(/^\/+|\/+$/g, '').toLowerCase()
   return /^[a-z0-9-]{12,64}$/.test(raw) && raw !== 'admin' ? raw : null

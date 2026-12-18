@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "node scripts/build-redirects.mjs && next dev",
-    "build": "node scripts/build-redirects.mjs && next build",
+    "build": "node scripts/build-redirects.mjs && next build && node scripts/check-admin-path.mjs",
     "build:one": "next build --debug-build-paths",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
@@ -22,9 +22,12 @@
     "verify:assets": "node scripts/check-assets.mjs",
     "verify:links": "node scripts/check-links.mjs",
     "db:setup": "node scripts/db-setup.mjs",
+    "db:migrate": "node scripts/db-migrate.mjs",
     "db:seed": "node scripts/db-seed.mjs",
     "user:add": "node scripts/make-user.mjs",
-    "user:password": "node scripts/set-admin-password.mjs",
+    "admin:password": "node scripts/admin-password.mjs",
+    "admin:unlock": "node scripts/admin-unlock.mjs",
+    "admin:2fa-off": "node scripts/admin-2fa-off.mjs",
     "check:admin": "node scripts/check-admin.mjs",
     "wp:import": "node scripts/wp-import.mjs",
     "check:clickable": "node scripts/check-clickable.mjs",
@@ -44,6 +47,7 @@
     "@mdx-js/loader": "^3",
     "@mdx-js/react": "^3",
     "@next/mdx": "16.3.5",
+    "@node-rs/argon2": "^2.2.2",
     "@tailwindcss/postcss": "^4.3.3",
     "@tiptap/core": "^3.31.3",
     "@tiptap/extension-character-count": "^3.31.3",
@@ -64,7 +68,8 @@
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "server-only": "^0.0.1",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "uqr": "^0.1.3"
   },
   "devDependencies": {
     "@types/mdx": "^2",

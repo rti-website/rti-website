@@ -5,7 +5,7 @@ import { slugify } from '@/lib/post-content'
 const LIST = `
   SELECT p.id, p.slug, p.title, p.status, p.updated_at, p.published_at,
          p.meta_title, p.meta_description, p.word_count, p.reading_minutes,
-         c.name AS category, u.name AS author, p.author_id, p.redirect_to,
+         c.name AS category, u.name AS author, p.author_id, p.redirect_to, p.review_requested_at,
          (p.meta_title <> '' AND p.meta_description <> '') AS seo_ready
     FROM posts p
     LEFT JOIN categories c ON c.id = p.category_id

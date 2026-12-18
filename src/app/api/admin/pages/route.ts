@@ -138,4 +138,4 @@ export const GET = guard(async () => {
     return [row, ...extra]
   })
   return json({ docs, others: await others(), migrated })
-}, { role: ['administrator', 'editor', 'ads'] })
+}, { role: ['administrator', 'team_lead', 'editor', 'author', 'ads'] })

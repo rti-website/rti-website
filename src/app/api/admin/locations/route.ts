@@ -24,7 +24,7 @@ import {
  * links on all of them. Forty-odd paths; revalidation is cheap.
  */
 
-const EDITORS = ['administrator', 'editor', 'seo'] as const
+const EDITORS = ['administrator', 'team_lead', 'editor'] as const
 
 function shape(all: Locations) {
   const site = (s: Site) => ({

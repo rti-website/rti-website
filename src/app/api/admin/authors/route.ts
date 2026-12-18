@@ -47,4 +47,4 @@ export const POST = guard(async ({ req }) => {
     `INSERT INTO users (email, name, role, password_hash) VALUES ($1, $2, 'author', '')
      RETURNING id, name, email, role`, [stored, name])
   return json({ author: { ...row, can_sign_in: false, post_count: 0 } }, 201)
-}, { role: ['administrator', 'editor'] })
+}, { role: ['administrator', 'team_lead', 'editor'] })

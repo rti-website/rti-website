@@ -84,10 +84,12 @@ type Json = string | number | boolean | null | Json[] | { [k: string]: Json }
 
 const when = (s: string | null) => (s ? new Date(s).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '')
 
-export function Pages({ onToast, onFocusChange, onManage, readOnly = false }: {
+export function Pages({ onToast, onFocusChange, onManage, readOnly = false, draftOnly = false }: {
   onToast: (m: string) => void; onFocusChange?: (on: boolean) => void
   /** Look, do not touch (the Ads manager, 28 Sep 2026). The server refuses the writes too. */
   readOnly?: boolean
+  /** Save drafts, never publish (the Content writer, 18 Dec 2026). The server refuses it too. */
+  draftOnly?: boolean
   /** Opens the screen that edits a page Pages only lists (a post, a location…). */
   onManage?: (where: Manage, id: number | null) => void
 }) {
@@ -101,7 +103,7 @@ export function Pages({ onToast, onFocusChange, onManage, readOnly = false }: {
     onFocusChange?.(open !== null)
     return () => onFocusChange?.(false)
   }, [open, onFocusChange])
-  if (open) return <main className="a-sheet a-pgsheet"><PageEditor key={`${open.key}${open.url ?? ''}`} docKey={open.key} initialUrl={open.url} onClose={() => setOpen(null)} onOpenDoc={(k, u) => setOpen(k, u)} onToast={onToast} readOnly={readOnly} /></main>
+  if (open) return <main className="a-sheet a-pgsheet"><PageEditor key={`${open.key}${open.url ?? ''}`} docKey={open.key} initialUrl={open.url} onClose={() => setOpen(null)} onOpenDoc={(k, u) => setOpen(k, u)} onToast={onToast} readOnly={readOnly} draftOnly={draftOnly} /></main>
   return <main className="a-sheet"><PageList onOpen={setOpen} onManage={onManage} readOnly={readOnly} /></main>
 }
 
@@ -313,8 +315,8 @@ function StatusPill({ d }: { d: DocSummary }) {
 
 /* ================================================================ editor == */
 
-function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly = false }: {
-  docKey: string; onClose: () => void; onToast: (m: string) => void; readOnly?: boolean
+function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly = false, draftOnly = false }: {
+  docKey: string; onClose: () => void; onToast: (m: string) => void; readOnly?: boolean; draftOnly?: boolean
   /** Which of the document's pages the preview starts on (a page row's own URL). */
   initialUrl?: string
   /** Opens another document (a shared block the preview click landed in), on the page being previewed. */
@@ -550,9 +552,11 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
         )}
         <button className="a-btn sm" onClick={() => setAsk('history')}>History ({doc.revisions.length})</button>
         {readOnly ? <span className="a-pill off">View only</span> : <>
-          {doc.hasDraft && <button className="a-btn sm stop" disabled={!!busy} onClick={() => setAsk('discard')}>Discard draft</button>}
+          {doc.hasDraft && !draftOnly && <button className="a-btn sm stop" disabled={!!busy} onClick={() => setAsk('discard')}>Discard draft</button>}
           <button className="a-btn" disabled={!dirty || !!busy} onClick={() => void save()}>{busy === 'save' ? 'Saving…' : 'Save draft'}</button>
-          <button className="a-btn go" disabled={(!dirty && !doc.hasDraft) || !!busy} onClick={() => setAsk('publish')}>{busy === 'publish' ? 'Publishing…' : 'Publish'}</button>
+          {draftOnly
+            ? <span className="a-pill draft" title="An editor checks your draft and publishes it">An editor publishes</span>
+            : <button className="a-btn go" disabled={(!dirty && !doc.hasDraft) || !!busy} onClick={() => setAsk('publish')}>{busy === 'publish' ? 'Publishing…' : 'Publish'}</button>}
         </>}
       </div>
 
@@ -639,7 +643,7 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
           ))}
           </fieldset>
           </>}
-          {!readOnly && docKey !== SECTIONS_DOC && (
+          {!readOnly && !draftOnly && docKey !== SECTIONS_DOC && (
             <div style={{ display: 'flex', gap: 8, marginTop: 18, flexWrap: 'wrap' }}>
               <button className="a-btn sm" disabled={!!busy} onClick={() => setAsk('original')}>{onePage ? 'Remove this page\u2019s own changes…' : 'Back to the original copy…'}</button>
             </div>
@@ -753,7 +757,7 @@ function PageEditor({ docKey, initialUrl, onClose, onOpenDoc, onToast, readOnly 
                 <li key={r.id}>
                   <span><strong>{when(r.published_at)}</strong>{r.by ? ` by ${r.by}` : ''}{i === 0 ? ' (live now)' : ''}
                     <span className="a-hint"> · {r.edits === 0 ? 'original copy' : `${r.edits} change${r.edits === 1 ? '' : 's'} from the original`}</span></span>
-                  {!readOnly && <button className="a-btn sm" disabled={!!busy} onClick={() => act('restore', { revision: r.id }, 'That version is now the draft. Check it, then Publish.')}>Restore as draft</button>}
+                  {!readOnly && !draftOnly && <button className="a-btn sm" disabled={!!busy} onClick={() => act('restore', { revision: r.id }, 'That version is now the draft. Check it, then Publish.')}>Restore as draft</button>}
                 </li>
               ))}
             </ul>

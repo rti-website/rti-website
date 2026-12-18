@@ -85,7 +85,7 @@ export const POST = guard(async ({ req }) => {
      RETURNING id, name, slug, description, landing_built, sort_order, parent_id`,
     [name, slug, (input.description ?? '').trim() || null, next?.n ?? 1, parentId])
   return json({ category: { ...row, post_count: 0, published_count: 0 } }, 201)
-}, { role: ['administrator', 'editor'] })
+}, { role: ['administrator', 'team_lead', 'editor'] })
 
 export const PATCH = guard(async ({ req }) => {
   const input = await body<Input & { id: number }>(req)
@@ -131,7 +131,7 @@ export const PATCH = guard(async ({ req }) => {
                          RETURNING id, name, slug, description, landing_built, sort_order, parent_id`, params)
   const counts = await one<Record<string, unknown>>(LIST('WHERE c.id = $1'), [input.id])
   return json({ category: counts ? shape(counts) : row })
-}, { role: ['administrator', 'editor'] })
+}, { role: ['administrator', 'team_lead', 'editor'] })
 
 /**
  * Deleting a category does NOT delete its posts — posts.category_id is
@@ -163,4 +163,4 @@ export const DELETE = guard(async ({ req }) => {
 
   await q('DELETE FROM categories WHERE id = $1', [id])
   return json({ ok: true, orphans })
-}, { role: ['administrator', 'editor'] })
+}, { role: ['administrator', 'team_lead', 'editor'] })

@@ -1,6 +1,7 @@
 import { q } from '@/lib/db'
 import { guard, json } from '@/lib/admin-route'
 import { canSeeVisitors } from '@/lib/visitor/config'
+import { securityAlerts } from '@/lib/activity'
 
 /**
  * Everything the admin needs the moment it loads, in one request: the signed-in
@@ -44,9 +45,14 @@ export const GET = guard(async ({ user }) => {
     } catch { /* db/018 not run yet */ }
   }
 
+  /* The security warning on the Overview and the Activity log badge
+     (security brief, 18 Dec 2026): administrators only. */
+  const alerts = user.role === 'administrator' ? await securityAlerts() : null
+
   return json({
     user,
     visitors,
+    alerts,
     counts: {
       published: Number(counts?.published ?? 0),
       draft: Number(counts?.draft ?? 0),

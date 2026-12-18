@@ -1,6 +1,7 @@
 import { revalidatePath } from 'next/cache'
 import { one, q, tx } from '@/lib/db'
 import { guard, json, body } from '@/lib/admin-route'
+import type { Role } from '@/lib/auth'
 import { applyPatch, diffPatch, type Patch } from '@/lib/content-patch'
 import { DOCS, defaultsOf, isDocKey, type DocKey } from '@/content/registry'
 import RENDERED from '@/content/rendered-fields.json'
@@ -31,9 +32,12 @@ type Row = {
   published_at: string | null; published_by: string | null
 }
 
-const ROLES = { role: ['administrator', 'editor'] as ('administrator' | 'editor')[] }
+/* Saving a draft: also a Content writer ("page text drafts", security brief
+   18 Dec 2026). Publishing, discarding, going back: editors and up. */
+const DRAFT = { role: ['administrator', 'team_lead', 'editor', 'author'] as Role[] }
+const ROLES = { role: ['administrator', 'team_lead', 'editor'] as Role[] }
 /** The Ads manager can open a page and its preview, not change it (28 Sep 2026). */
-const READ = { role: ['administrator', 'editor', 'ads'] as ('administrator' | 'editor' | 'ads')[] }
+const READ = { role: ['administrator', 'team_lead', 'editor', 'author', 'ads'] as Role[] }
 /** A document's patch may not be larger than this (the biggest page is ~60 KB). */
 const MAX_BYTES = 400_000
 
@@ -131,7 +135,7 @@ export const PUT = guard(async ({ req, user }) => {
     ON CONFLICT (key) DO UPDATE SET draft = EXCLUDED.draft, draft_updated_at = now(), draft_updated_by = EXCLUDED.draft_updated_by
     RETURNING key`, [rowKey(key, page), text, user.id])
   return json(await state(key, page))
-}, ROLES)
+}, DRAFT)
 
 /**
  * Body: { action }

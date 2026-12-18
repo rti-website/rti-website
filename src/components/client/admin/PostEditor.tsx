@@ -11,7 +11,7 @@ import { Menu, MenuItem, MenuDivider, MenuNote, MenuTile } from './Menu'
 import { SplitGrip, useSplit } from './Split'
 import { BULLET_STYLES, NUMBER_STYLES } from '@/lib/editor-marks'
 import { isImage } from '@/lib/media-kinds'
-import { api } from './api'
+import { api, sendJSON } from './api'
 
 /**
  * The post editor — the screen Asim sketched: article title, meta title, meta
@@ -29,6 +29,8 @@ import { api } from './api'
 
 type Post = {
   id: number
+  /** A Content writer pressed "Submit for review" (db/022, 18 Dec 2026). */
+  review_requested_at?: string | null
   slug: string
   title: string
   meta_title: string
@@ -445,6 +447,15 @@ export function PostEditor({
     onToast(action === 'publish' ? `Published. The live page at ${data.path} now shows your changes.` : 'Moved back to draft')
   }
 
+  /* A Content writer hands a draft to an editor (18 Dec 2026). */
+  async function review(on: boolean) {
+    if (dirty.current) await save()
+    const r = await sendJSON(`/posts/${postId}`, 'PATCH', { review: on })
+    if (!r.ok) { onToast(r.error); return }
+    setPost((p) => (p ? { ...p, review_requested_at: on ? new Date().toISOString() : null } : p))
+    onToast(on ? 'Sent for review. An editor will check it and publish it.' : 'Taken back from review.')
+  }
+
   if (error) return <div className="a-sheet"><div className="a-err">{error}</div></div>
   if (!post) return <div className="a-sheet"><p className="a-hint">Opening…</p></div>
 
@@ -816,8 +827,15 @@ export function PostEditor({
                   <button className="a-btn go" onClick={() => void publish('publish')}>Publish changes</button>
                 </>
               : <button className="a-btn go" onClick={() => void publish('publish')}>Publish</button>
+          ) : post.status === 'published' ? (
+            <span className="a-hint">This post is live. Ask an editor to change it.</span>
+          ) : post.review_requested_at ? (
+            <>
+              <span className="a-pill sched">In review</span>
+              <button className="a-btn" onClick={() => void review(false)}>Take back</button>
+            </>
           ) : (
-            <span className="a-hint">Ask an editor to publish this.</span>
+            <button className="a-btn go" onClick={() => void review(true)}>Submit for review</button>
           )}
         </div>
       </div>
